@@ -1,0 +1,50 @@
+{
+  "online_residual_vs_independent_whole_period": {
+    "rows": 4324,
+    "tolerance": 1e-10,
+    "max_absolute_error": 2.0816681711721685e-17,
+    "column_errors": {
+      "net_return": 0.0,
+      "benchmark_return": 0.0,
+      "excess_return": 0.0,
+      "turnover": 0.0,
+      "cost": 0.0,
+      "cash_weight": 0.0,
+      "stale_weight": 2.0816681711721685e-17
+    }
+  },
+  "original_and_market_state_vs_frozen_reference": {
+    "status": "passed",
+    "column_errors": {
+      "net_return": 4.999734111964249e-11,
+      "benchmark_return": 4.999574452352329e-11,
+      "excess_return": 4.999133832589431e-11,
+      "turnover": 4.999398117710996e-11,
+      "cost": 4.999371191550042e-11,
+      "cash_weight": 4.9759494268053484e-11,
+      "stale_weight": 4.9997660525602505e-11
+    }
+  },
+  "batched_paired_cache_vs_scalar_reference": [
+    {
+      "country": "china",
+      "status": "passed",
+      "historical_quarter": "2022Q1",
+      "relative_program_id": "residual_04dee2ce0682",
+      "tolerance": 1e-12,
+      "absolute_error_candidate_return": 0.0,
+      "absolute_error_protected_return": 0.0,
+      "absolute_error_paired_delta": 0.0
+    },
+    {
+      "country": "us",
+      "status": "passed",
+      "historical_quarter": "2016Q1",
+      "relative_program_id": "residual_0bc57b97ef31",
+      "tolerance": 1e-12,
+      "absolute_error_candidate_return": 0.0,
+      "absolute_error_protected_return": 0.0,
+      "absolute_error_paired_delta": 0.0
+    }
+  ]
+}

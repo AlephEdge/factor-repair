@@ -1,0 +1,35 @@
+{
+  "repository": "microsoft/qlib",
+  "version": "v0.9.7",
+  "license": "MIT",
+  "files": {
+    "LICENSE": {
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+      "bytes": 1141,
+      "url": "https://raw.githubusercontent.com/microsoft/qlib/v0.9.7/LICENSE"
+    },
+    "Alpha158_complete_158.json": {
+      "sha256": "f4f3e938a1173e746b73325501aadc72f6d5e58b8d950ec69bd0ff6375efe6ea",
+      "bytes": 10434
+    },
+    "rolling.pyx": {
+      "sha256": "58b2e418a78558135cb1ecad88bfcff68cae98b2bb2695d8d2fade8b30c5dbf1",
+      "bytes": 6111,
+      "url": "https://raw.githubusercontent.com/microsoft/qlib/v0.9.7/qlib/data/_libs/rolling.pyx"
+    },
+    "Alpha158_all_categories_5day_42.json": {
+      "sha256": "fdac911d3832ed298fb2033aec207e8c5a301301c152f3e29793e995bf35ade1",
+      "bytes": 2837
+    },
+    "ops.py": {
+      "sha256": "6f648355725a85a9f17528d864281fc065f8a4f887261a9909f7495d5db42760",
+      "bytes": 45446,
+      "url": "https://raw.githubusercontent.com/microsoft/qlib/v0.9.7/qlib/data/ops.py"
+    },
+    "loader.py": {
+      "sha256": "814b7f7ab3d418ae3c87ce352220080b239eba2670eac9e38376b794be4075cb",
+      "bytes": 16080,
+      "url": "https://raw.githubusercontent.com/microsoft/qlib/v0.9.7/qlib/contrib/data/loader.py"
+    }
+  }
+}

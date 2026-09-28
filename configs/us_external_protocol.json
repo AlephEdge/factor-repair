@@ -1,0 +1,42 @@
+{
+  "status": "frozen_before_us_performance_evaluation",
+  "data_config": "configs/factor_repair_us.json",
+  "markets": [
+    "sp500",
+    "nasdaq100"
+  ],
+  "factor_direction_calibration": [
+    "2008-01-01",
+    "2011-12-31"
+  ],
+  "online_history_warmup": [
+    "2012-01-01",
+    "2015-12-31"
+  ],
+  "evaluation": [
+    "2016-01-01",
+    "2020-09-30"
+  ],
+  "decision_frequency": "quarterly",
+  "data_quality_gate": {
+    "rule": "Exclude the full security when adjusted open(t+1)/open(t) is above 5 or below 0.2 during historical index membership.",
+    "timing": "Frozen after source audit and before any US repair performance was produced.",
+    "rationale": "The public Yahoo snapshot contains isolated hundredfold and thousandfold adjusted-price discontinuities; clipping portfolio returns would be outcome dependent."
+  },
+  "candidates": [
+    "A * (1 + 0.5 * gt(liquidity, 0))",
+    "A * (1 + 0.5 * lt(liquidity, 0))",
+    "A * (1 + 0.5 * gt(volatility, 0))",
+    "A * (1 + 0.5 * lt(volatility, 0))"
+  ],
+  "selector": {
+    "decay_quarters": 1.0,
+    "prior_strength": 4.0,
+    "uncertainty_penalty": 1.0,
+    "top_k": 8,
+    "require_positive_predicted_mean": true,
+    "cluster_overlapping_us_universes_by_calendar_quarter": true
+  },
+  "selection_reason": "The evaluation start was chosen before viewing repair performance. From 2016 onward the public snapshot has at least 91.2% annual member-feature coverage in S&P 500 and 86.0% in Nasdaq-100, rising thereafter. 2020Q4 is incomplete and excluded.",
+  "interpretation": "External development stress test. S&P 500 and Nasdaq-100 are overlapping universes in one country, not two independent market replications."
+}

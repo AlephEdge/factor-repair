@@ -1,0 +1,101 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+
+# Local credentials and editor state
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Build artifacts
+dist/
+build/
+
+# Market data and full experiment archives are rebuilt locally. The public
+# repository contains source notes and a small, sanitised result snapshot.
+data/*
+!data/README.md
+runs/
+
+# Raw model conversations stay private even if a run is selectively included.
+**/llm_injections/
+**/llm_allocation.json
+
+# Do not redistribute article PDFs. Keep the bibliography/source notes.
+bib/*.pdf
+
+# Upstream API dumps contain author metadata that this study does not need.
+bib/factor_libraries/qlib-v0.9.7/publication_history/*
+bib/factor_libraries/qlib-v0.9.7/因子公开年份核查.md
+
+# Keep one maintained figure and its rendering code. Other plot folders are
+# local development artifacts and can be regenerated from analysis code.
+plots/*
+!plots/README.md
+!plots/current_validation/
+plots/current_validation/*
+!plots/current_validation/README.md
+!plots/current_validation/plot.py
+
+# The working directory retains the full development history.  The public Git
+# tree exposes only the maintained method, its direct dependencies, and the
+# evidence needed to inspect it.
+docs/*
+!docs/research_protocol.md
+研究提案.md
+
+configs/*
+!configs/README.md
+!configs/factor_repair_cn.json
+!configs/factor_repair_us.json
+!configs/us_external_protocol.json
+
+gp_repair/*
+!gp_repair/__init__.py
+!gp_repair/__main__.py
+!gp_repair/market_operator_gp.py
+!gp_repair/residual_typed_gp.py
+!gp_repair/typed_repair_gp.py
+
+scripts/*.py
+!scripts/build_qlib_us_data.py
+!scripts/build_research_data.py
+!scripts/check_public_tree.py
+!scripts/export_public_results.py
+!scripts/reproduce.py
+
+scripts/analysis/*
+!scripts/analysis/README.md
+!scripts/analysis/audit_residual_typed_gp.py
+!scripts/analysis/build_repair_candidate_panel.py
+!scripts/analysis/evaluate_market_specific_operations.py
+!scripts/analysis/evaluate_online_policy_portfolio.py
+!scripts/analysis/evaluate_residual_typed_gp.py
+!scripts/analysis/evaluate_typed_repair_gp.py
+!scripts/analysis/evaluate_us_external.py
+
+tests/*.py
+!tests/support.py
+!tests/test_alpha158.py
+!tests/test_audit_residual_typed_gp.py
+!tests/test_data_evaluation.py
+!tests/test_expressions.py
+!tests/test_factor_sets.py
+!tests/test_market_operator_gp.py
+!tests/test_market_specific_operations.py
+!tests/test_residual_typed_gp.py
+!tests/test_residual_typed_runner.py
+!tests/test_typed_repair_gp.py
+!tests/test_typed_repair_runner.py

@@ -1,0 +1,117 @@
+{
+  "status": "formal_development_replay",
+  "countries": [
+    "china",
+    "us"
+  ],
+  "policies": [
+    "original",
+    "market_state",
+    "residual_typed_gp"
+  ],
+  "protected_baseline": "runs/market_specific_operations",
+  "protected_operation_sha256": "4e10fc2cdb8b28b1a22461c6f392ce9c1850b0e2d63d79d0e3f29e7a95fd00b3",
+  "immutable_base_formula": "A*(1+0.5*C0)",
+  "residual_formula": "immutable_base*(1+c*G)",
+  "residual_space": {
+    "intensities": [
+      0.0625,
+      0.125,
+      0.25
+    ],
+    "identity": "c=0",
+    "allowed_G": [
+      "C0",
+      "AND(C0,H)"
+    ],
+    "free_single_allowed": false,
+    "or_allowed": false
+  },
+  "program_semantics_on_history": "relative_program_rebound_to_each_historical_protected_C0",
+  "formula_rebuilt_from_original_A_each_quarter": true,
+  "actual_holdings_and_cash_continuous_across_quarters": true,
+  "candidate_and_baseline_share_saved_pretrade_snapshot": true,
+  "training_labels": "settled_by_historical_quarter_end_only",
+  "current_quarter_label_used_for_selection": false,
+  "fitness": "recent3_mean_minus_0.5_standard_error",
+  "deployment_gates": {
+    "positive_quarters": "at_least_2_of_3",
+    "lower_bound": "mean_minus_0.5_SE_strictly_positive",
+    "raw_predicted_gain": "at_least_0.001_return_10bp",
+    "fallback": "exact_identity_residual_c0",
+    "parameters_frozen_not_swept": true
+  },
+  "complexity": {
+    "nodes_and_depth": "actual_bound_compiled_expression",
+    "penalty_per_extra_node": 0.0001,
+    "max_nodes": 22,
+    "max_depth": 7,
+    "max_residual_atoms": 2
+  },
+  "gp": {
+    "population_size": 6,
+    "generations": 5,
+    "tournament_size": 3,
+    "elite_size": 2,
+    "crossover_probability": 0.8,
+    "mutation_probability": 1.0,
+    "complexity_penalty_per_extra_node": 0.0001,
+    "min_raw_predicted_gain": 0.001,
+    "min_win_rate": 0.6666666666666666,
+    "max_unique_evaluations": 12,
+    "seed": 20260928
+  },
+  "non_enumerative": true,
+  "country_workers": 2,
+  "batched_factor_execution": true,
+  "paired_cache_scalar_spot_audit": [
+    {
+      "country": "china",
+      "status": "passed",
+      "historical_quarter": "2022Q1",
+      "relative_program_id": "residual_04dee2ce0682",
+      "tolerance": 1e-12,
+      "absolute_error_candidate_return": 0.0,
+      "absolute_error_protected_return": 0.0,
+      "absolute_error_paired_delta": 0.0
+    },
+    {
+      "country": "us",
+      "status": "passed",
+      "historical_quarter": "2016Q1",
+      "relative_program_id": "residual_0bc57b97ef31",
+      "tolerance": 1e-12,
+      "absolute_error_candidate_return": 0.0,
+      "absolute_error_protected_return": 0.0,
+      "absolute_error_paired_delta": 0.0
+    }
+  ],
+  "factor_limit": null,
+  "max_quarters_per_country": null,
+  "whole_period_replay_equivalence": {
+    "rows": 4324,
+    "tolerance": 1e-10,
+    "max_absolute_error": 2.0816681711721685e-17,
+    "column_errors": {
+      "net_return": 0.0,
+      "benchmark_return": 0.0,
+      "excess_return": 0.0,
+      "turnover": 0.0,
+      "cost": 0.0,
+      "cash_weight": 0.0,
+      "stale_weight": 2.0816681711721685e-17
+    }
+  },
+  "protected_reference_audit": {
+    "status": "passed",
+    "column_errors": {
+      "net_return": 4.999734111964249e-11,
+      "benchmark_return": 4.999574452352329e-11,
+      "excess_return": 4.999133832589431e-11,
+      "turnover": 4.999398117710996e-11,
+      "cost": 4.999371191550042e-11,
+      "cash_weight": 4.9759494268053484e-11,
+      "stale_weight": 4.9997660525602505e-11
+    }
+  }
+}

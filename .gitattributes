@@ -1,0 +1,3 @@
+# Preserve the checksum-verified upstream Qlib source byte-for-byte.  Its
+# original Cython file contains a few whitespace-only lines.
+bib/factor_libraries/qlib-v0.9.7/rolling.pyx -whitespace
