@@ -1,50 +1,47 @@
 {
-  "online_residual_vs_independent_whole_period": {
-    "rows": 4324,
-    "tolerance": 1e-10,
-    "max_absolute_error": 1.3877787807814457e-17,
-    "column_errors": {
-      "net_return": 0.0,
-      "benchmark_return": 0.0,
-      "excess_return": 0.0,
-      "turnover": 0.0,
-      "cost": 0.0,
-      "cash_weight": 0.0,
-      "stale_weight": 1.3877787807814457e-17
-    }
-  },
-  "original_and_market_state_vs_frozen_reference": {
-    "status": "passed",
-    "column_errors": {
-      "net_return": 4.999734111964249e-11,
-      "benchmark_return": 4.999574452352329e-11,
-      "excess_return": 4.999448077747104e-11,
-      "turnover": 4.999398117710996e-11,
-      "cost": 4.999392379570998e-11,
-      "cash_weight": 4.9759493400691746e-11,
-      "stale_weight": 4.9997660525602505e-11
-    }
-  },
-  "batched_paired_cache_vs_scalar_reference": [
-    {
-      "country": "china",
-      "status": "passed",
-      "historical_quarter": "2022Q1",
-      "relative_program_id": "residual_04dee2ce0682",
-      "tolerance": 1e-12,
-      "absolute_error_candidate_return": 0.0,
-      "absolute_error_protected_return": 0.0,
-      "absolute_error_paired_delta": 0.0
+  "status": "passed",
+  "markets": {
+    "sp500": {
+      "input_fingerprint_matches": true,
+      "continuous_replay_verified": true,
+      "generation_trace_available": true,
+      "recovery": null
     },
-    {
-      "country": "us",
-      "status": "passed",
-      "historical_quarter": "2016Q1",
-      "relative_program_id": "residual_ceca1296b00b",
-      "tolerance": 1e-12,
-      "absolute_error_candidate_return": 0.0,
-      "absolute_error_protected_return": 0.0,
-      "absolute_error_paired_delta": 0.0
+    "nasdaq100": {
+      "input_fingerprint_matches": true,
+      "continuous_replay_verified": true,
+      "generation_trace_available": true,
+      "recovery": null
+    },
+    "csi300": {
+      "input_fingerprint_matches": true,
+      "continuous_replay_verified": true,
+      "generation_trace_available": true,
+      "recovery": null
+    },
+    "star50": {
+      "input_fingerprint_matches": true,
+      "continuous_replay_verified": true,
+      "generation_trace_available": true,
+      "recovery": null
+    },
+    "sse50": {
+      "input_fingerprint_matches": true,
+      "continuous_replay_verified": true,
+      "generation_trace_available": true,
+      "recovery": null
+    },
+    "csi1000": {
+      "input_fingerprint_matches": true,
+      "continuous_replay_verified": true,
+      "generation_trace_available": false,
+      "recovery": {
+        "search_log_sha256": "f8263e37ee5cf8d079eca78ba15b24a2bf6b2b023165c7c70505206ce404ee39",
+        "selections_changed": false,
+        "saved_state_chain_verified": true,
+        "reason": "search completed; original final replay was stopped for excessive signal-array cache memory",
+        "generation_trace": "not recovered; paired candidate labels and emitted selections retained"
+      }
     }
-  ]
+  }
 }

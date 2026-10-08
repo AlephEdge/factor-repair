@@ -2,75 +2,69 @@
 
 `data/` 中的行情、研究面板和缓存不提交到 Git。仓库只保留这份来源和构建说明。
 
-## 中国：QuantaAlpha 作者快照
+## 当前六个股票池的统一实验
 
-- 来源：[QuantaAlpha/qlib_csi300](https://huggingface.co/datasets/QuantaAlpha/qlib_csi300)
-- 固定 revision：`d63bf5ba30d1d169023110377cbbe93a90a74e07`
-- 文件：`cn_data.zip`
-- SHA256：`233485a9035d5d0092736d336605f38474129f5c2673b8a00d046cc6e4e88542`
-- 数据集卡标注许可：Apache-2.0
+股票池为 S&P500、Nasdaq100、沪深300、科创50、上证50和中证1000。评估区间为2020年1月至2026年5月；科创50从2020年7月23日发布后开始。2026年第二季度只报告已发生的部分，不计入完整季度胜率。
 
-下载固定快照并核对哈希：
+统一配置为 `configs/unified_benchmark.json`。六个市场使用相同的41个 Alpha158 五日因子、前20%持仓、每日最多替换持仓的10%、买入5bp和卖出15bp费用。原始因子、条件修复、受约束GP残差分别回放，各因子账户等权；实际持仓和现金跨季度延续，公式每季度从原因子重新构造。
 
-```bash
-mkdir -p data/vendor/quantaalpha
-curl -L \
-  'https://huggingface.co/datasets/QuantaAlpha/qlib_csi300/resolve/d63bf5ba30d1d169023110377cbbe93a90a74e07/cn_data.zip' \
-  -o data/vendor/quantaalpha/cn_data.zip
-shasum -a 256 data/vendor/quantaalpha/cn_data.zip
-```
+来源分别保留：
 
-构建 CSI300、CSI500 的研究面板：
+| 数据 | 来源 |
+|---|---|
+| 中国股票日线 | [Qlib社区2026-06-09快照](https://github.com/chenditc/investment_data/releases/download/2026-06-09/qlib_bin.tar.gz)，底层Tushare |
+| 美国股票日线 | Yahoo Finance；缺失历史补充[公开Yahoo/Tiingo快照](https://github.com/Johnbrick123/sp500-data/releases/tag/snapshot-2026-10)、[FINSABER作者数据](https://huggingface.co/datasets/finsaber-team/FINSABER-reproduce)和[Dolt公开日线](https://www.dolthub.com/repositories/post-no-preference/stocks) |
+| S&P500／Nasdaq100历史成员 | [index-constitution](https://github.com/unliftedq/index-constitution)，固定提交 `dd1604c5176176f6cf6418c2a4bab0277b51d4ff` |
+| 沪深300／中证1000历史成员 | 上述固定Qlib快照的成员区间 |
+| 上证50历史成员 | BaoStock历史查询；每周检查，发生变化的区间逐日补查 |
+| 科创50历史成员 | 上交所初始名单及逐季度调整公告，重建后检查每期50只 |
+| 中国指数基准 | BaoStock；科创50使用上交所公开日线接口 |
 
-```bash
-.venv/bin/python scripts/build_research_data.py \
-  --archive data/vendor/quantaalpha/cn_data.zip \
-  --output data/research_cn_alpha158_3d5d10d_v3 \
-  --start 2015-10-01 \
-  --end 2025-12-31
-```
+Qlib是统一格式，不代表所有市场来自同一家供应商。美股仍存在少量缺失历史和退市结算缺口；中国公开快照没有完整ST和停牌状态。每个面板的 `quality.json` 与回放的 `protocol.json` 保留这些限制，不能把回放完成写成数据已严格审计。
 
-中国实验使用 42 个 Alpha158 五日因子。构建器也保存 3 日和 10 日内部变体，当前正式修复仍以五日基础因子为起点。
-
-这个快照是作者公开发布的数据，不是独立审计的交易所数据源。
-
-## 美国：Qlib 公开日频快照
-
-- 来源：[Qlib US example snapshot](https://github.com/SunsetWolf/qlib_dataset/releases/download/v2/qlib_data_us_1d_latest.zip)
-- 文件：`qlib_data_us_1d_latest.zip`
-- SHA256：`20e3283009784843dcfe690488bf3aa739e64159f1da51a9ec33dd3fb647187f`
-- 快照日历：1999-12-31 至 2020-11-10
-- 底层日线来源：Yahoo Finance
-
-下载并核对哈希：
+已有数据面板后，检查或运行：
 
 ```bash
-mkdir -p data/vendor/qlib-us-v2
-curl -L \
-  'https://github.com/SunsetWolf/qlib_dataset/releases/download/v2/qlib_data_us_1d_latest.zip' \
-  -o data/vendor/qlib-us-v2/qlib_data_us_1d_latest.zip
-shasum -a 256 data/vendor/qlib-us-v2/qlib_data_us_1d_latest.zip
+.venv/bin/python scripts/run_unified_study.py --check
+.venv/bin/python scripts/run_unified_study.py --resume
 ```
 
-构建 S&P 500 与 Nasdaq-100 研究面板：
+结果集中保存在 `runs/unified_six_markets/`，包含逐市场和汇总的每日账户、季度收益差、逐因子季度结果、选择记录、GP记录和输入指纹。
+
+## 从原始来源构建
+
+中国社区压缩包放在 `data/vendor/qlib-cn-community-20260609/qlib_bin.tar.gz`，SHA256为 `3b1f6af8c73bf0ea30aee9c1d15ec5caf88e377f6201f53cd5d2fc7eba002afd`；解压后的 `features/`、`calendars/`、`instruments/` 放在同目录的 `extracted/` 中。
 
 ```bash
-.venv/bin/python scripts/build_qlib_us_data.py \
-  --archive data/vendor/qlib-us-v2/qlib_data_us_1d_latest.zip \
-  --output data/research_us_alpha158_common41_v1 \
-  --markets sp500 nasdaq100 \
-  --start 2000-01-01 \
-  --end 2020-11-09
+mkdir -p data/vendor/qlib-cn-community-20260609/extracted
+curl -L 'https://github.com/chenditc/investment_data/releases/download/2026-06-09/qlib_bin.tar.gz' -o data/vendor/qlib-cn-community-20260609/qlib_bin.tar.gz
+shasum -a 256 data/vendor/qlib-cn-community-20260609/qlib_bin.tar.gz
+tar -xzf data/vendor/qlib-cn-community-20260609/qlib_bin.tar.gz -C data/vendor/qlib-cn-community-20260609/extracted
 ```
 
-Yahoo 日线没有真实 VWAP，因此美国面板删除 `VWAP0`，使用 41 个中美共同可观察的 OHLCV 因子。公开快照缺少部分历史退市证券，且存在已记录的价格坏点；它只用于开发期跨市场压力测试。正式确认应换用 CRSP/WRDS 或其他包含完整历史成分和退市证券的数据。
+如果压缩包带有额外顶层目录，需要将其内部的数据目录移到上述 `extracted/`。
 
-## 检查
-
-构建完成后执行：
+美国成员仓库固定到提交后构建共同成员格式；上证50和科创50单独恢复历史成员：
 
 ```bash
-.venv/bin/python scripts/reproduce.py --check
+git clone https://github.com/unliftedq/index-constitution.git /tmp/quantaleph-constituents
+git -C /tmp/quantaleph-constituents checkout dd1604c5176176f6cf6418c2a4bab0277b51d4ff
+python scripts/prepare_unified_membership.py --us-repo /tmp/quantaleph-constituents
+python scripts/fetch_sse50_membership.py
+python scripts/fetch_sse_announcements.py
+python scripts/build_star50_membership.py
+python scripts/fetch_unified_data.py --markets sp500 nasdaq100
+python scripts/fetch_unified_cn_benchmarks.py
 ```
 
-检查器会核对依赖和两套研究面板，并报告正式回放是否已经存在；它不会启动搜索。
+美国公开补充文件保存为 `data/vendor/public_us_202610/prices.parquet` 和 `data/vendor/finsaber/price_only.csv`，分别从上表公开快照和 FINSABER 作者数据获取。来源与原始文件哈希保存在 `results/data_sources.json`；数据不随代码分发。补充后再构建面板：
+
+```bash
+python scripts/supplement_unified_us.py --snapshot data/vendor/public_us_202610/prices.parquet --finsaber data/vendor/finsaber/price_only.csv
+python scripts/fetch_unified_us_dolt.py
+python scripts/build_unified_panels.py
+python scripts/reproduce.py --check
+python scripts/reproduce.py --all
+```
+
+外部接口和修订可能变化，重新下载不保证字节完全相同。当前固定文件与成员版本见公开来源记录；新数据生成新指纹，必须重新回放。Dolt恢复检查请求前后提交一致，当前提交为 `61cu8ui3g7ashmr3873bsngosu7al4sg`。

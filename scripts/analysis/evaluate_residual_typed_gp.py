@@ -324,8 +324,14 @@ def recent_residual_fitness_evaluator(
                 "max_training_quarter_index": max(map(quarter_index, history)),
                 "decision_quarter_index": quarter_index(current_quarter),
             })
-        records = [cache.paired_delta(program, quarter, current_quarter)
-                   for quarter in history]
+        # An identity protected quarter has no C0 to bind. The residual also
+        # stays identity there, so its paired incremental return is exactly 0.
+        records = [
+            {"paired_delta": 0.0}
+            if protected_atom(str(cache.operations.loc[quarter, "candidate"])) is None
+            else cache.paired_delta(program, quarter, current_quarter)
+            for quarter in history
+        ]
         deltas = np.asarray([row["paired_delta"] for row in records], float)
         standard_error = float(deltas.std(ddof=1) / math.sqrt(len(deltas)))
         mean = float(deltas.mean())

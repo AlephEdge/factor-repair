@@ -1,19 +1,9 @@
 # 当前主图
 
-公开主图 [`results/main_result.png`](../../results/main_result.png) 比较完整受约束 GP 修复因子 `F` 与原始因子 `A`：
-
-- 中国合并 CSI300 与 CSI500；美国合并 S&P 500 与 Nasdaq-100；
-- 每个国家内部的两个股票池先按日等权；
-- 账户跨季度连续持仓，净收益已经包含交易成本；
-- 零线表示与原始因子相同，向上表示修复后累计收益更高；
-- 淡色竖线只标出季度边界。
-
-用已导出的公开逐日结果重新画图：
+唯一维护的一组主图是[六市场季度收益差](../../results/main_result.png)。六个面板分别报告各股票池；零线是原因子，曲线是简单修复和完整 GP 修复相对原因子的当季净收益差。2026Q2只到五月。
 
 ```bash
-.venv/bin/python plots/current_validation/plot.py \
-  --input results/daily.csv \
-  --output results/main_result.png
+python plots/current_validation/plot_unified.py
 ```
 
-这张图来自参与方法开发的回放，不能当作独立样本外确认。
+默认读取 `results/quarterly.csv`，生成 `results/main_result.png` 和同名 SVG。

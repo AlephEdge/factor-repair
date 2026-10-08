@@ -1,65 +1,103 @@
 {
-  "source": "runs/residual_typed_gp",
+  "source": "runs/unified_six_markets",
+  "markets": [
+    "sp500",
+    "nasdaq100",
+    "csi300",
+    "star50",
+    "sse50",
+    "csi1000"
+  ],
   "files": [
     {
+      "path": "base_operations.csv",
+      "bytes": 17310,
+      "sha256": "1374eb2d95c1ed70faacf4cb1c4a6b4122b01f3cdfd7b46cbf7dd1a34b059f26"
+    },
+    {
       "path": "daily.csv",
-      "bytes": 2059205,
-      "sha256": "f05baf130a431134117079b7bca89ceba64f036f71ddf7b5b82c7cf911c4b7d0"
+      "bytes": 4842236,
+      "sha256": "d72aff7accb11eb94cf83a57c079d459f7d3dfc50b96e8ff78932b992b284611"
+    },
+    {
+      "path": "data_sources.json",
+      "bytes": 28856,
+      "sha256": "23f155deb065f55033e396e328e22f90e29c87772cc3bbb5b9215965bb1229aa"
     },
     {
       "path": "decisions.csv",
-      "bytes": 667906,
-      "sha256": "a5a1d110929c3c0aa9dc05b611ee143e2fd84eca4a1a5a24c4bd7c5c6756ec74"
+      "bytes": 1489657,
+      "sha256": "d23ae2bc6bbad745df95eb215007b442bb7d9d38ff049f17109593662001ac24"
     },
     {
       "path": "equivalence_audit.json",
-      "bytes": 1475,
-      "sha256": "45d09c80b90f3d8ad495af81dd1dc9bcb6046f273fc1155a15252b45f3433570"
+      "bytes": 1470,
+      "sha256": "1ac89101d1cc86a2541b7f9662ade766a88c7474e6ddea589abfceb874134860"
+    },
+    {
+      "path": "factor_directions.json",
+      "bytes": 799,
+      "sha256": "e553e6ed19992def65056ac4ca9b15184ef23cc82adeb677fb26f3be7f79f466"
+    },
+    {
+      "path": "factor_performance.csv",
+      "bytes": 17430,
+      "sha256": "d4f80a9fa37a1f2d45f51d320843752c3348ec53e6fb5538028a12d1500de357"
+    },
+    {
+      "path": "factor_summary.csv",
+      "bytes": 187,
+      "sha256": "621dc9b3806b32de749d5aabe57d29ac3bcd274fd7e8b23a65ca99892e19dabc"
     },
     {
       "path": "gp_search_log.csv",
-      "bytes": 449164,
-      "sha256": "c8842650edc80eef73b0e5816a5146b277583d53553d94dc0d00a652b68d9989"
+      "bytes": 1953085,
+      "sha256": "0bae4c160ccfcb9b6c24622141c705ae1a4a5d0b3e134e3cb781aa8df9ea1c75"
+    },
+    {
+      "path": "main_result.png",
+      "bytes": 701212,
+      "sha256": "417fed01710d69d2b6811021fc1de8b49b692b8b50ccc6e3de4db9055a13a80a"
+    },
+    {
+      "path": "main_result.svg",
+      "bytes": 279142,
+      "sha256": "879931d20ec32d5dfa75a3624364983cc5806bef54cf56df8a05b09577f0646a"
     },
     {
       "path": "operations.csv",
-      "bytes": 17594,
-      "sha256": "cf8415415f5b82e545828ea08b105482bc5171fab2ee7203b35c620f729c90ce"
+      "bytes": 74650,
+      "sha256": "d6cb2c938908ac7234c793d028a4f0ffe92344577c3e2ad517f86c04e08d1d33"
     },
     {
       "path": "performance.csv",
-      "bytes": 2206,
-      "sha256": "d9112660c4e5ce3b6ee8ab7b69ba7c4f8ab8aa9ce1e0be2867849a7af5d63c4e"
+      "bytes": 4851,
+      "sha256": "3db3ed00fca5b904d828c724c04e3c239363e5c3a259a0f957e2f84c676a221b"
     },
     {
       "path": "program_catalog.csv",
-      "bytes": 14952,
-      "sha256": "2ff4f9f9fccaf310d9d6b0a897fbb73e75cebc45ecbcf6014433ecdf39ccfb7c"
+      "bytes": 75464,
+      "sha256": "1498cdc34211592b3dc1b6dbc4e75bf016ea76dfdf9307e37259fb5586e9ad4b"
     },
     {
       "path": "protocol.json",
-      "bytes": 4012,
-      "sha256": "460df33b6f7d3bfaf7e44cb73ecdc6cf9dfc6f1e128296feb8828e2d678825a5"
+      "bytes": 86817,
+      "sha256": "3de3d7e4f13fd870de980ff5e1e01809d48f5e0f7f607d988caccc69d403bccf"
     },
     {
       "path": "quarter_robustness.csv",
-      "bytes": 12660,
-      "sha256": "e4197c3089ad6f2b53b1fd32e9f0640bc637da69ad514fd72bdb5c0b0fdd3a50"
+      "bytes": 2047,
+      "sha256": "0afccacf87002cc6b18e75e69c969082beff1fa623a81697af976ca1350ced72"
     },
     {
       "path": "quarterly.csv",
-      "bytes": 10234,
-      "sha256": "6ddfb8ea86808a85bac36df25832a63f543455dd64db301c56d6cb537e458f1b"
+      "bytes": 39997,
+      "sha256": "1308a95a30cb0165f0b28cc0a2ed928da925ec0d2f181ab9f1899135e630de7d"
     },
     {
-      "path": "robustness.csv",
-      "bytes": 3912,
-      "sha256": "8e967eeea0b9a6ce34d2998fafcb675524976a7ca8c34563d8c5a1827473b5c2"
-    },
-    {
-      "path": "universe_robustness.csv",
-      "bytes": 4588,
-      "sha256": "7c07515ae465db7f8ba235be8675f95be045331d9cdbdd32ae0ce1ec75690d8f"
+      "path": "summary.md",
+      "bytes": 4741,
+      "sha256": "7106ce1e8990b7b5e1be13dda10a779fa4d188c2fccc65185465920597433f94"
     }
   ]
 }

@@ -47,7 +47,7 @@ plots/*
 !plots/current_validation/
 plots/current_validation/*
 !plots/current_validation/README.md
-!plots/current_validation/plot.py
+!plots/current_validation/plot_unified.py
 
 # The working directory retains the full development history.  The public Git
 # tree exposes only the maintained method, its direct dependencies, and the
@@ -61,6 +61,7 @@ configs/*
 !configs/factor_repair_cn.json
 !configs/factor_repair_us.json
 !configs/us_external_protocol.json
+!configs/unified_benchmark.json
 
 gp_repair/*
 !gp_repair/__init__.py
@@ -75,6 +76,19 @@ scripts/*.py
 !scripts/check_public_tree.py
 !scripts/export_public_results.py
 !scripts/reproduce.py
+!scripts/fetch_unified_data.py
+!scripts/fetch_sse50_membership.py
+!scripts/fetch_sse_announcements.py
+!scripts/fetch_unified_cn_benchmarks.py
+!scripts/build_unified_panels.py
+!scripts/build_star50_membership.py
+!scripts/run_unified_study.py
+!scripts/supplement_unified_us.py
+!scripts/prepare_unified_membership.py
+!scripts/summarize_unified_study.py
+!scripts/recover_unified_market.py
+!scripts/fetch_unified_us_dolt.py
+!tests/test_unified_study.py
 
 scripts/analysis/*
 !scripts/analysis/README.md
@@ -99,3 +113,4 @@ tests/*.py
 !tests/test_residual_typed_runner.py
 !tests/test_typed_repair_gp.py
 !tests/test_typed_repair_runner.py
+!tests/test_unified_study.py

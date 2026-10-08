@@ -40,6 +40,7 @@ ALLOWED_CONFIGS = {
     "configs/factor_repair_cn.json",
     "configs/factor_repair_us.json",
     "configs/us_external_protocol.json",
+    "configs/unified_benchmark.json",
 }
 ALLOWED_GP_MODULES = {
     "gp_repair/__init__.py",
@@ -64,17 +65,36 @@ ALLOWED_SCRIPTS = {
     "scripts/check_public_tree.py",
     "scripts/export_public_results.py",
     "scripts/reproduce.py",
+    "scripts/fetch_unified_data.py",
+    "scripts/fetch_sse50_membership.py",
+    "scripts/fetch_sse_announcements.py",
+    "scripts/fetch_unified_cn_benchmarks.py",
+    "scripts/build_unified_panels.py",
+    "scripts/build_star50_membership.py",
+    "scripts/prepare_unified_membership.py",
+    "scripts/run_unified_study.py",
+    "scripts/supplement_unified_us.py",
+    "scripts/summarize_unified_study.py",
+    "scripts/recover_unified_market.py",
+    "scripts/fetch_unified_us_dolt.py",
 }
 ALLOWED_PLOTS = {
     "plots/README.md",
     "plots/current_validation/README.md",
-    "plots/current_validation/plot.py",
+    "plots/current_validation/plot_unified.py",
 }
 ALLOWED_SLIDES = {
     "slides/project-introduction/index.html",
 }
 ALLOWED_RESULTS = {
     "results/README.md",
+    "results/summary.md",
+    "results/data_sources.json",
+    "results/factor_performance.csv",
+    "results/factor_summary.csv",
+    "results/factor_directions.json",
+    "results/base_operations.csv",
+    "results/main_result.svg",
     "results/daily.csv",
     "results/decisions.csv",
     "results/equivalence_audit.json",
@@ -87,8 +107,6 @@ ALLOWED_RESULTS = {
     "results/protocol.json",
     "results/quarter_robustness.csv",
     "results/quarterly.csv",
-    "results/robustness.csv",
-    "results/universe_robustness.csv",
 }
 ALLOWED_TESTS = {
     "tests/support.py",
@@ -103,6 +121,7 @@ ALLOWED_TESTS = {
     "tests/test_residual_typed_runner.py",
     "tests/test_typed_repair_gp.py",
     "tests/test_typed_repair_runner.py",
+    "tests/test_unified_study.py",
 }
 SECRET_PATTERNS = (
     re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),

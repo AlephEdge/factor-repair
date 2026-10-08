@@ -1,45 +1,19 @@
-# Public result bundle
+# Six-market result bundle
 
-This directory is the small, source-control-safe snapshot of the formal
-development replay.  The raw market data, saved portfolio states, search
-caches, and historical model conversations remain outside Git.
+The current results cover S&P500, Nasdaq100, CSI300, STAR50, SSE50 and CSI1000 from January 2020 through May 2026. STAR50 begins at publication in July 2020. Each market uses the same 41 five-day Alpha158 factors, costs and portfolio proportions. Results are reported separately for each universe.
 
-The primary comparison is the complete constrained repair policy `F` against
-the untouched factor policy `A`.  The fixed market-state anchor `B` remains in
-the files as a mechanism ablation, so the residual search increment `F-B` can
-be separated from the full pipeline result.
+[Full report](summary.md) · [Main figure](main_result.png)
 
-| Country | Original `A` | Final `F` | `F-A` | Block-bootstrap 95% interval for relative wealth |
-|---|---:|---:|---:|---:|
-| China | -11.7932% | -7.7794% | +4.0138pp | [-13.217%, +21.565%] |
-| US | +58.9814% | +71.3259% | +12.3445pp | [-1.060%, +20.559%] |
+- `performance.csv`: net return, annual return, benchmark-relative return, risk, cost and turnover.
+- `daily.csv` and `quarterly.csv`: continuous account series and quarterly gains against original factors.
+- `factor_performance.csv` and `factor_summary.csv`: individual factor results and counts.
+- `base_operations.csv`, `operations.csv`, `decisions.csv`: transparent base choices, residual decisions and deployed formulas.
+- `program_catalog.csv` and `gp_search_log.csv`: GP programs and available generation traces. CSI1000 was recovered from emitted selections and verified saved states; its generation trace is unavailable, as recorded in the audit.
+- `quarter_robustness.csv`: exploratory quarter bootstrap, without multiple-testing correction; partial quarters excluded.
+- `protocol.json`, `factor_directions.json`, `equivalence_audit.json`: settings, data quality and completed replay checks.
+- `main_result.png` / `.svg`: one six-panel quarterly difference figure.
+- `manifest.json`: SHA256 and sizes of every exported evidence file.
 
-Both intervals cross zero.  These are development replays, not independent
-confirmatory results.
+Raw prices, stock-level panels, saved portfolio states and caches remain local. These are development/transfer replays with public-data limitations, not untouched confirmation results.
 
-## Files
-
-- `performance.csv`: full-period return, risk, turnover, and cost metrics.
-- `quarterly.csv`: country-policy returns by quarter.
-- `operations.csv`: the deployed relative GP program and its causal history
-  score for each quarter.
-- `decisions.csv`: the expression applied to each factor and universe.
-- `program_catalog.csv` and `gp_search_log.csv`: legal programs and the search
-  trace.
-- `robustness.csv`: country-level concentration and matched block-bootstrap
-  diagnostics for both `F-A` (primary) and `F-B` (mechanism).
-- `universe_robustness.csv`: the same comparisons for each of the four stock
-  universes.
-- `quarter_robustness.csv`: cumulative quarterly relative-wealth paths.
-- `protocol.json` and `equivalence_audit.json`: frozen settings and replay
-  equivalence checks, with workstation paths removed.
-- `daily.csv`: daily account series used to reconstruct the main figure.
-- `main_result.png`: the maintained `F-A` figure.
-- `manifest.json`: SHA256 and byte size for the exported machine-readable
-  inputs and audits.
-
-Refresh this bundle from a completed local replay with:
-
-```bash
-.venv/bin/python scripts/reproduce.py --artifacts
-```
+Refresh from a complete local run with `python scripts/reproduce.py --artifacts`.

@@ -60,7 +60,10 @@ def market_panel(wide: dict[str, pd.DataFrame], membership: pd.DataFrame,
     for key in ['high', 'low']:
         finite &= np.isfinite(wide[key]) & (wide[key] > 0)
     finite &= wide['volume'] > 0
-    raw = alpha158_5day(wide, include_internal_windows=True)
+    # Avoid materialising unused 3/10-day variants for the common 5-day suite.
+    needs_internal = factor_names is None or any(
+        name not in ALPHA158_5D_FORMULAS for name in factor_names)
+    raw = alpha158_5day(wide, include_internal_windows=needs_internal)
     if factor_names is not None:
         missing = set(factor_names) - raw.keys()
         if missing:
@@ -97,6 +100,21 @@ def market_panel(wide: dict[str, pd.DataFrame], membership: pd.DataFrame,
         lower = np.floor(wide['preclose'] * (1 - wide['limit_rate']) * 100 + .5) / 100
         can_buy = trade & (wide['raw_open'] < upper - .001)
         can_sell = trade & (wide['raw_open'] > lower + .001)
+    elif profile == 'cn_public':
+        # A declared opening-print proxy; ST and intraday queues are not supplied
+        # by Yahoo. Use unadjusted prices and board/date-specific regular limits.
+        raw_open = wide['raw_open']
+        previous_close = wide['raw_close'].shift(1)
+        rates = pd.DataFrame(.10, index=close.index, columns=close.columns)
+        for asset in close.columns:
+            if asset.startswith('688'):
+                rates[asset] = .20
+            elif asset.startswith(('300', '301')):
+                rates.loc[rates.index >= pd.Timestamp('2020-08-24'), asset] = .20
+        upper = np.floor(previous_close * (1 + rates) * 100 + .5) / 100
+        lower = np.floor(previous_close * (1 - rates) * 100 + .5) / 100
+        can_buy = trade & (raw_open < upper - .001)
+        can_sell = trade & (raw_open > lower + .001)
     elif profile == 'us_public':
         # US common stocks do not have the A-share daily price-limit rule. A
         # missing opening print still blocks the fill and is carried below.

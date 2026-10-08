@@ -278,6 +278,10 @@ def continuous_accounts(frame: pd.DataFrame, cfg: Config,
             policy_factor_accounts[policy][factor] = portfolio(
                 frame, deployed_signal, cfg
             )
+        # Every repaired formula contains this factor exactly once. No later
+        # sleeve can reuse these arrays; retaining them scales memory with all
+        # factors × all quarterly formulas instead of one factor at a time.
+        signal_cache.clear()
 
     daily_output, factor_quarterly = [], []
     for policy in policies:

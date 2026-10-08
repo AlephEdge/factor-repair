@@ -1,11 +1,7 @@
 # Configurations
 
-The maintained experiment reads only:
+`unified_benchmark.json` is the current six-market plan: dates, providers, universes, common factor count, portfolio proportions and costs.
 
-- `factor_repair_cn.json`
-- `factor_repair_us.json`
-- `us_external_protocol.json`
+`factor_repair_us.json` supplies the shared 41 observable factor definitions and evaluator defaults. `factor_repair_cn.json` and `us_external_protocol.json` are dependencies of retained data/replay utilities; their old date ranges do not control the unified experiment.
 
-These files contain no LLM endpoint or credential setting. Earlier GP and
-GP+LLM configurations remain in the local development workspace but are not
-part of the public Git tree or loaded by `scripts/reproduce.py`.
+The maintained path is `scripts/reproduce.py`. No LLM or API credential is used for repair.

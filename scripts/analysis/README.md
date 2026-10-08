@@ -1,15 +1,5 @@
-# Analysis scripts
+# Analysis utilities
 
-The maintained reproduction path is orchestrated by `scripts/reproduce.py`.
-Its current analysis steps are:
+The current entry point is `scripts/run_unified_study.py`, orchestrated by `scripts/reproduce.py`.
 
-1. `build_repair_candidate_panel.py`
-2. `evaluate_us_external.py`
-3. `evaluate_market_specific_operations.py`
-4. `evaluate_residual_typed_gp.py`
-5. `audit_residual_typed_gp.py`
-
-`evaluate_online_policy_portfolio.py` and `evaluate_typed_repair_gp.py`
-provide shared replay utilities used by those steps. Other development
-diagnostics and ablations remain in the local workspace but are excluded from
-the public Git tree.
+The unified runner reuses `evaluate_market_specific_operations.py` (four condition definitions), `evaluate_online_policy_portfolio.py` (continuous replay), `evaluate_residual_typed_gp.py` (protected residual GP) and `evaluate_typed_repair_gp.py` (quarter views). Other files here support these dependencies or earlier diagnostics; they do not select the current public result.

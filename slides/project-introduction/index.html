@@ -576,7 +576,7 @@
             <p>C₀ 是 0/1 条件。若直接写成 A×wC₀，不满足条件的股票会被清零。“1+”保证 C₀=0 时保留 A；C₀=1 时固定放大到 1.5A。股票间的相对排序仍可改变。</p>
           </article>
         </div>
-        <div class="defense-note"><b>最直接的检验：</b>在“选前 50 只并等权持有”的策略中，正的统一 wₜ 不会改变入选股票，因而基本不会改变交易结果；我们的股票级 C₀ 会改变排名和实际持仓。系统按季度选择的是“怎样修复 A”，不是“要不要持有 A”。</div>
+        <div class="defense-note"><b>最直接的检验：</b>在“选前 20% 并等权持有”的策略中，正的统一 wₜ 不会改变入选股票，因而基本不会改变交易结果；我们的股票级 C₀ 会改变排名和实际持仓。系统按季度选择的是“怎样修复 A”，不是“要不要持有 A”。</div>
       </div>
     </section>
 
@@ -689,13 +689,17 @@
           <table class="result-table">
             <thead><tr><th>市场</th><th>原始 A</th><th>最终 F</th><th>改善</th></tr></thead>
             <tbody>
-              <tr><td>中国</td><td>−11.79%</td><td>+4.92%</td><td class="accent">+16.71pp</td></tr>
-              <tr><td>美国</td><td>+58.98%</td><td>+79.33%</td><td class="accent">+20.35pp</td></tr>
+              <tr><td>S&amp;P500</td><td>+52.60%</td><td>+44.28%</td><td>−8.32pp</td></tr>
+              <tr><td>Nasdaq100</td><td>+86.21%</td><td>+126.33%</td><td class="accent">+40.12pp</td></tr>
+              <tr><td>沪深300</td><td>−7.84%</td><td>+13.33%</td><td class="accent">+21.17pp</td></tr>
+              <tr><td>科创50</td><td>−12.39%</td><td>−22.30%</td><td>−9.91pp</td></tr>
+              <tr><td>上证50</td><td>−19.18%</td><td>−11.95%</td><td class="accent">+7.24pp</td></tr>
+              <tr><td>中证1000</td><td>+13.36%</td><td>+35.42%</td><td class="accent">+22.06pp</td></tr>
             </tbody>
           </table>
-          <p class="muted">中国：CSI300 + CSI500，42 个因子，2022–2025。<br>美国：S&amp;P 500 + Nasdaq-100，41 个因子，2016–2020。</p>
+          <p class="muted">统一41个因子，2020年—2026年5月；科创50从发布日起。表格为扣费累计收益，右图为各季度收益差。</p>
         </div>
-        <div class="result-frame"><img src="../../results/main_result.png" alt="中国和美国最终修复相对原始因子的累计收益差"></div>
+        <div class="result-frame"><img src="../../results/main_result.png" alt="六个股票池每季度修复相对原始因子的净收益差"></div>
       </div>
     </section>
 

@@ -1,66 +1,20 @@
 #!/usr/bin/env python3
-"""Export the compact, auditable result bundle intended for source control."""
+"""Export the completed six-market replay without raw data or local paths."""
 from __future__ import annotations
-
 import argparse
 import hashlib
 import json
 import re
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
-
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SOURCE = ROOT / "runs" / "residual_typed_gp"
-DEFAULT_OUTPUT = ROOT / "results"
-
-# These files are sufficient to inspect the reported result, reconstruct the
-# public figure, audit every deployed expression, and inspect the GP trace.
-# Replay caches and saved portfolio states are deliberately omitted because
-# they are derived, large, and tied to the local run directory.
-CSV_FILES = (
-    "daily.csv",
-    "performance.csv",
-    "quarterly.csv",
-    "operations.csv",
-    "decisions.csv",
-    "program_catalog.csv",
-    "gp_search_log.csv",
-    "robustness.csv",
-    "universe_robustness.csv",
-    "quarter_robustness.csv",
-)
-JSON_FILES = (
-    "protocol.json",
-    "equivalence_audit.json",
-)
-REQUIRED_COLUMNS = {
-    "daily.csv": {"date", "country", "market", "policy", "net_return"},
-    "performance.csv": {"country", "policy", "net_total_return"},
-    "quarterly.csv": {"country", "policy", "quarter", "return_"},
-    "operations.csv": {
-        "country", "quarter", "selected_relative_program_id",
-        "selected_expression_template",
-    },
-    "decisions.csv": {"country", "market", "quarter", "factor", "expression"},
-    "program_catalog.csv": {"relative_program_id", "mode", "intensity"},
-    "gp_search_log.csv": {"country", "quarter", "record_type", "payload"},
-    "robustness.csv": {
-        "country", "primary_comparison", "primary_total_return_delta",
-        "primary_relative_wealth_gain", "primary_bootstrap_ci_lower_2_5",
-        "primary_bootstrap_ci_upper_97_5", "relative_wealth_gain",
-    },
-    "universe_robustness.csv": {
-        "country", "market", "primary_comparison",
-        "primary_delta_total_return", "mechanism_delta_total_return",
-    },
-    "quarter_robustness.csv": {
-        "country", "quarter", "gain_vs_original",
-        "primary_log_relative_contribution", "gain_vs_market_state",
-    },
-}
-
+DEFAULT_SOURCE = ROOT / 'runs/unified_six_markets'
+DEFAULT_OUTPUT = ROOT / 'results'
 
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -98,79 +52,71 @@ def _portable_json(value: Any) -> Any:
     return value
 
 
-def export(source: Path, output: Path) -> list[dict[str, Any]]:
-    source = source.resolve()
-    output.mkdir(parents=True, exist_ok=True)
-    missing = [name for name in (*CSV_FILES, *JSON_FILES)
-               if not (source / name).is_file()]
-    if missing:
-        raise FileNotFoundError(
-            f"Result bundle is incomplete in {source}: {', '.join(missing)}")
-
-    manifest: list[dict[str, Any]] = []
-    for name in CSV_FILES:
-        source_path = source / name
-        required = REQUIRED_COLUMNS[name]
-        missing_columns = required.difference(_header(source_path))
-        if missing_columns:
-            raise ValueError(
-                f"{source_path} is missing columns {sorted(missing_columns)}")
-        destination = output / name
-        shutil.copyfile(source_path, destination)
-        content = destination.read_text(encoding="utf-8", errors="strict")
-        if str(ROOT.resolve()) in content or "/Users/" in content:
-            destination.unlink()
-            raise ValueError(f"{name} contains a local absolute path")
-        manifest.append({
-            "path": name,
-            "bytes": destination.stat().st_size,
-            "sha256": _sha256(destination),
-        })
-
-    for name in JSON_FILES:
-        source_path = source / name
-        value = _portable_json(json.loads(source_path.read_text(encoding="utf-8")))
-        destination = output / name
-        destination.write_text(
-            json.dumps(value, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        content = destination.read_text(encoding="utf-8")
-        if str(ROOT.resolve()) in content or "/Users/" in content:
-            destination.unlink()
-            raise ValueError(f"{name} still contains a local absolute path")
-        manifest.append({
-            "path": name,
-            "bytes": destination.stat().st_size,
-            "sha256": _sha256(destination),
-        })
-
-    manifest_path = output / "manifest.json"
-    manifest_path.write_text(
-        json.dumps({
-            "source": "runs/residual_typed_gp",
-            "files": sorted(manifest, key=lambda item: item["path"]),
-        }, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    return manifest
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    return parser.parse_args()
+def export(source: Path, output: Path) -> None:
+    from run_unified_study import input_fingerprint
+    source=source.resolve(); output=output.resolve()
+    plan=json.loads((ROOT/'configs/unified_benchmark.json').read_text())
+    directions=json.loads((source/'factor_directions.json').read_text())['directions']
+    manifest=json.loads((source/'manifest.json').read_text())
+    if set(manifest['completed_markets'])!=set(plan['markets']) or manifest['missing_markets']:
+        raise ValueError('All six markets must finish before public export')
+    protocols={}
+    for market in plan['markets']:
+        protocol=json.loads((source/market/'protocol.json').read_text())
+        if protocol['input_fingerprint']!=input_fingerprint(plan,market,directions):
+            raise ValueError(f'{market}: data/code fingerprint has changed; rerun first')
+        if not protocol['continuous_replay_verified'] or len(protocol['config']['factors'])!=41:
+            raise ValueError(f'{market}: incomplete replay audit')
+        protocols[market]=protocol
+    output.mkdir(parents=True,exist_ok=True)
+    files=[]
+    for name in ['daily.csv','performance.csv','quarterly.csv','quarter_robustness.csv','factor_summary.csv']:
+        shutil.copyfile(source/name,output/name);files.append(name)
+    for destination,origin in [('operations.csv','operations.csv'),('decisions.csv','decisions.csv'),
+                               ('gp_search_log.csv','logs.csv'),('program_catalog.csv','programs.csv'),
+                               ('base_operations.csv','base_operations.csv'),('factor_performance.csv','factor_performance.csv')]:
+        tables=[]
+        for market in plan['markets']:
+            path=source/market/origin
+            if not path.exists():continue
+            table=pd.read_csv(path);table['market']=market;tables.append(table)
+        if not tables:raise ValueError(f'No records for {destination}')
+        pd.concat(tables,ignore_index=True).to_csv(output/destination,index=False);files.append(destination)
+    # The recovered CSI1000 run retained emitted selections and paired evidence,
+    # but its per-generation trace was not recovered. Report that gap explicitly.
+    audits={'status':'passed','markets':{m:{'input_fingerprint_matches':True,
+        'continuous_replay_verified':True,'generation_trace_available':(source/m/'logs.csv').exists(),
+        'recovery':protocols[m].get('recovery')} for m in plan['markets']}}
+    data_root=ROOT/plan['data_root']
+    sources={str(path.relative_to(data_root)):json.loads(path.read_text()) for path in [
+        *sorted(data_root.glob('*sources.json')),*sorted((data_root/'membership').glob('*sources.json'))]
+        if path.is_file()}
+    objects={'data_sources.json':sources,'protocol.json':{'plan':plan,'markets':protocols},'equivalence_audit.json':audits,
+             'factor_directions.json':json.loads((source/'factor_directions.json').read_text())}
+    for name,obj in objects.items():
+        (output/name).write_text(json.dumps(_portable_json(obj),ensure_ascii=False,indent=2)+'\n');files.append(name)
+    shutil.copyfile(source/'summary.md',output/'summary.md');files.append('summary.md')
+    subprocess.run([sys.executable,str(ROOT/'plots/current_validation/plot_unified.py'),
+        '--input',str(output/'quarterly.csv'),'--output',str(output/'main_result.png')],check=True,cwd=ROOT)
+    files+=['main_result.png','main_result.svg']
+    for name in files:
+        if Path(name).suffix in {'.csv','.json','.md'}:
+            content=(output/name).read_text()
+            if '/Users/' in content or '/home/' in content:
+                raise ValueError(f'{name}: private workstation path')
+    # Remove known obsolete exports, never source data or replay archives.
+    for name in ['robustness.csv','universe_robustness.csv']:
+        (output/name).unlink(missing_ok=True)
+    records=[{'path':name,'bytes':(output/name).stat().st_size,'sha256':_sha256(output/name)} for name in sorted(files)]
+    (output/'manifest.json').write_text(json.dumps({'source':'runs/unified_six_markets',
+        'markets':list(plan['markets']),'files':records},indent=2)+'\n')
+    print(f'Exported {len(records)} files for six markets to {output.relative_to(ROOT)}')
 
 
-def main() -> int:
-    args = parse_args()
-    files = export(args.source, args.output)
-    total = sum(int(item["bytes"]) for item in files)
-    print(f"exported {len(files)} result files ({total / 1024 / 1024:.2f} MiB)")
-    print(args.output.resolve())
-    return 0
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source',type=Path,default=DEFAULT_SOURCE)
+    parser.add_argument('--output',type=Path,default=DEFAULT_OUTPUT)
+    args=parser.parse_args();export(args.source,args.output)
 
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+if __name__=='__main__':main()

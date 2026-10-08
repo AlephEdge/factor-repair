@@ -1,6 +1,7 @@
 import unittest
 
 import numpy as np
+import pandas as pd
 
 from gp_repair.residual_typed_gp import ResidualRepairProgram
 from gp_repair.typed_repair_gp import GateAtom
@@ -19,6 +20,8 @@ from scripts.analysis.evaluate_residual_typed_gp import (
 class _FakeRelativeCache:
     def __init__(self):
         self.calls = []
+        self.operations = pd.DataFrame({"candidate": ["liquidity_high_soft"] * 3},
+                                       index=["2023Q2", "2023Q3", "2023Q4"])
 
     def paired_delta(self, program, historical_quarter, requested_for):
         self.calls.append((
@@ -61,6 +64,15 @@ class ResidualTypedRunnerTests(unittest.TestCase):
         self.assertEqual(score.objective, 0)
         self.assertTrue(score.metrics["protected_control"])
         self.assertEqual(cache.calls, [])
+
+    def test_original_quarter_contributes_zero_without_binding_a_condition(self):
+        cache = _FakeRelativeCache()
+        cache.operations.loc["2023Q3", "candidate"] = "original"
+        evaluator, _ = recent_residual_fitness_evaluator(
+            cache, "2024Q1", ["2023Q2", "2023Q3", "2023Q4"])
+        score = evaluator(ResidualRepairProgram("incumbent", 0.125))
+        self.assertAlmostEqual(score.metrics["recent_mean_paired_delta"], .004 / 3)
+        self.assertEqual([item[1] for item in cache.calls], ["2023Q2", "2023Q4"])
 
     def test_relative_expression_keeps_base_and_rebinds_current_c0(self):
         program = ResidualRepairProgram(
