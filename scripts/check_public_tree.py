@@ -70,6 +70,9 @@ ALLOWED_PLOTS = {
     "plots/current_validation/README.md",
     "plots/current_validation/plot.py",
 }
+ALLOWED_SLIDES = {
+    "slides/project-introduction/index.html",
+}
 ALLOWED_RESULTS = {
     "results/README.md",
     "results/daily.csv",
@@ -138,6 +141,7 @@ def is_allowed_public_path(name: str) -> bool:
         | ALLOWED_ANALYSIS
         | ALLOWED_SCRIPTS
         | ALLOWED_PLOTS
+        | ALLOWED_SLIDES
         | ALLOWED_RESULTS
         | ALLOWED_TESTS
     )

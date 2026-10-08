@@ -762,6 +762,19 @@ def main() -> int:
         "protected_baseline": str(BASELINE_ROOT),
         "protected_operation_sha256": file_sha256(
             BASELINE_ROOT / "operation_quarterly.csv"),
+        "protected_operation_selector": {
+            "candidates": [
+                "liquidity_high_soft", "liquidity_low_soft",
+                "volatility_high_soft", "volatility_low_soft",
+            ],
+            "china": "best_positive_mean_gain_over_latest_2_completed_quarters",
+            "us": (
+                "best_positive_mean_gain_over_past_quarters_with_same_"
+                "previous_quarter_market_return_sign"),
+            "us_min_direction_matches_before_fallback_to_all_history": 3,
+            "regression_model": None,
+            "fallback": "original_A_when_no_candidate_mean_is_positive",
+        },
         "immutable_base_formula": "A*(1+0.5*C0)",
         "residual_formula": "immutable_base*(1+c*G)",
         "residual_space": {

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Exploratory causal replay of market-specific repair-operation policies.
+"""Causal replay of transparent market-specific repair-operation policies.
 
 The experiment separates two decisions that the earlier selector mixed:
 
 1. choose an operation family for the current market and quarter;
 2. apply that one simple external repair to each original factor.
 
-Every decision uses completed earlier quarters only.  This is an exploratory
-diagnostic because the policy was designed after inspecting the first US
-stress result; it is not a fresh confirmation test.
+China follows the recent repair evidence; the US conditions that evidence on
+the previous quarter's broad market direction.  Both rules use completed
+quarters only and choose no repair when the best historical mean is not
+positive.  These are development rules, not fresh external confirmation.
 """
 from __future__ import annotations
 
@@ -18,7 +19,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import Ridge
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,16 +43,8 @@ CANDIDATES = [
     "volatility_high_soft",
     "volatility_low_soft",
 ]
-FEATURES = [
-    "quarter_return",
-    "annual_volatility",
-    "max_drawdown",
-    "end_regime",
-    "last_20d_return",
-    "cross_sectional_dispersion",
-    "positive_stock_breadth",
-]
-STATE_RIDGE_ALPHA = 100.0
+CHINA_TRAILING_QUARTERS = 2
+US_MIN_DIRECTION_MATCHES = 3
 
 
 def compound(values: pd.Series | np.ndarray) -> float:
@@ -90,8 +82,7 @@ def raw_market_state(data_root: Path, markets: list[str],
             if not path.exists():
                 continue
             frame = pd.read_parquet(path, columns=[
-                "date", "asset", "eligible", "benchmark_return", "regime",
-                "mark_return", "label_end",
+                "date", "asset", "eligible", "benchmark_return", "label_end",
             ])
             yearly.append(frame[frame.eligible].copy())
         frame = pd.concat(yearly, ignore_index=True)
@@ -101,9 +92,6 @@ def raw_market_state(data_root: Path, markets: list[str],
         daily = frame.groupby(["quarter", "date"], as_index=False).agg(
             label_end=("label_end", "max"),
             benchmark_return=("benchmark_return", "median"),
-            regime=("regime", "median"),
-            dispersion=("mark_return", "std"),
-            breadth=("mark_return", lambda values: float((values > 0).mean())),
         )
         for quarter, values in daily.groupby("quarter"):
             values = values.sort_values("date")
@@ -112,8 +100,6 @@ def raw_market_state(data_root: Path, markets: list[str],
             # The new repair is also deployed at that open, so that return is
             # not available to the decision.  Outcome-derived state features
             # therefore use only rows whose label has settled by quarter-end.
-            # ``regime`` is already lagged feature data and may use the last
-            # dated row without observing its forward return.
             quarter_end = pd.Period(quarter, freq="Q").end_time.normalize()
             settled = values[values.label_end <= quarter_end]
             if len(settled) < 2:
@@ -121,21 +107,13 @@ def raw_market_state(data_root: Path, markets: list[str],
                     f"Insufficient settled state observations for {market}/{quarter}"
                 )
             returns = settled.benchmark_return.fillna(0).to_numpy(float)
-            wealth = np.cumprod(1 + returns)
-            peak = np.maximum.accumulate(np.r_[1.0, wealth])[1:]
             rows.append({
                 "market": market,
                 "state_quarter": quarter,
                 "quarter_return": compound(returns),
-                "annual_volatility": float(returns.std(ddof=1) * np.sqrt(252)),
-                "max_drawdown": float(np.max(1 - wealth / peak)),
-                "end_regime": float(values.regime.tail(5).mean()),
-                "last_20d_return": compound(returns[-20:]),
-                "cross_sectional_dispersion": float(settled.dispersion.mean()),
-                "positive_stock_breadth": float(settled.breadth.mean()),
             })
     state = pd.DataFrame(rows).groupby("state_quarter", as_index=False)[
-        FEATURES
+        ["quarter_return"]
     ].mean()
     state["quarter"] = (
         pd.PeriodIndex(state.state_quarter, freq="Q") + 1
@@ -143,65 +121,70 @@ def raw_market_state(data_root: Path, markets: list[str],
     return state
 
 
-def fit_state_policy(history: pd.DataFrame, state: pd.DataFrame,
-                     evaluation_start: str) -> tuple[pd.DataFrame, pd.DataFrame]:
-    targets = history.groupby(
+def candidate_gain_table(history: pd.DataFrame) -> pd.DataFrame:
+    """One row per quarter and one realized mean gain per repair operation."""
+    return history.groupby(
         ["quarter", "candidate"], as_index=False
     ).test_gain.mean().pivot(
         index="quarter", columns="candidate", values="test_gain"
-    ).reset_index()
-    table = targets.merge(state, on="quarter", validate="one_to_one").sort_values("quarter")
-    decisions, forecasts = [], []
-    for current in table.itertuples(index=False):
-        if current.quarter < evaluation_start:
-            continue
-        past = table[table.quarter < current.quarter]
-        x = past[FEATURES].to_numpy(float)
-        current_x = np.asarray([getattr(current, name) for name in FEATURES]).reshape(1, -1)
-        mean, scale = x.mean(axis=0), x.std(axis=0)
-        scale[scale == 0] = 1
-        predictions = {}
-        for candidate in CANDIDATES:
-            model = Ridge(alpha=STATE_RIDGE_ALPHA).fit(
-                (x - mean) / scale, past[candidate].to_numpy(float)
-            )
-            predictions[candidate] = float(model.predict((current_x - mean) / scale)[0])
-            forecasts.append({
-                "quarter": current.quarter,
-                "candidate": candidate,
-                "predicted_gain": predictions[candidate],
-                "realized_mean_gain": float(getattr(current, candidate)),
-                "history_quarters": len(past),
-            })
-        best = max(predictions, key=predictions.get)
-        selected = best if predictions[best] > 0 else "original"
-        decisions.append({
-            "quarter": current.quarter,
-            "candidate": selected,
-            "predicted_gain": max(predictions.values()),
-            "realized_mean_gain": (
-                0.0 if selected == "original" else float(getattr(current, selected))
-            ),
-            "history_quarters": len(past),
-        })
-    return pd.DataFrame(decisions), pd.DataFrame(forecasts)
+    ).sort_index()
 
 
-def fit_prior_policy(history: pd.DataFrame, evaluation_start: str) -> pd.DataFrame:
-    result = []
-    for quarter in sorted(history.loc[history.quarter >= evaluation_start, "quarter"].unique()):
-        means = history[history.quarter < quarter].groupby("candidate").test_gain.mean()
-        best = str(means.idxmax())
-        selected = best if means[best] > 0 else "original"
-        realized = history[
-            (history.quarter == quarter) & (history.candidate == selected)
-        ].test_gain.mean() if selected != "original" else 0.0
-        result.append({
-            "quarter": quarter, "candidate": selected,
-            "predicted_gain": float(means.max()), "realized_mean_gain": float(realized),
-            "history_quarters": int(history[history.quarter < quarter].quarter.nunique()),
-        })
-    return pd.DataFrame(result)
+def _decision(quarter: str, scores: pd.Series, realized: pd.Series,
+              rule: str, evidence_quarters: list[str],
+              market_direction: str = "not_used") -> dict:
+    best = str(scores.idxmax())
+    selected = best if float(scores[best]) > 0 else "original"
+    return {
+        "quarter": quarter,
+        "candidate": selected,
+        "predicted_gain": float(scores.max()),
+        "realized_mean_gain": (
+            0.0 if selected == "original" else float(realized[selected])
+        ),
+        "history_quarters": len(evidence_quarters),
+        "selection_rule": rule,
+        "market_direction": market_direction,
+        "evidence_quarters": "|".join(evidence_quarters),
+    }
+
+
+def fit_recent_mean_policy(history: pd.DataFrame, evaluation_start: str,
+                           window: int = CHINA_TRAILING_QUARTERS) -> pd.DataFrame:
+    """Choose the best positive operation over the latest completed quarters."""
+    table = candidate_gain_table(history)
+    decisions = []
+    for quarter in table.index[table.index >= evaluation_start]:
+        recent = table.loc[table.index < quarter].tail(window)
+        if len(recent) != window:
+            raise ValueError(f"{quarter} has only {len(recent)} prior quarters")
+        decisions.append(_decision(
+            quarter, recent[CANDIDATES].mean(), table.loc[quarter],
+            f"trailing_{window}_quarter_mean", list(recent.index),
+        ))
+    return pd.DataFrame(decisions)
+
+
+def fit_direction_policy(history: pd.DataFrame, state: pd.DataFrame,
+                         evaluation_start: str,
+                         min_matches: int = US_MIN_DIRECTION_MATCHES) -> pd.DataFrame:
+    """Choose from past quarters with the same prior-quarter market direction."""
+    table = candidate_gain_table(history).reset_index().merge(
+        state[["quarter", "quarter_return"]], on="quarter", validate="one_to_one"
+    ).sort_values("quarter").set_index("quarter")
+    decisions = []
+    for quarter in table.index[table.index >= evaluation_start]:
+        past = table.loc[table.index < quarter]
+        direction_up = bool(table.loc[quarter, "quarter_return"] >= 0)
+        matched = past[(past.quarter_return >= 0) == direction_up]
+        fallback = len(matched) < min_matches
+        evidence = past if fallback else matched
+        rule = "same_direction_mean_fallback_all" if fallback else "same_direction_mean"
+        decisions.append(_decision(
+            quarter, evidence[CANDIDATES].mean(), table.loc[quarter], rule,
+            list(evidence.index), "up" if direction_up else "down",
+        ))
+    return pd.DataFrame(decisions)
 
 
 def factor_decisions(country: str, markets: list[str], factors: list[str],
@@ -271,7 +254,7 @@ def replay_country(country: str, inputs: dict,
         ].reset_index(drop=True)
         daily, _ = continuous_accounts(
             continuous, cfg, factor_directions, decisions, market,
-            ["original", "market_prior", "market_state"],
+            ["original", "market_state"],
         )
         daily["country"] = country
         daily_parts.append(daily)
@@ -329,7 +312,7 @@ def summarize(daily: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 def main() -> int:
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    all_decisions, all_daily, operation_rows, forecast_rows, state_rows = [], [], [], [], []
+    all_decisions, all_daily, operation_rows, state_rows = [], [], [], []
     for country in ("china", "us"):
         inputs = country_inputs(country)
         history = candidate_history(country)
@@ -339,37 +322,33 @@ def main() -> int:
         )
         state["country"] = country
         state_rows.append(state)
-        state_operations, forecasts = fit_state_policy(
-            history, state, inputs["evaluation_start"]
-        )
-        prior_operations = fit_prior_policy(history, inputs["evaluation_start"])
+        if country == "china":
+            state_operations = fit_recent_mean_policy(
+                history, inputs["evaluation_start"]
+            )
+        else:
+            state_operations = fit_direction_policy(
+                history, state, inputs["evaluation_start"]
+            )
         state_operations["country"] = country
         state_operations["policy"] = "market_state"
-        prior_operations["country"] = country
-        prior_operations["policy"] = "market_prior"
-        forecasts["country"] = country
-        operation_rows += [state_operations, prior_operations]
-        forecast_rows.append(forecasts)
+        operation_rows.append(state_operations)
         factors = list(inputs["config"].factors)
-        decisions = pd.concat([
-            factor_decisions(country, inputs["markets"], factors,
-                             prior_operations, "market_prior"),
-            factor_decisions(country, inputs["markets"], factors,
-                             state_operations, "market_state"),
-        ], ignore_index=True)
+        decisions = factor_decisions(
+            country, inputs["markets"], factors,
+            state_operations, "market_state",
+        )
         all_decisions.append(decisions)
         all_daily.append(replay_country(country, inputs, decisions))
 
     decisions = pd.concat(all_decisions, ignore_index=True)
     operations = pd.concat(operation_rows, ignore_index=True)
-    forecasts = pd.concat(forecast_rows, ignore_index=True)
     states = pd.concat(state_rows, ignore_index=True)
     daily = pd.concat(all_daily, ignore_index=True)
     performance, quarterly = summarize(daily)
 
     decisions.to_csv(OUTPUT / "decisions.csv", index=False, float_format="%.10f")
     operations.to_csv(OUTPUT / "operation_quarterly.csv", index=False, float_format="%.10f")
-    forecasts.to_csv(OUTPUT / "operation_forecasts.csv", index=False, float_format="%.10f")
     states.to_csv(OUTPUT / "market_state.csv", index=False, float_format="%.10f")
     daily.to_csv(OUTPUT / "daily.csv", index=False, float_format="%.10f")
     performance.to_csv(OUTPUT / "performance.csv", index=False, float_format="%.10f")

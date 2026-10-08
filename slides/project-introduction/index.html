@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="QuantAleph：可解释因子的受约束动态修复">
+  <title>QuantAleph · 项目介绍</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1117'/%3E%3Cpath d='M14 45 28 16h8l14 29h-9l-3-7H25l-3 7zm14-14h7l-3.5-8z' fill='%23b7f34a'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f4f7fb;
+      --muted: #9da9b8;
+      --bg: #0b0f14;
+      --panel: #131a22;
+      --line: #27313d;
+      --lime: #b7f34a;
+      --blue: #4aa8ff;
+      --orange: #ffad4a;
+      --red: #ff6b6b;
+      --slide-pad: clamp(2rem, 5vw, 5.5rem);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      overflow: hidden;
+    }
+    button { font: inherit; }
+    .deck {
+      height: 100vh;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+    }
+    .deck::-webkit-scrollbar { display: none; }
+    .slide {
+      min-height: 100vh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      display: grid;
+      align-items: center;
+      padding: var(--slide-pad);
+      isolation: isolate;
+      overflow: hidden;
+    }
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 88%);
+    }
+    .slide::after {
+      content: attr(data-num);
+      position: absolute;
+      right: 3vw;
+      top: 1.5rem;
+      color: #4e5b69;
+      font: 700 0.8rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .12em;
+    }
+    .content { width: min(1180px, 100%); margin: auto; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 980px;
+      margin-bottom: 1.35rem;
+      font-size: clamp(3rem, 7.5vw, 7.2rem);
+      line-height: .98;
+      letter-spacing: -.055em;
+    }
+    h2 {
+      max-width: 1050px;
+      margin-bottom: 2rem;
+      font-size: clamp(2.2rem, 4.4vw, 4.5rem);
+      line-height: 1.05;
+      letter-spacing: -.04em;
+    }
+    h3 { font-size: clamp(1.1rem, 1.6vw, 1.45rem); line-height: 1.25; }
+    p, li { font-size: clamp(1rem, 1.45vw, 1.35rem); line-height: 1.55; }
+    .lead { max-width: 900px; color: #c8d1dc; font-size: clamp(1.25rem, 2.1vw, 1.9rem); }
+    .muted { color: var(--muted); }
+    .accent { color: var(--lime); }
+    .blue { color: var(--blue); }
+    .orange { color: var(--orange); }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .48rem .72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #d6dee8;
+      background: rgba(19,26,34,.86);
+      font-size: .88rem;
+      font-weight: 650;
+    }
+    .tag::before { content: ""; width: .48rem; height: .48rem; border-radius: 50%; background: var(--lime); }
+    .two-col { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .85rem; }
+    .card {
+      min-height: 190px;
+      padding: 1.35rem;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(19,26,34,.92);
+    }
+    .card p { margin-bottom: 0; color: var(--muted); font-size: 1rem; }
+    .identity-stage {
+      display: grid;
+      grid-template-columns: 1fr auto 1.15fr auto 1.25fr;
+      gap: 1.1rem;
+      align-items: center;
+      margin-top: 2.2rem;
+    }
+    .factor-node, .repair-node, .final-node {
+      min-height: 210px;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      text-align: center;
+      position: relative;
+    }
+    .factor-node {
+      border: 1px solid #3a4654;
+      background: var(--panel);
+    }
+    .factor-node strong {
+      display: block;
+      color: var(--ink);
+      font: 800 clamp(4rem, 7vw, 7rem)/.85 Georgia, serif;
+    }
+    .repair-node {
+      border: 1px dashed #688238;
+      background: rgba(183,243,74,.055);
+    }
+    .repair-node strong { color: var(--lime); font-size: clamp(1.2rem, 2vw, 1.75rem); }
+    .final-node {
+      border: 2px solid var(--lime);
+      background: #111820;
+      box-shadow: inset 0 0 0 10px rgba(183,243,74,.045);
+    }
+    .final-node strong { color: var(--lime); font: 800 clamp(4rem, 7vw, 7rem)/.85 Georgia, serif; }
+    .factor-node small, .repair-node small, .final-node small {
+      display: block;
+      margin-top: .8rem;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .math-join { color: #627080; font: 400 2.4rem/1 ui-monospace, monospace; }
+    .identity-boundary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 1.25rem;
+      border-top: 1px solid var(--line);
+    }
+    .identity-boundary p { margin: 0; padding: 1rem 1.2rem; color: var(--muted); font-size: .96rem; }
+    .identity-boundary p:first-child { border-left: 3px solid var(--lime); }
+    .identity-boundary p:last-child { border-left: 3px solid var(--red); }
+    .identity-boundary b { color: var(--ink); }
+    .identity-note {
+      max-width: 1080px;
+      margin: 1.15rem 0 0;
+      color: #c4ced9;
+      font-size: clamp(1rem, 1.35vw, 1.2rem);
+      line-height: 1.55;
+    }
+    .timing-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.8rem;
+    }
+    .compare-panel {
+      min-height: 315px;
+      padding: 1.55rem;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .compare-panel.timing { border-top: 3px solid #66717e; }
+    .compare-panel.repair { border-top: 3px solid var(--lime); }
+    .compare-panel h3 { margin-bottom: 1rem; font-size: 1.35rem; }
+    .compare-panel .question {
+      min-height: 74px;
+      margin-bottom: 1rem;
+      color: var(--ink);
+      font-size: clamp(1.2rem, 2vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .compare-panel code {
+      display: block;
+      margin: 1rem 0;
+      padding: .8rem;
+      color: var(--muted);
+      background: #0d1319;
+      font-size: clamp(.9rem, 1.35vw, 1.15rem);
+      white-space: normal;
+    }
+    .compare-panel.repair code { color: var(--lime); }
+    .compare-panel p:last-child { margin-bottom: 0; color: var(--muted); font-size: 1rem; }
+    .defense-note {
+      margin-top: 1rem;
+      padding: 1rem 1.2rem;
+      border-left: 3px solid var(--blue);
+      color: #c6d0db;
+      background: rgba(74,168,255,.055);
+      font-size: clamp(1rem, 1.35vw, 1.2rem);
+    }
+    .problem-stack { display: grid; gap: .85rem; }
+    .problem {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      padding: 1.1rem 1.25rem;
+      border-left: 3px solid var(--red);
+      background: #141a21;
+    }
+    .problem b { min-width: 6.5rem; color: #fff; }
+    .problem span { color: var(--muted); }
+    .thesis {
+      max-width: 1040px;
+      font-size: clamp(2rem, 4.2vw, 4.4rem);
+      line-height: 1.16;
+      letter-spacing: -.035em;
+      font-weight: 750;
+    }
+    .thesis strong { color: var(--lime); }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: .7rem;
+      margin-top: 2rem;
+    }
+    .step {
+      position: relative;
+      padding: 1.25rem 1rem;
+      border-top: 3px solid var(--blue);
+      background: var(--panel);
+      min-height: 150px;
+    }
+    .step:nth-child(2) { border-color: var(--lime); }
+    .step:nth-child(3) { border-color: var(--orange); }
+    .step:nth-child(4) { border-color: #bb8cff; }
+    .step:nth-child(5) { border-color: #f26fb2; }
+    .step b { display: block; margin-bottom: .55rem; font-size: 1.05rem; }
+    .step span { color: var(--muted); font-size: .9rem; line-height: 1.4; }
+    .formula-stack { display: grid; gap: .9rem; }
+    .formula-row {
+      display: grid;
+      grid-template-columns: 70px 1fr 1.25fr;
+      gap: 1.2rem;
+      align-items: center;
+      padding: 1.2rem 1.4rem;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .formula-row .symbol { color: var(--lime); font: 750 2.2rem/1 Georgia, serif; }
+    .formula-row code { color: #fff; font: 650 clamp(1rem, 1.7vw, 1.45rem)/1.35 ui-monospace, SFMono-Regular, monospace; }
+    .formula-row p { margin: 0; color: var(--muted); font-size: .95rem; }
+    .layer-equation {
+      padding: 1.15rem 1.4rem;
+      border-left: 4px solid var(--lime);
+      background: var(--panel);
+      color: var(--ink);
+      font: 700 clamp(1.55rem, 3vw, 3rem)/1.2 ui-monospace, SFMono-Regular, monospace;
+    }
+    .layer-lead {
+      max-width: 1050px;
+      margin: 1.1rem 0 1.35rem;
+      color: #cad3de;
+      font-size: clamp(1.05rem, 1.55vw, 1.4rem);
+      line-height: 1.5;
+    }
+    .term-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: .75rem;
+    }
+    .term-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .term-card {
+      min-height: 150px;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      background: #111820;
+    }
+    .term-card b {
+      display: block;
+      margin-bottom: .55rem;
+      color: var(--lime);
+      font: 750 1.35rem/1.1 ui-monospace, SFMono-Regular, monospace;
+    }
+    .term-card p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+    .layer-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .layer-bottom > div {
+      padding: .9rem 1rem;
+      border-top: 2px solid var(--blue);
+      background: rgba(19,26,34,.72);
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.45;
+    }
+    .layer-bottom > div:last-child { border-color: var(--orange); }
+    .layer-bottom b { color: var(--ink); }
+    .operator {
+      display: grid;
+      place-items: center;
+      min-height: 128px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      text-align: center;
+    }
+    .operator b { display: block; font-size: 1.1rem; margin-bottom: .4rem; }
+    .operator small { color: var(--muted); font-size: .85rem; }
+    .signal-list { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.25rem; }
+    .signal-list span { padding: .55rem .75rem; border: 1px solid #34404d; color: #bdc7d3; font-size: .9rem; }
+    .c0-params { display: grid; grid-template-columns: repeat(4, 1fr); gap: .65rem; margin-top: 1.15rem; }
+    .c0-params div { padding: .7rem .8rem; border-top: 2px solid var(--blue); background: #111820; }
+    .c0-params b { display: block; color: var(--ink); font-size: .92rem; }
+    .c0-params small { color: var(--muted); font-size: .78rem; }
+    .search-board { display: grid; grid-template-columns: .8fr 1.2fr; gap: 1rem; }
+    .search-box { padding: 1.4rem; border: 1px solid var(--line); background: var(--panel); }
+    .search-box code { display: block; margin: .85rem 0; color: var(--lime); font-size: clamp(1rem, 1.7vw, 1.4rem); white-space: normal; }
+    .search-box ul { margin: .75rem 0 0; padding-left: 1.25rem; color: var(--muted); }
+    .search-box li { font-size: .95rem; margin-bottom: .45rem; }
+    .gate-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .gate {
+      padding: 1.5rem;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      min-height: 230px;
+    }
+    .gate .big { color: var(--lime); font: 800 clamp(2.2rem, 4vw, 4rem)/1 ui-monospace, monospace; }
+    .gate p { color: var(--muted); font-size: 1rem; }
+    .fallback { margin-top: 1rem; padding: .9rem 1rem; border: 1px dashed #566272; color: #c7d0db; text-align: center; }
+    .metric-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin-top: 1.5rem; }
+    .metric { padding: 1.1rem; border-top: 3px solid var(--lime); background: var(--panel); }
+    .metric b { display: block; font-size: clamp(1.4rem, 2.2vw, 2.2rem); }
+    .metric small { color: var(--muted); }
+    .result-frame {
+      padding: .65rem;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    .result-frame img { display: block; width: 100%; height: auto; border-radius: 7px; }
+    .result-table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; }
+    .result-table th, .result-table td { padding: .8rem .65rem; border-bottom: 1px solid var(--line); text-align: right; }
+    .result-table th:first-child, .result-table td:first-child { text-align: left; }
+    .result-table th { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
+    .result-table td { font-size: 1rem; }
+    .concept-table { width: 100%; border-collapse: collapse; margin-top: 1.2rem; }
+    .concept-table th, .concept-table td { padding: .8rem .85rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .concept-table th { color: var(--muted); font-size: .78rem; letter-spacing: .06em; }
+    .concept-table td { color: #c5cfda; font-size: clamp(.86rem, 1.12vw, 1.02rem); line-height: 1.4; }
+    .concept-table td:first-child { width: 18%; color: var(--ink); font-weight: 750; }
+    .concept-table tr:last-child td { border-bottom-color: var(--lime); background: rgba(183,243,74,.045); }
+    .future-equation {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1.2rem;
+      align-items: center;
+      margin: 1rem 0 1.2rem;
+      padding: 1rem 1.2rem;
+      border-left: 4px solid var(--lime);
+      background: var(--panel);
+    }
+    .future-equation code { color: var(--lime); font: 700 clamp(1rem, 1.5vw, 1.3rem)/1.4 ui-monospace, monospace; white-space: normal; }
+    .future-equation span { color: #596676; font-size: 1.6rem; }
+    .future-equation p { margin: 0; color: #c5cfda; font-size: clamp(.9rem, 1.15vw, 1.05rem); }
+    .symbol-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; }
+    .symbol-card { padding: 1.1rem; min-height: 145px; border: 1px solid var(--line); background: var(--panel); }
+    .symbol-card b { display: block; color: var(--lime); font: 750 1.8rem/1 Georgia, serif; margin-bottom: .55rem; }
+    .symbol-card p { color: var(--muted); font-size: .9rem; margin: 0; }
+    .endline { max-width: 1080px; font-size: clamp(2.4rem, 5vw, 5.2rem); line-height: 1.05; letter-spacing: -.05em; font-weight: 760; }
+    .nav {
+      position: fixed;
+      z-index: 20;
+      right: 1rem;
+      bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .45rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(11,15,20,.88);
+      backdrop-filter: blur(10px);
+    }
+    .nav button {
+      width: 2.3rem;
+      height: 2.3rem;
+      border: 0;
+      border-radius: 50%;
+      background: #1a222c;
+      color: #fff;
+      cursor: pointer;
+    }
+    .nav button:hover, .nav button:focus-visible { background: var(--lime); color: #10150b; outline: none; }
+    .counter { min-width: 3.6rem; text-align: center; color: var(--muted); font: 650 .78rem/1 ui-monospace, monospace; }
+    .progress { position: fixed; z-index: 20; left: 0; bottom: 0; height: 3px; width: 0; background: var(--lime); transition: width .25s ease; }
+    .hint { position: absolute; bottom: 2rem; left: var(--slide-pad); color: #637080; font-size: .78rem; letter-spacing: .05em; }
+    @media (max-width: 800px) {
+      body { overflow: auto; }
+      .slide { min-height: 100svh; align-items: start; padding-top: 4.5rem; padding-bottom: 5.5rem; overflow-y: auto; }
+      .two-col, .grid-4, .search-board, .gate-row, .symbol-grid, .timing-compare, .term-grid, .term-grid.three, .layer-bottom, .c0-params, .future-equation { grid-template-columns: 1fr; }
+      .identity-stage { grid-template-columns: 1fr; gap: .6rem; }
+      .identity-stage .math-join { transform: rotate(90deg); justify-self: center; }
+      .factor-node, .repair-node, .final-node { min-height: 135px; }
+      .identity-boundary { grid-template-columns: 1fr; }
+      .pipeline { grid-template-columns: 1fr 1fr; }
+      .formula-row { grid-template-columns: 48px 1fr; }
+      .formula-row p { grid-column: 2; }
+      .metric-strip { grid-template-columns: 1fr 1fr; }
+      .nav { right: .75rem; bottom: .75rem; }
+      .hint { display: none; }
+    }
+    @media print {
+      @page { size: 16in 9in; margin: 0; }
+      body { overflow: visible; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .deck { height: auto; overflow: visible; }
+      .slide { width: 16in; height: 9in; min-height: 9in; break-after: page; }
+      .nav, .progress, .hint { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck" aria-label="QuantAleph 项目介绍幻灯片">
+    <section class="slide" data-num="01 / 17" id="s1">
+      <div class="content">
+        <h1>一个因子变弱了，<br><span class="accent">一定要扔掉吗？</span></h1>
+        <p class="lead">我们的起点不是继续挖更多公式，而是先问：原有经济逻辑是否还在，只是需要适应新的市场状态？</p>
+        <div class="problem-stack" style="margin-top:2rem; max-width:920px">
+          <div class="problem"><b>直接丢弃</b><span>把暂时失效当成逻辑永久失效。</span></div>
+          <div class="problem"><b>重新挖掘</b><span>容易得到表现更好、却很难说明为何有效的新公式。</span></div>
+          <div class="problem"><b>不断加复杂度</b><span>回测可能改善，但我们无法区分修复和过拟合。</span></div>
+        </div>
+        <span class="hint">方向键 / 空格翻页</span>
+      </div>
+    </section>
+
+    <section class="slide" data-num="02 / 17" id="s2">
+      <div class="content">
+        <h2>修复后，仍然是原来的因子</h2>
+        <div class="identity-stage" aria-label="原始因子加小幅外部修复后仍然保留原始因子">
+          <div class="factor-node"><div><strong>A</strong><small>具有明确含义的原始因子</small></div></div>
+          <span class="math-join">+</span>
+          <div class="repair-node"><div><strong>少量市场条件</strong><small>只决定哪些股票额外增强</small></div></div>
+          <span class="math-join">=</span>
+          <div class="final-node"><div><strong>A</strong><small>仍然是最终信号的核心</small></div></div>
+        </div>
+        <div class="identity-boundary">
+          <p><b>可以：</b>在 A 外面增加简单、受限的状态调整。</p>
+          <p><b>不可以：</b>重写或替换 A，再把新公式称作“修复”。</p>
+        </div>
+        <p class="identity-note">这种修复不是对 A 的永久改写。每个季度都从原始因子重新构造公式；上一季度的补丁只留下历史证据，不会直接变成下一季度公式的一部分。修复因此可以随市场变化被调整或撤销，也不会逐轮累积成一个面目全非的新因子。</p>
+      </div>
+    </section>
+
+    <section class="slide" data-num="03 / 17" id="s3">
+      <div class="content">
+        <h2>同样使用条件，研究的问题不同</h2>
+        <table class="concept-table">
+          <thead><tr><th>研究方向</th><th>它在问什么</th><th>原始因子 A 的地位</th><th>最终得到什么</th></tr></thead>
+          <tbody>
+            <tr><td>条件因子模型</td><td>已知股票特征和市场状态，怎样更好地解释或预测收益？</td><td>A 只是众多输入之一，可以被忽略或替代。</td><td>一个条件定价模型或收益预测模型。</td></tr>
+            <tr><td>因子择时</td><td>下一阶段应该多配还是少配某个因子？</td><td>A 可以被减仓、关闭或换成其他因子。</td><td>随时间变化的因子组合权重。</td></tr>
+            <tr><td>异常交互</td><td>A 和哪个特征组合起来最赚钱？</td><td>只要组合有效，不要求结果仍然属于 A。</td><td>一个新的双重排序或交互策略。</td></tr>
+            <tr><td>因子修复</td><td>给定已经变弱的 A，最小需要改多少，才能恢复它的效用？</td><td>A 是必须保留的修复对象，不能被辅助条件取代。</td><td>A 的受约束后代；改动过大则判定无法简单修复。</td></tr>
+          </tbody>
+        </table>
+        <div class="defense-note"><b>我们的研究对象：</b>条件、搜索和 GP 都是可复用的工具。区别在于我们固定待修复的 A，并同时考察收益恢复了多少、原始因子的身份保留了多少。</div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="04 / 17" id="s4">
+      <div class="content">
+        <h2>修复，而不是替换</h2>
+        <div class="pipeline">
+          <div class="step"><b>原始因子</b><span>从具有明确含义的简单因子出发。</span></div>
+          <div class="step"><b>观察市场</b><span>只读取上一阶段已知的市场状态。</span></div>
+          <div class="step"><b>提出小修复</b><span>决定原因子在哪些股票上保持原样，哪些股票上额外增强。</span></div>
+          <div class="step"><b>历史筛选</b><span>检查修复是否在最近多个阶段重复有效。</span></div>
+          <div class="step"><b>冻结使用</b><span>下一季度真实回放；之后重新开始。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="05 / 17" id="s5">
+      <div class="content two-col">
+        <div>
+          <h2>当前 baseline：<br>无 LLM 的受约束 GP</h2>
+          <p class="lead">这是一个可审计的研究基线：先用固定规则形成简单修复，再让遗传规划只搜索一个很小的补充残差。</p>
+          <div style="display:flex; gap:.65rem; flex-wrap:wrap; margin-top:1.5rem">
+            <span class="tag">不调用大语言模型</span>
+            <span class="tag">不修改因子内部定义</span>
+            <span class="tag">不做无限公式搜索</span>
+          </div>
+        </div>
+        <div class="card" style="min-height:360px; display:grid; align-content:center">
+          <p class="thesis" style="font-size:clamp(1.8rem,3.2vw,3.3rem); margin:0">“先做一个<strong>简单、有经济含义</strong>的调整，再让 GP 判断是否需要一个<strong>更小的补丁</strong>。”</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="06 / 17" id="s6">
+      <div class="content">
+        <h2>先看地图：三层公式，三种职责</h2>
+        <div class="formula-stack">
+          <div class="formula-row"><span class="symbol">A</span><code>A = 原始因子分数</code><p>回答：我们到底要修复什么？</p></div>
+          <div class="formula-row"><span class="symbol">B</span><code>B = A × (1 + 0.5C₀)</code><p>回答：A 应该在哪些股票上额外增强？</p></div>
+          <div class="formula-row"><span class="symbol">F</span><code>F = B × (1 + cG)</code><p>回答：固定修复之外，是否还需要一个小残差？</p></div>
+        </div>
+        <p class="lead" style="margin-top:1.7rem">接下来逐层展开。每一层只做一件事，并且只能修改自己负责的部分。</p>
+      </div>
+    </section>
+
+    <section class="slide" data-num="07 / 17" id="s7">
+      <div class="content">
+        <h2>第一层：<span class="accent">A</span> 是我们要修复的对象</h2>
+        <div class="layer-equation">Aᵢ,ₜ = 股票 i 在日期 t 的原始因子分数</div>
+        <p class="layer-lead">A 是每天对股票进行排序的依据：分数越高，代表原因子越倾向于持有这只股票。它不是收益率，也不是最终仓位。</p>
+        <div class="term-grid three">
+          <div class="term-card"><b>含义固定</b><p>A 来自 Qlib Alpha158 的简单因子，例如价格位置、趋势、波动或量价关系。</p></div>
+          <div class="term-card"><b>方向固定</b><p>因子方向在正式回放前校准；进入修复流程后，不允许为了结果临时翻转。</p></div>
+          <div class="term-card"><b>内部固定</b><p>系统不能改写 A 的数学定义。后面所有修复都只能发生在 A 的外部。</p></div>
+        </div>
+        <div class="layer-bottom"><div><b>为什么先定义 A？</b> 没有固定对象，“修复”很容易变成重新挖因子。</div><div><b>这一层搜索什么？</b> 什么也不搜索。A 是锚点，不是超参数。</div></div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="08 / 17" id="s8">
+      <div class="content">
+        <h2>第二层：<span class="accent">B</span> 先做一个简单、固定的修复</h2>
+        <div class="layer-equation">B = A × (1 + 0.5C₀)</div>
+        <p class="layer-lead">直觉是：仍然按照 A 选股。满足本季度条件的股票把 A 放大 50%，其他股票保持原来的 A。</p>
+        <div class="term-grid">
+          <div class="term-card"><b>A</b><p>原始因子始终是主体，不被删除或替换。</p></div>
+          <div class="term-card"><b>C₀</b><p>股票级 0/1 条件。满足条件取 1，否则取 0。</p></div>
+          <div class="term-card"><b>0.5</b><p>固定修复强度，不由 GP 搜索；满足条件时额外增强 50%。</p></div>
+          <div class="term-card"><b>1 +</b><p>保证 C₀=0 时仍然得到 A，不会把原因子抹掉。</p></div>
+        </div>
+        <div class="layer-bottom"><div><b>数值直觉：</b> C₀=0 时乘数为 1，B=A；C₀=1 时乘数为 1.5，B=1.5A。</div><div><b>为什么需要 B？</b> 先把最简单、最有经济含义的修复固定下来，再单独衡量 GP 还能增加什么。</div></div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="09 / 17" id="s9">
+      <div class="content">
+        <h2>为什么 <span class="accent">1+0.5C₀</span> 不是因子择时？</h2>
+        <div class="timing-compare">
+          <article class="compare-panel timing">
+            <h3>择时：统一控制因子暴露</h3>
+            <p class="question">“这个季度要不要使用 A？”</p>
+            <code>Sᵢ,ₜ = wₜAᵢ,ₜ</code>
+            <p>wₜ 对所有股票相同，可以接近 0。它改变整体仓位，却不改变股票之间的排序。</p>
+          </article>
+          <article class="compare-panel repair">
+            <h3>修复：调整截面内的可信程度</h3>
+            <p class="question">“A 对哪些股票更可靠？”</p>
+            <code>Bᵢ,ₜ = Aᵢ,ₜ(1+0.5C₀,ᵢ,ₜ)</code>
+            <p>C₀ 是 0/1 条件。若直接写成 A×wC₀，不满足条件的股票会被清零。“1+”保证 C₀=0 时保留 A；C₀=1 时固定放大到 1.5A。股票间的相对排序仍可改变。</p>
+          </article>
+        </div>
+        <div class="defense-note"><b>最直接的检验：</b>在“选前 50 只并等权持有”的策略中，正的统一 wₜ 不会改变入选股票，因而基本不会改变交易结果；我们的股票级 C₀ 会改变排名和实际持仓。系统按季度选择的是“怎样修复 A”，不是“要不要持有 A”。</div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="10 / 17" id="s10">
+      <div class="content">
+        <h2><span class="accent">C₀</span>：用透明规则选择本季度条件</h2>
+        <div class="grid-4">
+          <div class="operator"><div><b>高流动性</b><small>更容易交易的股票</small></div></div>
+          <div class="operator"><div><b>低流动性</b><small>交易活跃度较低</small></div></div>
+          <div class="operator"><div><b>高波动</b><small>价格波动更明显</small></div></div>
+          <div class="operator"><div><b>低波动</b><small>价格表现更平稳</small></div></div>
+        </div>
+        <div class="two-col" style="margin-top:1.7rem">
+          <p class="lead">四种修复都可以在过去季度直接回放。中国比较最近两个完整季度的平均改善；美国只区分上一季度市场整体上涨或下跌，并比较历史同方向季度的平均改善。最好的一种仍不为正，就保持 A 不变。</p>
+          <div>
+            <p class="muted" style="margin-bottom:.7rem">选定条件以后：</p>
+            <p>每天检查每只股票是否满足选中的流动性或波动条件。满足时 C₀=1，否则 C₀=0。规则只决定使用哪一种条件，不训练回归模型。</p>
+          </div>
+        </div>
+        <div class="c0-params">
+          <div><b>20 个交易日</b><small>股票流动性／波动窗口</small></div>
+          <div><b>最近 2 个季度</b><small>中国的选择窗口</small></div>
+          <div><b>上涨 / 下跌</b><small>美国唯一的状态划分</small></div>
+          <div><b>每季度至多 1 个</b><small>四选一，或保持 A</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="11 / 17" id="s11">
+      <div class="content">
+        <h2>第三层：<span class="accent">F</span> 只允许 GP 补一个小残差</h2>
+        <div class="layer-equation">F = B × (1 + cG)</div>
+        <p class="layer-lead">B 已经是一套完整、可执行的修复。GP 不能推倒重来，只能回答：在 B 外面，再加一个小条件是否值得？</p>
+        <div class="term-grid">
+          <div class="term-card"><b>B</b><p>不可变的修复底座。GP 无权删除、替换或重新定义它。</p></div>
+          <div class="term-card"><b>G</b><p>另一个 0/1 开关：沿用 C₀，或要求 C₀ 与第二个条件 H 同时成立。</p></div>
+          <div class="term-card"><b>c</b><p>残差强度，只能取 0、0.0625、0.125 或 0.25。</p></div>
+          <div class="term-card"><b>c = 0</b><p>精确退回 B。GP 必须有足够证据，才获得增加复杂度的权利。</p></div>
+        </div>
+        <div class="layer-bottom"><div><b>三种股票：</b> C₀ 外保持 A；只满足 C₀ 时为 1.5A；同时满足 C₀ 和 H 时可进一步放大为 1.5(1+c)A。</div><div><b>GP 真正搜索什么？</b> 只搜索是否需要第二个条件 H，以及额外增强幅度 c。</div></div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="12 / 17" id="s12">
+      <div class="content">
+        <h2>GP 搜什么，又明确不搜什么？</h2>
+        <div class="search-board">
+          <article class="search-box">
+            <h3 class="accent">允许搜索</h3>
+            <code>G = C₀</code>
+            <code>或 G = AND(C₀, H)</code>
+            <ul>
+              <li>H 是第二个流动性或波动条件</li>
+              <li>c ∈ {0, 0.0625, 0.125, 0.25}</li>
+              <li>c = 0 表示不增加补丁</li>
+            </ul>
+          </article>
+          <article class="search-box">
+            <h3 class="orange">明确禁止</h3>
+            <ul>
+              <li>不能删除或替换原始因子 A</li>
+              <li>不能加入第二个基础因子</li>
+              <li>不能任意做因子加减乘除</li>
+              <li>不能使用 OR 拼接大量条件</li>
+              <li>不能把上一季度公式继续套娃</li>
+            </ul>
+            <div class="metric-strip">
+              <div class="metric"><b>6</b><small>种群</small></div>
+              <div class="metric"><b>5</b><small>代数</small></div>
+              <div class="metric"><b>12</b><small>最多独特候选</small></div>
+              <div class="metric"><b>22</b><small>最大编译节点</small></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="13 / 17" id="s13">
+      <div class="content">
+        <h2>搜到不等于采用：还要过三道门</h2>
+        <div class="gate-row">
+          <article class="gate"><span class="big">2 / 3</span><h3>方向重复</h3><p>最近三个完整季度中，候选修复至少两个季度优于简单修复 B。</p></article>
+          <article class="gate"><span class="big">μ − 0.5SE</span><h3>不是偶然尖峰</h3><p>平均增益扣除半个标准误之后，仍然必须大于零。</p></article>
+          <article class="gate"><span class="big">≥ 10bp</span><h3>提升不能太小</h3><p>平均预测改善至少达到 10 个基点，避免为微小噪声增加公式复杂度。</p></article>
+        </div>
+        <div class="fallback">任何一道门失败 → 令 c = 0 → 最终公式精确退回 B</div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="14 / 17" id="s14">
+      <div class="content">
+        <h2>一页记住所有符号</h2>
+        <div class="symbol-grid">
+          <div class="symbol-card"><b>A</b><p>原始因子分数，是整个公式的主体。</p></div>
+          <div class="symbol-card"><b>C₀</b><p>本季度选中的股票级 0/1 条件。</p></div>
+          <div class="symbol-card"><b>B</b><p>A 经过固定强度 C₀ 调整后的简单修复。</p></div>
+          <div class="symbol-card"><b>H</b><p>可选的第二个确认条件。</p></div>
+          <div class="symbol-card"><b>G</b><p>GP 选出的条件结构：C₀ 或 C₀ 与 H 同时成立。</p></div>
+          <div class="symbol-card"><b>c</b><p>小写 c，GP 选择的补充调整强度。</p></div>
+          <div class="symbol-card"><b>F</b><p>最终修复因子，也是实际用于选股的信号。</p></div>
+          <div class="symbol-card"><b>0.5</b><p>简单修复 B 的固定调整强度，不由 GP 搜索。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="15 / 17" id="s15">
+      <div class="content two-col">
+        <div>
+          <h2>当前实验结果</h2>
+          <table class="result-table">
+            <thead><tr><th>市场</th><th>原始 A</th><th>最终 F</th><th>改善</th></tr></thead>
+            <tbody>
+              <tr><td>中国</td><td>−11.79%</td><td>+4.92%</td><td class="accent">+16.71pp</td></tr>
+              <tr><td>美国</td><td>+58.98%</td><td>+79.33%</td><td class="accent">+20.35pp</td></tr>
+            </tbody>
+          </table>
+          <p class="muted">中国：CSI300 + CSI500，42 个因子，2022–2025。<br>美国：S&amp;P 500 + Nasdaq-100，41 个因子，2016–2020。</p>
+        </div>
+        <div class="result-frame"><img src="../../results/main_result.png" alt="中国和美国最终修复相对原始因子的累计收益差"></div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="16 / 17" id="s16">
+      <div class="content">
+        <h2>未来工作：定义什么叫“仍然是 <span class="accent">A</span>”</h2>
+        <div class="future-equation">
+          <code>最大化 U(F) − U(A)</code>
+          <span>同时</span>
+          <p>限制修复距离 d(F,A) 与公式复杂度；没有满足边界的改法，就承认当前无法简单修复。</p>
+        </div>
+        <div class="term-grid">
+          <div class="term-card"><b>结构保留</b><p>A 必须是最终公式的主体，修改只能发生在外部。</p></div>
+          <div class="term-card"><b>行为保留</b><p>用排名相关性、持仓重合和方向一致率衡量修复前后相差多远。</p></div>
+          <div class="term-card"><b>贡献保留</b><p>比较 A、条件 C 和修复结果 F；如果 C 单独解释全部增益，就不能称为修复。</p></div>
+          <div class="term-card"><b>修改预算</b><p>同时限制调整幅度、辅助变量数量和公式复杂度。</p></div>
+        </div>
+        <div class="fallback"><b>最终要得到一条修复前沿：</b>允许改变多少原始身份，能够换回多少经济效用。它将区分“修好了 A”和“重新挖出了另一个因子”。</div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="17 / 17" id="s17">
+      <div class="content">
+        <p class="endline">因子变弱时，先别急着重挖。<br><span class="accent">保留原因，限制改动，动态修复。</span></p>
+        <p class="lead" style="margin-top:2rem">当前 baseline 已经证明这件事可以被写成一个严格、可执行、可审计的流程。下一步是冻结方法，在新的时间或市场上做真正的外部确认。</p>
+        <div style="display:flex; gap:.65rem; flex-wrap:wrap; margin-top:2rem">
+          <span class="tag">可解释</span><span class="tag">时间无泄漏</span><span class="tag">复杂度受限</span><span class="tag">连续账户回放</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="nav" aria-label="幻灯片导航">
+    <button id="prev" type="button" aria-label="上一页">↑</button>
+    <span class="counter" id="counter">01 / 17</span>
+    <button id="next" type="button" aria-label="下一页">↓</button>
+    <button id="full" type="button" aria-label="全屏">⛶</button>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <script>
+    const deck = document.getElementById('deck');
+    const slides = [...document.querySelectorAll('.slide')];
+    const counter = document.getElementById('counter');
+    const progress = document.getElementById('progress');
+    let current = 0;
+
+    function show(index, smooth = true) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides[current].scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
+      history.replaceState(null, '', `#s${current + 1}`);
+      update();
+    }
+    function update() {
+      counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+    document.getElementById('prev').addEventListener('click', () => show(current - 1));
+    document.getElementById('next').addEventListener('click', () => show(current + 1));
+    document.getElementById('full').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+    window.addEventListener('keydown', (event) => {
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+      if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+      if (event.key === 'Home') { event.preventDefault(); show(0); }
+      if (event.key === 'End') { event.preventDefault(); show(slides.length - 1); }
+    });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && entry.intersectionRatio > .55) {
+          current = slides.indexOf(entry.target);
+          update();
+        }
+      });
+    }, { root: deck, threshold: [.55] });
+    slides.forEach(slide => observer.observe(slide));
+    let touchStart = 0;
+    deck.addEventListener('touchstart', e => { touchStart = e.changedTouches[0].clientY; }, { passive: true });
+    deck.addEventListener('touchend', e => {
+      const delta = touchStart - e.changedTouches[0].clientY;
+      if (Math.abs(delta) > 60) show(current + (delta > 0 ? 1 : -1));
+    }, { passive: true });
+    const initial = Number(location.hash.replace('#s', '')) - 1;
+    show(Number.isFinite(initial) && initial >= 0 ? initial : 0, false);
+  </script>
+</body>
+</html>
