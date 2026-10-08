@@ -97,7 +97,7 @@ def export(source: Path, output: Path) -> None:
         (output/name).write_text(json.dumps(_portable_json(obj),ensure_ascii=False,indent=2)+'\n');files.append(name)
     shutil.copyfile(source/'summary.md',output/'summary.md');files.append('summary.md')
     subprocess.run([sys.executable,str(ROOT/'plots/current_validation/plot_unified.py'),
-        '--input',str(output/'quarterly.csv'),'--output',str(output/'main_result.png')],check=True,cwd=ROOT)
+        '--input',str(output/'daily.csv'),'--output',str(output/'main_result.png')],check=True,cwd=ROOT)
     files+=['main_result.png','main_result.svg']
     for name in files:
         if Path(name).suffix in {'.csv','.json','.md'}:

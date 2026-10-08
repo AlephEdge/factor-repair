@@ -80,29 +80,21 @@ def candidate_evidence(frame,cfg,environment,output):
         pd.DataFrame(rows).to_csv(output/'candidate_history.csv',index=False)
     return pd.DataFrame(rows)
 
-def choose_operations(history,country,evaluation_start):
+def choose_operations(history,evaluation_start):
+    """Every market chooses using only its latest two completed quarters."""
     table=history.pivot(index='quarter',columns='candidate',values='return').sort_index()
     gains=table[CANDIDATES].sub(table.original,axis=0)
-    bench=history[history.candidate=='original'].set_index('quarter').benchmark_return
-    direction=bench.shift(1)>=0
     rows=[]
     for quarter in gains.index:
         if quarter<evaluation_start:continue
-        past=gains.loc[gains.index<quarter]
-        if country=='cn':
-            evidence=past.tail(2);rule='last_two_completed_quarters'
-            enough=len(evidence)==2
-        else:
-            matched=past.loc[direction.loc[past.index]==direction.loc[quarter]]
-            evidence=matched if len(matched)>=3 else past
-            rule='same_prior_market_direction' if len(matched)>=3 else 'all_completed_quarters'
-            enough=len(evidence)>0 and quarter!=gains.index[0]
+        evidence=gains.loc[gains.index<quarter].tail(2)
+        enough=len(evidence)==2
         scores=evidence.mean() if enough else pd.Series(0.,index=CANDIDATES)
         candidate=str(scores.idxmax()) if scores.max()>0 else 'original'
         used=list(evidence.index) if enough else []
         if any(q>=quarter for q in used):raise AssertionError('future selection evidence')
         rows.append({'quarter':quarter,'candidate':candidate,'predicted_gain':float(scores.max()),
-            'selection_rule':rule,'evidence_quarters':'|'.join(used)})
+            'selection_rule':'last_two_completed_quarters','evidence_quarters':'|'.join(used)})
     return pd.DataFrame(rows)
 
 def input_fingerprint(plan,market,directions):
@@ -134,7 +126,7 @@ def run_market(plan,market,directions,output,smoke=False,resume=False):
     evaluator=Evaluator(Panel(history_frame,{'continuous':history_frame},{},{}),cfg)
     evaluator.set_factor_directions(directions);environment=evaluator.env('continuous')
     history=candidate_evidence(history_frame,cfg,environment,dest)
-    operations=choose_operations(history,spec['country'],str(pd.Period(spec['start'],freq='Q')))
+    operations=choose_operations(history,str(pd.Period(spec['start'],freq='Q')))
     operations.to_csv(dest/'base_operations.csv',index=False)
     first=pd.Timestamp(spec['start'])
     mask=history_frame.date>=first

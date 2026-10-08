@@ -72,12 +72,13 @@
       "2026Q2 is partial; omit from full-quarter win rates.",
       "Qlib provides a common data format, not one underlying vendor: CN stock bars are the pinned community snapshot; US stock bars are Yahoo Finance.",
       "CN benchmarks use BaoStock, except STAR50 from the Shanghai Stock Exchange dayk API."
-    ]
+    ],
+    "base_selector": "last_two_completed_quarters"
   },
   "markets": {
     "sp500": {
       "status": "completed_with_data_limitations",
-      "input_fingerprint": "11c143e98a32c63d00f38623d9bcbb5dd24dd24860b037a78f7b55aeea2a13f0",
+      "input_fingerprint": "5376ce3af552465efdad7b93ea9ac87caa05510a8d2684ce96725c534f06b748",
       "market": "sp500",
       "plan": {
         "start": "2020-01-01",
@@ -152,7 +153,8 @@
           "2026Q2 is partial; omit from full-quarter win rates.",
           "Qlib provides a common data format, not one underlying vendor: CN stock bars are the pinned community snapshot; US stock bars are Yahoo Finance.",
           "CN benchmarks use BaoStock, except STAR50 from the Shanghai Stock Exchange dayk API."
-        ]
+        ],
+        "base_selector": "last_two_completed_quarters"
       },
       "config": {
         "factors": {
@@ -459,11 +461,18 @@
           }
         ]
       },
-      "continuous_replay_verified": true
+      "continuous_replay_verified": true,
+      "selector_adoption": {
+        "selector_adoption": "uniform latest two completed quarters",
+        "previous_input_fingerprint": "11c143e98a32c63d00f38623d9bcbb5dd24dd24860b037a78f7b55aeea2a13f0",
+        "execution": "rerun with new base and independently verified GP",
+        "base_choices_verified_against_current_selector": true,
+        "ablation_signature": "4881d0ff215078fc005247339c804356714604362b0e928f7ca32d8cc13dc774"
+      }
     },
     "nasdaq100": {
       "status": "completed_with_data_limitations",
-      "input_fingerprint": "72ec056eaf5c7d5d7a440b36fe873a1884e49600257faa7d5fc38a63545955da",
+      "input_fingerprint": "3878db2b429979cd45198f5cc864fb81c68c1a5e27a1fdc90be242bc9a45ed33",
       "market": "nasdaq100",
       "plan": {
         "start": "2020-01-01",
@@ -538,7 +547,8 @@
           "2026Q2 is partial; omit from full-quarter win rates.",
           "Qlib provides a common data format, not one underlying vendor: CN stock bars are the pinned community snapshot; US stock bars are Yahoo Finance.",
           "CN benchmarks use BaoStock, except STAR50 from the Shanghai Stock Exchange dayk API."
-        ]
+        ],
+        "base_selector": "last_two_completed_quarters"
       },
       "config": {
         "factors": {
@@ -846,11 +856,18 @@
           }
         ]
       },
-      "continuous_replay_verified": true
+      "continuous_replay_verified": true,
+      "selector_adoption": {
+        "selector_adoption": "uniform latest two completed quarters",
+        "previous_input_fingerprint": "72ec056eaf5c7d5d7a440b36fe873a1884e49600257faa7d5fc38a63545955da",
+        "execution": "rerun with new base and independently verified GP",
+        "base_choices_verified_against_current_selector": true,
+        "ablation_signature": "6b25be03ae8be5c9ead767459763e4df1228fb0cd9269c5fc304a237c79d1db7"
+      }
     },
     "csi300": {
       "status": "completed_with_data_limitations",
-      "input_fingerprint": "2716c779f20c6ba20902bc015d282595198119538253580a4bc32848be7bdf14",
+      "input_fingerprint": "80bbc0cfb4ec23b699ab5daedb306af73b683e9f5691b5b10c82aa56ae71cfcd",
       "market": "csi300",
       "plan": {
         "start": "2020-01-01",
@@ -925,7 +942,8 @@
           "2026Q2 is partial; omit from full-quarter win rates.",
           "Qlib provides a common data format, not one underlying vendor: CN stock bars are the pinned community snapshot; US stock bars are Yahoo Finance.",
           "CN benchmarks use BaoStock, except STAR50 from the Shanghai Stock Exchange dayk API."
-        ]
+        ],
+        "base_selector": "last_two_completed_quarters"
       },
       "config": {
         "factors": {
@@ -1228,11 +1246,17 @@
           }
         ]
       },
-      "continuous_replay_verified": true
+      "continuous_replay_verified": true,
+      "selector_adoption": {
+        "selector_adoption": "uniform latest two completed quarters",
+        "previous_input_fingerprint": "2716c779f20c6ba20902bc015d282595198119538253580a4bc32848be7bdf14",
+        "execution": "unchanged CN decisions and audited accounts reused",
+        "base_choices_verified_against_current_selector": true
+      }
     },
     "star50": {
       "status": "completed_with_data_limitations",
-      "input_fingerprint": "b798c3576415428bd0f0041da2967e31313a05bbd791c2564317713c1ed3e26e",
+      "input_fingerprint": "495e984d21e46750aba632fd53c87243a992ba720da339b9c94ea1fb8d034c50",
       "market": "star50",
       "plan": {
         "start": "2020-01-01",
@@ -1307,7 +1331,8 @@
           "2026Q2 is partial; omit from full-quarter win rates.",
           "Qlib provides a common data format, not one underlying vendor: CN stock bars are the pinned community snapshot; US stock bars are Yahoo Finance.",
           "CN benchmarks use BaoStock, except STAR50 from the Shanghai Stock Exchange dayk API."
-        ]
+        ],
+        "base_selector": "last_two_completed_quarters"
       },
       "config": {
         "factors": {
@@ -1596,11 +1621,17 @@
           }
         ]
       },
-      "continuous_replay_verified": true
+      "continuous_replay_verified": true,
+      "selector_adoption": {
+        "selector_adoption": "uniform latest two completed quarters",
+        "previous_input_fingerprint": "b798c3576415428bd0f0041da2967e31313a05bbd791c2564317713c1ed3e26e",
+        "execution": "unchanged CN decisions and audited accounts reused",
+        "base_choices_verified_against_current_selector": true
+      }
     },
     "sse50": {
       "status": "completed_with_data_limitations",
-      "input_fingerprint": "de3dfaebb57a0e8d82040edad47335ff4d916e54c5cbe510eba166a141458c32",
+      "input_fingerprint": "76ca9ffb9c09aa8799ff955f38f8397dc692bf82c123c4fc30adb7a26fca5ee2",
       "market": "sse50",
       "plan": {
         "start": "2020-01-01",
@@ -1675,7 +1706,8 @@
           "2026Q2 is partial; omit from full-quarter win rates.",
           "Qlib provides a common data format, not one underlying vendor: CN stock bars are the pinned community snapshot; US stock bars are Yahoo Finance.",
           "CN benchmarks use BaoStock, except STAR50 from the Shanghai Stock Exchange dayk API."
-        ]
+        ],
+        "base_selector": "last_two_completed_quarters"
       },
       "config": {
         "factors": {
@@ -1978,11 +2010,17 @@
           }
         ]
       },
-      "continuous_replay_verified": true
+      "continuous_replay_verified": true,
+      "selector_adoption": {
+        "selector_adoption": "uniform latest two completed quarters",
+        "previous_input_fingerprint": "de3dfaebb57a0e8d82040edad47335ff4d916e54c5cbe510eba166a141458c32",
+        "execution": "unchanged CN decisions and audited accounts reused",
+        "base_choices_verified_against_current_selector": true
+      }
     },
     "csi1000": {
       "status": "completed_with_data_limitations",
-      "input_fingerprint": "4807374d4f010c51470c6b2ab75c3906fa94a66f2e4970cfb454dd0ff00c1987",
+      "input_fingerprint": "f52f83778daf49975d096a90f15240e02f53c6eec87449ebc71338587fa09f30",
       "market": "csi1000",
       "plan": {
         "start": "2020-01-01",
@@ -2057,7 +2095,8 @@
           "2026Q2 is partial; omit from full-quarter win rates.",
           "Qlib provides a common data format, not one underlying vendor: CN stock bars are the pinned community snapshot; US stock bars are Yahoo Finance.",
           "CN benchmarks use BaoStock, except STAR50 from the Shanghai Stock Exchange dayk API."
-        ]
+        ],
+        "base_selector": "last_two_completed_quarters"
       },
       "config": {
         "factors": {
@@ -2367,6 +2406,12 @@
         "saved_state_chain_verified": true,
         "reason": "search completed; original final replay was stopped for excessive signal-array cache memory",
         "generation_trace": "not recovered; paired candidate labels and emitted selections retained"
+      },
+      "selector_adoption": {
+        "selector_adoption": "uniform latest two completed quarters",
+        "previous_input_fingerprint": "4807374d4f010c51470c6b2ab75c3906fa94a66f2e4970cfb454dd0ff00c1987",
+        "execution": "unchanged CN decisions and audited accounts reused",
+        "base_choices_verified_against_current_selector": true
       }
     }
   }

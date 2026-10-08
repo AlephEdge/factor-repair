@@ -1,8 +1,8 @@
 market,policy,quarters,wins,mean_quarter_gain,ci_low,ci_high,method
-sp500,market_state,25,16,-0.002656990252219884,-0.01008995783787793,0.004007948368379233,"paired quarter bootstrap, exploratory, no multiple-testing correction"
-sp500,residual_typed_gp,25,15,-0.002593038494721955,-0.009656232255009263,0.004158233507842403,"paired quarter bootstrap, exploratory, no multiple-testing correction"
-nasdaq100,market_state,25,18,0.006578977358534067,-0.0002768977053677676,0.013446695473768757,"paired quarter bootstrap, exploratory, no multiple-testing correction"
-nasdaq100,residual_typed_gp,25,18,0.006924953947644645,0.00011042256854691186,0.013449902327270731,"paired quarter bootstrap, exploratory, no multiple-testing correction"
+sp500,market_state,25,15,0.0014480857769215679,-0.0037063751029322582,0.006455488303273739,"paired quarter bootstrap, exploratory, no multiple-testing correction"
+sp500,residual_typed_gp,25,15,0.0016041470881366674,-0.003761388540081704,0.006642182018448848,"paired quarter bootstrap, exploratory, no multiple-testing correction"
+nasdaq100,market_state,25,15,0.003795279636251624,-0.004053239675851117,0.01102655013488161,"paired quarter bootstrap, exploratory, no multiple-testing correction"
+nasdaq100,residual_typed_gp,25,15,0.0038884728591491963,-0.004724477733523868,0.012396747668792464,"paired quarter bootstrap, exploratory, no multiple-testing correction"
 csi300,market_state,25,18,0.008845525876404943,0.0028045839339873287,0.01501526867672326,"paired quarter bootstrap, exploratory, no multiple-testing correction"
 csi300,residual_typed_gp,25,18,0.009371456737247728,0.0030747663862233003,0.01574208258793087,"paired quarter bootstrap, exploratory, no multiple-testing correction"
 star50,market_state,22,8,-0.001888112053244236,-0.010045016613533644,0.006621481421302485,"paired quarter bootstrap, exploratory, no multiple-testing correction"
