@@ -73,6 +73,7 @@ ALLOWED_SCRIPTS = {
     "scripts/build_star50_membership.py",
     "scripts/prepare_unified_membership.py",
     "scripts/run_unified_study.py",
+    "scripts/run_b_new_study.py",
     "scripts/supplement_unified_us.py",
     "scripts/summarize_unified_study.py",
     "scripts/recover_unified_market.py",
@@ -82,6 +83,7 @@ ALLOWED_PLOTS = {
     "plots/README.md",
     "plots/current_validation/README.md",
     "plots/current_validation/plot_unified.py",
+    "plots/current_validation/plot_b_vs_b_new.py",
 }
 ALLOWED_SLIDES = {
     "slides/project-introduction/index.html",
@@ -112,6 +114,7 @@ ALLOWED_TESTS = {
     "tests/support.py",
     "tests/test_alpha158.py",
     "tests/test_audit_residual_typed_gp.py",
+    "tests/test_b_new_study.py",
     "tests/test_data_evaluation.py",
     "tests/test_expressions.py",
     "tests/test_factor_sets.py",
