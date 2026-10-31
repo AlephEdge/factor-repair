@@ -1,111 +1,86 @@
-# Factor Repair GP：受约束的可解释因子修复
+# QuantAleph：因子修复研究
 
-这个项目检验一个直白的假设：因子表现转弱时，它的经济含义未必已经消失，固定表达式也可能只是暂时不适合当前市场。我们的做法是保留原始因子，只允许一个受约束的 GP 在它外面加简单、可解释的小修正，然后检验修正后的因子是否比原式更好。
-
-当前公开方法不使用 LLM。每个季度都从同一个原始因子 `A` 重新开始，不能把上期补丁继续叠加，也不能把 `A` 换成另一个因子。搜索只能使用流动性、波动率和它们的简单条件组合；复杂度、可用历史和交易时点都由程序硬性限制。
-
-面向第一次了解项目的读者，可以直接打开[项目介绍幻灯片](slides/project-introduction/index.html)。
-
-## 方法
-
-完整方法输出记为 `F`，主比较始终是：
+给出一组基础因子 A，通过方法得到最终信号，再统一测量修复前后的表现。方法允许零调整；已有实验不预设后续方法。
 
 ```text
-原始因子 A  →  当期受约束 GP 重新修复  →  最终因子 F
+数据提供者（行情、时间、原始因子、辅助数据）→ 方法产生信号 → 统一评测 → 更新主图
 ```
 
-实现内部先用透明规则从四种简单条件中选一个，再让 GP 搜索小幅残差：
+## 数据、方法和评测
 
-```text
-B = A × (1 + 0.5 × C0)
-F = B × (1 + c × G)
-```
+- `src/factor_repair/data_provider.py` 提供观测、日期、股票池、成交与估值记录、已结算标签及其他来源数据。原始因子属于数据。
+- 方法自行选择目标和所需输入，输出带 `date`、`asset` 键的一列或多列信号。
+- `src/factor_repair/signal_evaluation.py` 按相同交易设置测量收益、风险、费用、换手及可选预测指标，不参与方法选择。
 
-- `C0` 从高/低流动性和高/低波动率中选择：六个市场都比较最近两个完整季度的平均净收益改善，选择最高且为正的条件；
-- `c` 只能取 `0.0625`、`0.125`、`0.25`，也可以为 `0`；
-- `G` 只能沿用 `C0`，或把它与另一个流动性/波动率条件做一次 `AND`；
-- 每个季度都从 `A` 重新构造 `F`，上一季度的公式不会成为下一季度的父代；
-- 候选只使用已经结算的历史标签。没有候选通过部署门时，不增加 GP 残差。
+同一方法的多因子信号按独立账户每日收益等权后复利。比较时对齐股票池、时间、原始因子范围与执行口径。训练只能使用决策时已知且已结算的信息；置换等后检验使用冻结的方法，与普通收益测量分开组织。
 
-`B` 是搜索中的固定结构先验，也是消融项；它不是论文要单独宣传的主方法。公开结果以完整方法 `F` 对原始因子 `A` 为主。这个约束让结果仍能回答“原始因子经过小修后怎样”，而不是悄悄变成一次新的因子挖掘。
+当前实验优先比较扣除交易费用后的复利收益，再报告回撤、Sharpe与换手。D1、D0及其差值只作诊断，不参与选参，也不作为修复成功的门槛。
 
-## 当前统一实验
+现有股票池为 S&P500、Nasdaq100、沪深300、科创50、上证50和中证1000。基础因子及数据来源见[数据说明](data/README.md)和[资料目录](bib/README.md)。实际实验范围、参数与来源以各次 JSON 记录为准。
 
-六个股票池使用同一套 41 个 Alpha158 五日基础因子，评估时间为 2020 年 1 月至 2026 年 5 月。科创50从指数发布日 2020 年 7 月 23 日开始。使用历史成员，不把今天的成分股倒推到过去；每个股票池分别报告，不合并为国家结果。
+## 实验输出
 
-| 股票池 | 原始 A 累计净收益 | 简单修复 B | 完整修复 F（含 GP） |
-|---|---:|---:|---:|
-| S&P500 | +52.60% | +57.68% | +58.31% |
-| Nasdaq100 | +86.21% | +120.35% | +120.59% |
-| 沪深300 | -7.84% | +10.62% | +13.33% |
-| 科创50 | -12.39% | -22.26% | -22.30% |
-| 上证50 | -19.18% | -13.88% | -11.95% |
-| 中证1000 | +13.36% | +33.92% | +35.42% |
+默认保存数值结果、参数、来源、模型与日志，分析在对话中汇报；不自动新增详细 Markdown 报告或幻灯片，需要时再明确创建。
 
-完整修复在五个股票池优于原始因子，在科创50失败。改善不等于跑赢指数；GP 相对简单修复的额外作用也因市场而异。所有六个市场保留在报告中。
+只维护一组主图：[results/main_result.pdf](results/main_result.pdf)。在同一文件持续更新，不按实验新建图表文件夹，不额外保存 PNG 或 SVG。结果数据见[结果目录](results/README.md)。
 
-[完整报告](results/summary.md)，包含年化收益、Sharpe、IR、回撤、季度胜率、逐因子比较和数据覆盖。[当前一组主图](results/main_result.png)由 `plots/current_validation/plot_unified.py` 生成，展示原始与修复后因子的累计净收益百分比，以及两者的差距；2026Q2只到五月，不计入完整季度胜率。
-
-中国股票行情来自固定版本的 Qlib 社区快照，美国来自 Yahoo 及公开历史补充；统一的是数据格式与实验口径，并非单一行情供应商。仍有部分退市、结算和中国 ST 信息缺口。这是开发与扩展回放，不能当作完全未参与设计的确认实验。来源、版本和覆盖见[数据说明](data/README.md)。
-
-## 快速开始
+## 运行
 
 需要 Python 3.10 或更高版本：
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -e '.[research,dev]'
+.venv/bin/python scripts/reproduce.py --check
 ```
 
-行情文件不提交到仓库。来源、固定版本、SHA256 和构建命令见[数据说明](data/README.md)。本地面板准备完毕后：
+复现实验，或使用已有结果刷新主图：
 
 ```bash
-.venv/bin/python scripts/run_unified_study.py --check
-.venv/bin/python scripts/run_unified_study.py --resume
-.venv/bin/python scripts/summarize_unified_study.py
-.venv/bin/python plots/current_validation/plot_unified.py
+.venv/bin/python scripts/reproduce.py --all
+.venv/bin/python scripts/reproduce.py --artifacts
 ```
 
-`--resume` 只跳过数据、代码与参数指纹均匹配的完整市场。需要单独运行时可加 `--markets csi300`。`scripts/reproduce.py --all` 统一运行六市场并导出公开结果，`--artifacts` 只刷新已完成回放的公开结果。
+单独评测已有信号：
 
-运行测试：
+```bash
+.venv/bin/python scripts/evaluate_signals.py --market nasdaq100 \
+  --start 2024-01-01 --end 2026-05-31 \
+  --signals original=原始信号.parquet --signals experiment=实验信号.parquet
+```
+
+当前比较配置为 `configs/profit_refinement.json`，新旧收益对照见 `results/profit_comparison.csv`。其他实验入口与设置保留在 `scripts/`、`configs/`，本地完整记录在 `runs/`。它们是已有尝试，不是下一次实验必须沿用的方案。
+
+仅使用因子自身的容量比较与近期滚动校准可分别运行：
+
+```bash
+.venv/bin/python scripts/run_own_factor_capacity.py --phase all
+.venv/bin/python scripts/run_rolling_payoff.py
+```
+
+两项实验分别写入 `runs/own_factor_capacity/` 和 `runs/rolling_payoff/`，不自动替换五方法主图。滚动校准在最近3或6个月内同时拟合曲线、选择修改幅度，随后固定用于下一季度，没有额外的内部验证期。
 
 ```bash
 .venv/bin/python -m pytest -q
+.venv/bin/python scripts/check_public_tree.py
 ```
 
-`results/` 保存可以提交的汇总表、协议、审计文件和主图；`results/manifest.json` 记录导出数据与审计文件的哈希，主图可由 `daily.csv` 确定性重画。体积较大的原始数据、搜索缓存和开发期运行目录只保存在本地。
+## 目录
 
-## 研究口径
+| 目录 | 内容 |
+|---|---|
+| `src/factor_repair/` | 数据、方法、交易执行和评测 |
+| `gp_repair/` | 已有搜索与修复实现 |
+| `scripts/` | 数据准备、实验、统计与导出 |
+| `configs/` | 实验配置及因子定义 |
+| `data/` | 数据来源说明与本地数据 |
+| `runs/` | 本地实验记录 |
+| `results/` | 数值结果、来源记录和唯一主图 |
+| `plots/` | 出图代码 |
+| `bib/` | 文献和因子来源 |
 
-- 六个市场统一使用 41 个 Alpha158 五日基础因子，均排除公开美国日线无法真实构造的 `VWAP0`；方向在 S&P500 的 2018 年数据上校准，然后固定。
-- 所有特征至少滞后一日，目标是下一开盘到再下一开盘的一日收益。
-- 每个因子独立建账户，最多持有股票池标称规模的 20%，每日最多替换持仓数量的 10%；所有因子账户每日等权。
-- 买入成本 5bps，卖出成本 15bps；成本已经包含在净收益中。
-- GP 种群为 6，运行 5 代；每季度最多评估 12 个不同程序。
-- 完整表达式最多 22 个节点、深度 7；最终公式必须保留原始 `A`。
-- 中国和美国都是开发回放。正式论文仍需要预先冻结方法，再加入完全未参与设计的新时期或第三个国家市场。
-
-## 仓库结构
-
-```text
-gp_repair/                受约束 GP、语法和部署规则
-src/factor_repair/        数据、因子、表达式和回测组件
-scripts/analysis/         正式实验入口及开发期消融
-scripts/run_unified_study.py 六市场统一实验入口
-scripts/reproduce.py      六市场复现与公开导出入口
-configs/                  当前冻结配置及开发期配置记录
-results/                  当前六市场公开结果与主图
-runs/unified_six_markets/  当前六市场结果（本地）
-plots/current_validation/ 主图脚本
-slides/                   项目介绍幻灯片
-tests/                    单元测试和因果回放检查
-docs/                     当前实验协议
-bib/                      文献清单；论文 PDF 不随仓库分发
-```
-
-更详细的实验定义见[研究协议](docs/research_protocol.md)，数据来源与美国公开快照的边界见[数据说明](data/README.md)，公开结果字段见[结果说明](results/README.md)。
+本地旧探索脚本归档在 `runs/local_archive/`，不随 Git 上传。行情、模型、完整实验记录、凭据和缓存同样不进入仓库。
 
 ## 许可
 
-项目代码尚未添加开源许可证。在许可证明确以前，公开仓库可供阅读，但不应假定代码已经获得复制、修改或再分发授权。第三方数据和论文 PDF 受各自条款约束。
+项目尚未添加开源许可证。第三方数据、因子库和论文遵循各自条款；原始行情和论文 PDF 不随仓库分发。

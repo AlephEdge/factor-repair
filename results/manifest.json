@@ -1,5 +1,5 @@
 {
-  "source": "runs/unified_six_markets",
+  "source": "runs/profit_refinement/published",
   "markets": [
     "sp500",
     "nasdaq100",
@@ -12,92 +12,315 @@
     {
       "path": "base_operations.csv",
       "bytes": 14651,
-      "sha256": "540d11f120da5815b97ebd504b064a7659f02904e37fd1e003b98fd8453f3534"
+      "sha256": "540d11f120da5815b97ebd504b064a7659f02904e37fd1e003b98fd8453f3534",
+      "source": "runs/unified_six_markets"
+    },
+    {
+      "path": "coarse_tuning_candidates.csv",
+      "bytes": 72988,
+      "sha256": "748c3400b0316e88106b48b925b611b483c9221c8ecc509a19b4c45c71b5432f",
+      "source": "runs/coarse_tuning"
+    },
+    {
+      "path": "coarse_tuning_comparison.csv",
+      "bytes": 10500,
+      "sha256": "9d2cf9f8a9f4f0f8a9a124dccd97ece0f573228758bd4eb41d5f869dfbdca897",
+      "source": "runs/coarse_tuning"
+    },
+    {
+      "path": "coarse_tuning_execution_validation.csv",
+      "bytes": 1283,
+      "sha256": "062524b0a7d35c79778ccc92bd6f9ec5d1588ef56c894a0f45d0bc4bdc5b6d00",
+      "source": "runs/coarse_tuning"
+    },
+    {
+      "path": "coarse_tuning_performance.csv",
+      "bytes": 152858,
+      "sha256": "e868166d763b620644c66895850b987bc09ccc6b02866b5ec7fc432e35663c1d",
+      "source": "runs/coarse_tuning"
+    },
+    {
+      "path": "coarse_tuning_protocol.json",
+      "bytes": 165034,
+      "sha256": "98299fda66b81664672fcb492fe3237013c593c55d5725cf5ae9f9f39f25dc7a",
+      "source": "runs/coarse_tuning"
     },
     {
       "path": "daily.csv",
-      "bytes": 4840674,
-      "sha256": "da1704f272560bc1b70154f1ec0cf55f4afe7ba5e458b13af28e8d15ba16513f"
+      "bytes": 3184307,
+      "sha256": "472f68ff73ea6f3e77ed23dcb341e8d28c839b0a58bc846b461d0a168fd1519a",
+      "source": "runs/unified_six_markets"
+    },
+    {
+      "path": "daily_returns.pdf",
+      "bytes": 205787,
+      "sha256": "7f0ed23e5527b0b2054b6e5ca696ec192b1d0bf6b913a3b2bdf867c906094f4e",
+      "source": "runs/profit_refinement/published"
     },
     {
       "path": "data_sources.json",
       "bytes": 28856,
-      "sha256": "23f155deb065f55033e396e328e22f90e29c87772cc3bbb5b9215965bb1229aa"
+      "sha256": "23f155deb065f55033e396e328e22f90e29c87772cc3bbb5b9215965bb1229aa",
+      "source": "runs/unified_six_markets"
     },
     {
-      "path": "decisions.csv",
-      "bytes": 1492855,
-      "sha256": "7c1332db94401b18205a1764af803e74414bdf7dae08c0e875cef0857f432bfc"
+      "path": "development_comparison.csv",
+      "bytes": 2697,
+      "sha256": "53ba95875c21516253070a413e1fb6ac5516c2fb149796a26042205e62fc74d4",
+      "source": "runs/method_refinement"
     },
     {
       "path": "equivalence_audit.json",
-      "bytes": 1470,
-      "sha256": "1ac89101d1cc86a2541b7f9662ade766a88c7474e6ddea589abfceb874134860"
+      "bytes": 676,
+      "sha256": "0c44077fcac07c17f2d3421434c816c16ac3439ccbbc6cb58cc459e6b5beca66",
+      "source": "runs/unified_six_markets"
     },
     {
       "path": "factor_directions.json",
       "bytes": 799,
-      "sha256": "e553e6ed19992def65056ac4ca9b15184ef23cc82adeb677fb26f3be7f79f466"
+      "sha256": "e553e6ed19992def65056ac4ca9b15184ef23cc82adeb677fb26f3be7f79f466",
+      "source": "runs/unified_six_markets"
     },
     {
       "path": "factor_performance.csv",
-      "bytes": 17427,
-      "sha256": "4a7a59497422c44762d35f77e538c64184db4b9d3f049bc66779f594d9350ab5"
+      "bytes": 13024,
+      "sha256": "62271377b39343889ba4f3b089282fa19733525f57ad6ddfdaf4856246a87054",
+      "source": "runs/unified_six_markets"
+    },
+    {
+      "path": "factor_preservation.csv",
+      "bytes": 116061,
+      "sha256": "21ba8cff5567a704ab0c199caf64aab0310181d78d6865c842df633a741e69ea",
+      "source": "runs/profit_refinement/published"
+    },
+    {
+      "path": "factor_repair_by_factor.csv",
+      "bytes": 36117,
+      "sha256": "978d37ea6c72ce5071507fbea966a180e1b61885bc290e9351266e1aa4fd554d",
+      "source": "runs/factor_statistics"
+    },
+    {
+      "path": "factor_repair_by_group.csv",
+      "bytes": 7807,
+      "sha256": "19943e3d113aec2af98c62879a77f620e86d851723025810931edb837fb977ff",
+      "source": "runs/factor_statistics"
+    },
+    {
+      "path": "factor_repair_by_method.csv",
+      "bytes": 1849,
+      "sha256": "6f02473bf7d16fce0a14888917c35c40dd0c3056eaedd8be592b8ace35dd6333",
+      "source": "runs/factor_statistics"
+    },
+    {
+      "path": "factor_repair_cases.csv",
+      "bytes": 1121808,
+      "sha256": "5ac378523d51f78591bc87821e981538f06c673c63d232722498aa7349867d40",
+      "source": "runs/factor_statistics"
+    },
+    {
+      "path": "factor_repair_group_performance.csv",
+      "bytes": 26678,
+      "sha256": "97063f573b1452b561f911ad6930d7ada38ddf9152ffd5578ec3394e071dde4b",
+      "source": "runs/factor_statistics"
+    },
+    {
+      "path": "factor_repair_quarters.csv",
+      "bytes": 1617664,
+      "sha256": "0ee7715b1c77d167932c31ad80fca0946965c327037837d244bc29faf98a12d4",
+      "source": "runs/factor_statistics"
+    },
+    {
+      "path": "factor_statistics_protocol.json",
+      "bytes": 49672,
+      "sha256": "5676b55c3807b34b325ed0057ed219aab0b09a5bde30bc6a0bb6640cf6949401",
+      "source": "runs/factor_statistics"
     },
     {
       "path": "factor_summary.csv",
-      "bytes": 187,
-      "sha256": "6cdc7309ebc8fc4db150406c2e42fa2bc7b9dcd5596146e6605345715da5e947"
+      "bytes": 117,
+      "sha256": "db3525f7abb26e838865fd6a5ecd5c645498aea7da2b424c735cd5ca36e85760",
+      "source": "runs/unified_six_markets"
     },
     {
-      "path": "gp_search_log.csv",
-      "bytes": 1968597,
-      "sha256": "54b81dff5e770e03cab8f674d0f7dcaf56f94254c55694b10997d7c72bbab03e"
+      "path": "main_result.pdf",
+      "bytes": 86938,
+      "sha256": "d7faf90474f9751ebecf0bcda58f5eb99c9b5ef145c5c4c971d314f3a577e70d",
+      "source": "runs/profit_refinement/published"
     },
     {
-      "path": "main_result.png",
-      "bytes": 850671,
-      "sha256": "cb759bfdc9a1ebcf1443aa3276ab0fbbf778da5c0425b8f4023ee56d7aa16921"
+      "path": "measurement_noise_correlations.csv",
+      "bytes": 17631,
+      "sha256": "0ed960b695f88eda0dad06b6ac2939117a8a54c2d19d5b2b5642779aff20d2da",
+      "source": "runs/measurement_noise"
     },
     {
-      "path": "main_result.svg",
-      "bytes": 338732,
-      "sha256": "dd9a1e1d3c13971aaadac70a0ccb392fcca47fc2fdc859ece7d24a5ff393c7c4"
+      "path": "measurement_noise_dependencies.csv",
+      "bytes": 46379,
+      "sha256": "e77dfc1d3b01f6e6d2486872f01caafeef245a3d04760b499941e6d9a9adcf08",
+      "source": "runs/measurement_noise"
     },
     {
-      "path": "operations.csv",
-      "bytes": 75295,
-      "sha256": "cdf293ab6da528435e474aed81b327b8ca1b1a4f0101cce9b88cf096fff178d3"
+      "path": "measurement_noise_protocol.json",
+      "bytes": 23749,
+      "sha256": "4ea3f99b554a1aae159114500aa1291a27b5e4d6a7c6057e2ef4356facb01748",
+      "source": "runs/measurement_noise"
+    },
+    {
+      "path": "measurement_noise_reconstruction.csv",
+      "bytes": 6163,
+      "sha256": "acefb6818fc067869d27c0481991bc3af41d23f2afd8a1929ce4ae432ef77110",
+      "source": "runs/measurement_noise"
+    },
+    {
+      "path": "measurement_noise_training_length.csv",
+      "bytes": 700,
+      "sha256": "5d2bbbdd7a286ea103c1e94c2f47cad7ba955152b26a4a28e8d0efe3462f5d89",
+      "source": "runs/measurement_noise"
+    },
+    {
+      "path": "measurement_noise_validation.csv",
+      "bytes": 14910,
+      "sha256": "61566ec436607984f2e09db84aacef13b68326123da1d169c613bfec5b0b6731",
+      "source": "runs/measurement_noise"
+    },
+    {
+      "path": "measurement_repair_candidates.csv",
+      "bytes": 20068,
+      "sha256": "9089d3fdf83db0b286987958d31e0297bda22c7f453b45525d55a6b4a775b020",
+      "source": "runs/measurement_repair"
+    },
+    {
+      "path": "measurement_repair_comparison.csv",
+      "bytes": 6484,
+      "sha256": "bb9d768868a8441f77116d9baa1bddca0fb0c58bff83cd8c79bd3e54268d02ca",
+      "source": "runs/measurement_repair"
+    },
+    {
+      "path": "measurement_repair_performance.csv",
+      "bytes": 44698,
+      "sha256": "c66a5cf152980058793e280b390ba33efe7f768766a29016b932d2f032edf1b9",
+      "source": "runs/measurement_repair"
+    },
+    {
+      "path": "measurement_repair_protocol.json",
+      "bytes": 10549,
+      "sha256": "1cd22b8a228464749bc7e359cf41e99ce421b93a272749b9363b58ff1a8d1441",
+      "source": "runs/measurement_repair"
+    },
+    {
+      "path": "method_comparison.csv",
+      "bytes": 2498,
+      "sha256": "6f7e9f4990fdd749e14cc3596e2cc6e5dbe7ca7bd17e9cf5781cd3557acac54a",
+      "source": "runs/profit_refinement/published"
+    },
+    {
+      "path": "method_daily.csv",
+      "bytes": 8736018,
+      "sha256": "1c1cafb70d1343e2480da95329f934384c98aaeb1a873e0dfe1784abcbd6205c",
+      "source": "runs/profit_refinement/published"
+    },
+    {
+      "path": "method_performance.csv",
+      "bytes": 26990,
+      "sha256": "7b33e2a30e1058e5909ff6d30d3e64bd7fbc99bcd8f26e8e4902257ea5be2463",
+      "source": "runs/profit_refinement/published"
+    },
+    {
+      "path": "method_prediction.csv",
+      "bytes": 116081,
+      "sha256": "8cfd27e60d308a7c160a0d7f8b174cab4e3b179dd8125651c5fd23afe58ab407",
+      "source": "runs/profit_refinement/published"
+    },
+    {
+      "path": "method_preservation.csv",
+      "bytes": 4569,
+      "sha256": "5565647233a4805ba8ffde837e5452e3966c87f5375121265d89782b8c5aaef0",
+      "source": "runs/profit_refinement/published"
+    },
+    {
+      "path": "method_protocol.json",
+      "bytes": 2061897,
+      "sha256": "9b66bc61bf911458a05d380355d9689d68e21ceddf4faee1fdaaeb0d97a24ff1",
+      "source": "runs/profit_refinement/published"
+    },
+    {
+      "path": "method_refinement.csv",
+      "bytes": 2851,
+      "sha256": "e3389535be5227544f26c6440941c7959e4802958fdc5058b474d66aa335fe7f",
+      "source": "runs/method_selected"
     },
     {
       "path": "performance.csv",
-      "bytes": 4853,
-      "sha256": "42646271628320ccd95e4cee840023dd5e5729d26b83fcb094d848340861deea"
+      "bytes": 3282,
+      "sha256": "705d91aa7230467254639443de7a4093ad68f992cfa49e67abe797ebabccb851",
+      "source": "runs/unified_six_markets"
     },
     {
-      "path": "program_catalog.csv",
-      "bytes": 77315,
-      "sha256": "5776487ed5123eed6ed23d2d9df914f90c54208f0f833cb6507612cf329a6c75"
+      "path": "preservation_protocol.json",
+      "bytes": 3030,
+      "sha256": "c62875cb710fed5053f31c3cfdbb400e4567cade5d8a2c24e8e84f5118cfd7a1",
+      "source": "runs/profit_refinement/published"
+    },
+    {
+      "path": "profit_comparison.csv",
+      "bytes": 10852,
+      "sha256": "870ab9b5d21ad09f6a8a877f6fe8aff46114e39ac6c468e43bee7dbeca9b9d33",
+      "source": "runs/profit_refinement/published"
     },
     {
       "path": "protocol.json",
-      "bytes": 89511,
-      "sha256": "382f602386257946b6829739b27679e6158228c2608e51f8db33386bb9bf4f7d"
+      "bytes": 77242,
+      "sha256": "2a66fba71f51579ea1ac5a1412fcd0c0d020cea05888971ea194af8b7ec9c22c",
+      "source": "runs/unified_six_markets"
     },
     {
       "path": "quarter_robustness.csv",
-      "bytes": 2047,
-      "sha256": "e11b4d806f25fc87c09b9f60e7a1173896a6a457d9d14f25c538a8e508e3154a"
+      "bytes": 1040,
+      "sha256": "3ed481dbd6115199d5f68f3b25419cf0c42dee0fea3f692eaa9044a991da71aa",
+      "source": "runs/unified_six_markets"
     },
     {
       "path": "quarterly.csv",
-      "bytes": 40010,
-      "sha256": "e571c42f2d0ae6ab253ae0b918fd1da95e94c6b69198d62c7d2d40a077a32288"
+      "bytes": 25200,
+      "sha256": "4e35cd981d3509674784b151422fb4e3caa5c31d4861fba2cedb2ffca2e3a917",
+      "source": "runs/unified_six_markets"
     },
     {
-      "path": "summary.md",
-      "bytes": 4654,
-      "sha256": "3bd8f107a8353ccf4798a57aac07e11343f4bfde09782b723eed0d326a67e2da"
+      "path": "validation_comparison.csv",
+      "bytes": 722,
+      "sha256": "8cfe03e9fcb11156924d3401d46fabb51c29f6e7f20a6e7daab24865957ffe28",
+      "source": "runs/unified_six_markets"
+    },
+    {
+      "path": "validation_performance.csv",
+      "bytes": 3944,
+      "sha256": "4f29724d4fb40d8c9aa73d85091cc06bfec08e8edb970d89d617da3a5c20f384",
+      "source": "runs/unified_six_markets"
+    },
+    {
+      "path": "validation_protocol.json",
+      "bytes": 7708,
+      "sha256": "dea0124b89d051083f17d37ef6242cebc3b783e87be6afa0ac939ec5f21c9f96",
+      "source": "runs/unified_six_markets"
     }
+  ],
+  "historical_source": "runs/unified_six_markets",
+  "methods": [
+    "original",
+    "condition",
+    "payoff_calibration",
+    "measurement_recovery",
+    "learned_repair",
+    "decision_focused"
+  ],
+  "main_comparison": "method_protocol.json",
+  "historical_sources": [
+    "runs/unified_six_markets",
+    "runs/method_comparison",
+    "runs/method_selected"
+  ],
+  "historical_policies": [
+    "original",
+    "market_state"
   ]
 }

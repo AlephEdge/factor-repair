@@ -1,7 +1,17 @@
-# Configurations
+# 实验配置
 
-`unified_benchmark.json` is the current six-market plan: dates, providers, universes, common factor count, portfolio proportions and costs.
+这些文件记录已有实验的设置，不限定后续修复方法。
 
-`factor_repair_us.json` supplies the shared 41 observable factor definitions and evaluator defaults. `factor_repair_cn.json` and `us_external_protocol.json` are dependencies of retained data/replay utilities; their old date ranges do not control the unified experiment.
+- `factor_groups.json`：按公式含义对41个因子进行互斥分组，仅用于描述统计，不参与方法选择。
+- `coarse_tuning.json`：五方法的有限超参数范围，统一以2023年验证收益选择，另比较共同的每日、每周、每月调仓口径。
+- `profit_refinement.json`：当前收益优先的五方法比较；开发期按季度滚动，选参以扣费复利收益为准，置换指标仅作诊断。
+- `own_factor_capacity.json`：仅使用各因子自身的函数容量实验，比较多项式、提升树及不同宽深的MLP，并分别检查曲率修正与一般有界残差；参数在2022—2023年开发期选择，随后回放六市场。
+- `rolling_payoff.json`：在每个市场最近3或6个月的同一窗口内拟合曲线、选择修改幅度，下一季度使用；没有内部验证划分，明确区分历史拟合收益与后一季度收益。
+- `method_selected.json`：上一轮五方法列表，记录非线性收益校准、原版与修改版的选择及其结果来源。
+- `method_refinement.json`：五方法独立修改的统一开发与评测设置，保留原版作为比较。
+- `method_comparison.json`：已执行的五方法比较范围、训练/验证/测试年份、方法和种子。
+- `unified_benchmark.json`：六市场的日期、数据来源、股票池、费用和交易设置。
+- `factor_repair_us.json`：共享的41个可观测因子定义，以及已有计算程序所需的参数。
+- `factor_repair_cn.json`、`us_external_protocol.json`：部分历史数据和回放程序的依赖，其日期不控制六市场实验。
 
-The maintained path is `scripts/reproduce.py`. No LLM or API credential is used for repair.
+配置中的搜索、复杂度、条件和模型参数属于相应实现，不能据此认为研究已经选择了这些方法。

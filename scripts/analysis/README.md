@@ -1,5 +1,5 @@
-# Analysis utilities
+# 分析代码
 
-The current entry point is `scripts/run_unified_study.py`, orchestrated by `scripts/reproduce.py`.
+这里保留已有实验使用的分析和交易回放函数。部分函数仍被实验脚本引用，因此保留代码；它们不规定后续采用哪一种修复方法。
 
-The unified runner reuses `evaluate_market_specific_operations.py` (four condition definitions), `evaluate_online_policy_portfolio.py` (continuous replay), `evaluate_residual_typed_gp.py` (protected residual GP) and `evaluate_typed_repair_gp.py` (quarter views). Other files here support these dependencies or earlier diagnostics; they do not select the current public result.
+复现已有条件修复实验使用 `scripts/reproduce.py`，对应实验入口是 `scripts/run_b_study.py`。历史扩展入口及其依赖仍在代码中，不应将其中的 GP、条件或残差设计理解为项目的最终方案。

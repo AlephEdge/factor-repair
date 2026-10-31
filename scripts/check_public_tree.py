@@ -14,7 +14,7 @@ MAX_FILE_BYTES = 20 * 1024 * 1024
 FORBIDDEN_SUFFIXES = {".pdf", ".zip", ".parquet"}
 FORBIDDEN_PREFIXES = ("runs/", ".venv/")
 ALLOWED_DATA = {"data/README.md"}
-ALLOWED_DOCS = {"docs/research_protocol.md"}
+ALLOWED_DOCS = set()
 ALLOWED_ROOT = {
     ".gitattributes",
     ".gitignore",
@@ -36,6 +36,14 @@ ALLOWED_BIB = {
     "bib/factor_libraries/qlib-v0.9.7/source.json",
 }
 ALLOWED_CONFIGS = {
+    "configs/own_factor_capacity.json",
+    "configs/rolling_payoff.json",
+    "configs/profit_refinement.json",
+    "configs/method_comparison.json",
+    "configs/method_refinement.json",
+    "configs/method_selected.json",
+    "configs/factor_groups.json",
+    "configs/coarse_tuning.json",
     "configs/README.md",
     "configs/factor_repair_cn.json",
     "configs/factor_repair_us.json",
@@ -47,6 +55,8 @@ ALLOWED_GP_MODULES = {
     "gp_repair/__main__.py",
     "gp_repair/market_operator_gp.py",
     "gp_repair/residual_typed_gp.py",
+    "gp_repair/event_repair.py",
+    "gp_repair/repair_validity.py",
     "gp_repair/typed_repair_gp.py",
 }
 ALLOWED_ANALYSIS = {
@@ -60,6 +70,32 @@ ALLOWED_ANALYSIS = {
     "scripts/analysis/evaluate_us_external.py",
 }
 ALLOWED_SCRIPTS = {
+    "scripts/run_own_factor_capacity.py",
+    "scripts/run_rolling_payoff.py",
+    "scripts/select_profit_versions.py",
+    "scripts/report_signal_preservation.py",
+    "scripts/search_profit_exact_payoff.py",
+    "scripts/search_profit_nonlinear_recovery.py",
+    "scripts/search_profit_scaled_decision.py",
+    "scripts/run_profit_study.py",
+    "scripts/export_profit_refinement.py",
+    "scripts/search_profit_discrete.py",
+    "scripts/run_profit_refinement.py",
+    "scripts/search_profit_payoff.py",
+    "scripts/search_profit_payoff_dynamic.py",
+    "scripts/search_profit_recovery.py",
+    "scripts/search_profit_learned.py",
+    "scripts/search_profit_utility.py",
+    "scripts/search_profit_decision.py",
+    "scripts/run_method_comparison.py",
+    "scripts/report_factor_statistics.py",
+    "scripts/run_coarse_tuning.py",
+    "scripts/report_coarse_tuning.py",
+    "scripts/diagnose_measurement_noise.py",
+    "scripts/search_measurement_repair.py",
+    "scripts/export_method_comparison.py",
+    "scripts/evaluate_signals.py",
+    "scripts/validate_study.py",
     "scripts/build_qlib_us_data.py",
     "scripts/build_research_data.py",
     "scripts/check_public_tree.py",
@@ -73,42 +109,125 @@ ALLOWED_SCRIPTS = {
     "scripts/build_star50_membership.py",
     "scripts/prepare_unified_membership.py",
     "scripts/run_unified_study.py",
+    "scripts/run_b_study.py",
+    "scripts/run_repair_ablations.py",
+    "scripts/run_second_stage_comparison.py",
+    "scripts/run_event_trigger_repair.py",
+    "scripts/report_event_trigger_repair.py",
+    "scripts/run_repair_validity.py",
+    "scripts/report_repair_validity.py",
+    "scripts/diagnose_repair_capacity.py",
+    "scripts/run_factorwise_pilot.py",
+    "scripts/run_static_calibration.py",
+    "scripts/run_gp_node_penalty.py",
+    "scripts/report_repair_ablations.py",
     "scripts/supplement_unified_us.py",
     "scripts/summarize_unified_study.py",
     "scripts/recover_unified_market.py",
     "scripts/fetch_unified_us_dolt.py",
 }
 ALLOWED_PLOTS = {
+    "plots/current_validation/plot_preservation.py",
     "plots/README.md",
     "plots/current_validation/README.md",
     "plots/current_validation/plot_unified.py",
+    "plots/current_validation/plot_daily_example.py",
 }
-ALLOWED_SLIDES = {
-    "slides/project-introduction/index.html",
-}
+ALLOWED_SLIDES = set()
 ALLOWED_RESULTS = {
+    "results/method_preservation.csv",
+    "results/factor_preservation.csv",
+    "results/preservation_protocol.json",
+    "results/profit_comparison.csv",
+    "results/daily_returns.pdf",
+    "results/measurement_repair_comparison.csv",
+    "results/measurement_repair_candidates.csv",
+    "results/measurement_repair_performance.csv",
+    "results/measurement_repair_protocol.json",
+    "results/measurement_noise_reconstruction.csv",
+    "results/measurement_noise_validation.csv",
+    "results/measurement_noise_dependencies.csv",
+    "results/measurement_noise_correlations.csv",
+    "results/measurement_noise_training_length.csv",
+    "results/measurement_noise_protocol.json",
+    "results/method_daily.csv",
+    "results/method_performance.csv",
+    "results/method_prediction.csv",
+    "results/method_comparison.csv",
+    "results/method_refinement.csv",
+    "results/method_protocol.json",
+    "results/method_recovery.csv",
+    "results/development_comparison.csv",
+    "results/factor_repair_cases.csv",
+    "results/factor_repair_by_method.csv",
+    "results/factor_repair_by_factor.csv",
+    "results/factor_repair_by_group.csv",
+    "results/factor_repair_quarters.csv",
+    "results/factor_repair_group_performance.csv",
+    "results/factor_statistics_protocol.json",
+    "results/coarse_tuning_performance.csv",
+    "results/coarse_tuning_comparison.csv",
+    "results/coarse_tuning_candidates.csv",
+    "results/coarse_tuning_execution_validation.csv",
+    "results/coarse_tuning_protocol.json",
+    "results/validation_performance.csv",
+    "results/validation_comparison.csv",
+    "results/validation_protocol.json",
     "results/README.md",
-    "results/summary.md",
     "results/data_sources.json",
     "results/factor_performance.csv",
     "results/factor_summary.csv",
     "results/factor_directions.json",
     "results/base_operations.csv",
-    "results/main_result.svg",
     "results/daily.csv",
-    "results/decisions.csv",
     "results/equivalence_audit.json",
-    "results/gp_search_log.csv",
-    "results/main_result.png",
+    "results/main_result.pdf",
     "results/manifest.json",
-    "results/operations.csv",
     "results/performance.csv",
-    "results/program_catalog.csv",
     "results/protocol.json",
     "results/quarter_robustness.csv",
     "results/quarterly.csv",
 }
 ALLOWED_TESTS = {
+    "tests/test_own_factor_capacity.py",
+    "tests/test_rolling_payoff.py",
+    "tests/test_profit_versions.py",
+    "tests/test_signal_preservation.py",
+    "tests/test_preservation_figure.py",
+    "tests/test_profit_exact_payoff.py",
+    "tests/test_profit_nonlinear_recovery.py",
+    "tests/test_profit_scaled_decision.py",
+    "tests/test_profit_study.py",
+    "tests/test_profit_exports.py",
+    "tests/test_profit_discrete.py",
+    "tests/test_profit_payoff.py",
+    "tests/test_profit_payoff_dynamic.py",
+    "tests/test_profit_recovery.py",
+    "tests/test_profit_learned.py",
+    "tests/test_profit_utility.py",
+    "tests/test_profit_decision.py",
+    "tests/test_method_comparison.py",
+    "tests/test_refined_measurement.py",
+    "tests/test_refined_error.py",
+    "tests/test_refined_condition.py",
+    "tests/test_refined_learned.py",
+    "tests/test_refined_decision.py",
+    "tests/test_method_exports.py",
+    "tests/test_factor_statistics.py",
+    "tests/test_signal_account_details.py",
+    "tests/test_coarse_tuning.py",
+    "tests/test_measurement_noise.py",
+    "tests/test_measurement_variants.py",
+    "tests/test_exploratory_a.py",
+    "tests/test_exploratory_b.py",
+    "tests/test_exploratory_c.py",
+    "tests/test_exploratory_d.py",
+    "tests/test_error_method.py",
+    "tests/test_measurement_method.py",
+    "tests/test_meta_method.py",
+    "tests/test_comparison_figure.py",
+    "tests/test_research_interfaces.py",
+    "tests/test_validation.py",
     "tests/support.py",
     "tests/test_alpha158.py",
     "tests/test_audit_residual_typed_gp.py",
@@ -122,6 +241,13 @@ ALLOWED_TESTS = {
     "tests/test_typed_repair_gp.py",
     "tests/test_typed_repair_runner.py",
     "tests/test_unified_study.py",
+    "tests/test_b_study.py",
+    "tests/test_b_exports.py",
+    "tests/test_repair_ablations.py",
+    "tests/test_event_repair.py",
+    "tests/test_repair_validity.py",
+    "tests/test_repair_capacity.py",
+    "tests/test_factorwise_pilot.py",
 }
 SECRET_PATTERNS = (
     re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
@@ -136,8 +262,9 @@ MARKDOWN_LINK = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 
 def tracked_files() -> list[Path]:
     output = subprocess.check_output(
-        ["git", "ls-files", "-z"], cwd=ROOT)
-    return [Path(item.decode()) for item in output.split(b"\0") if item]
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=ROOT)
+    return sorted({Path(item.decode()) for item in output.split(b"\0")
+                   if item and (ROOT / item.decode()).is_file()})
 
 
 def sha256(path: Path) -> str:
@@ -231,7 +358,7 @@ def main() -> int:
             errors.append(f"legacy GP module: {name}")
         if name.startswith("scripts/analysis/") and name not in ALLOWED_ANALYSIS:
             errors.append(f"legacy analysis script: {name}")
-        if relative.suffix.lower() in FORBIDDEN_SUFFIXES:
+        if relative.suffix.lower() in FORBIDDEN_SUFFIXES and name not in {"results/main_result.pdf", "results/daily_returns.pdf"}:
             errors.append(f"binary research artifact: {name}")
         if path.stat().st_size > MAX_FILE_BYTES:
             errors.append(f"file exceeds 20 MiB: {name}")

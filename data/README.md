@@ -2,11 +2,15 @@
 
 `data/` 中的行情、研究面板和缓存不提交到 Git。仓库只保留这份来源和构建说明。
 
-## 当前六个股票池的统一实验
+实验通过 `factor_repair.data_provider.DataProvider` 统一取数，包含原始因子和辅助数据。`load()` 按市场、日期、因子及辅助列选择，返回分开的可见观测、结果标签和交易估值数据。已有面板因子已滞后一日并做截面排名，不等同于未经处理的原始行情；数据提供者不再自动修改或校准因子方向。
+
+额外 CSV/parquet 来源通过 `source_table()` 按相对 `data/` 的路径读取，返回数据及来源哈希。原始行情另在 bars/vendor 等位置，不能因统一存放就将尚未发生的行情或事后修订值当作决策时可见输入。
+
+## 已准备的数据
 
 股票池为 S&P500、Nasdaq100、沪深300、科创50、上证50和中证1000。评估区间为2020年1月至2026年5月；科创50从2020年7月23日发布后开始。2026年第二季度只报告已发生的部分，不计入完整季度胜率。
 
-统一配置为 `configs/unified_benchmark.json`。六个市场使用相同的41个 Alpha158 五日因子、前20%持仓、每日最多替换持仓的10%、买入5bp和卖出15bp费用。六市场统一按最近两个完整季度的平均改善选择条件；原始因子、条件修复、受约束GP残差分别回放，各因子账户等权；实际持仓和现金跨季度延续，公式每季度从原因子重新构造。
+日期和股票池记录在 `configs/unified_benchmark.json`。已有实验使用41个可观测的 Alpha158 五日因子；这些是目前准备好的数据与实验设置，不限制后续修复方法。
 
 来源分别保留：
 
@@ -22,14 +26,14 @@
 
 Qlib是统一格式，不代表所有市场来自同一家供应商。美股仍存在少量缺失历史和退市结算缺口；中国公开快照没有完整ST和停牌状态。每个面板的 `quality.json` 与回放的 `protocol.json` 保留这些限制，不能把回放完成写成数据已严格审计。
 
-已有数据面板后，检查或运行：
+已有数据面板后，检查数据或复现已有条件修复实验：
 
 ```bash
-.venv/bin/python scripts/run_unified_study.py --check
-.venv/bin/python scripts/run_unified_study.py --resume
+.venv/bin/python scripts/run_b_study.py --check
+.venv/bin/python scripts/run_b_study.py --resume
 ```
 
-结果集中保存在 `runs/unified_six_markets/`，包含逐市场和汇总的每日账户、季度收益差、逐因子季度结果、选择记录、GP记录和输入指纹。
+结果集中保存在 `runs/unified_six_markets/`，包含逐市场和汇总的每日账户、季度收益差、逐因子季度结果、选择记录和输入指纹。
 
 ## 从原始来源构建
 

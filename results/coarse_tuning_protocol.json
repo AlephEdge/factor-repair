@@ -1,0 +1,4216 @@
+{
+  "complete": true,
+  "config": {
+    "source": "configs/method_selected.json",
+    "run_directory": "runs/coarse_tuning",
+    "selection_market": "nasdaq100",
+    "selection_period": [
+      "2023-01-01",
+      "2023-12-31"
+    ],
+    "selection_objective": "maximum validation net annual return, same execution; retain incumbent on ties",
+    "search": "one coordinate pass, values evaluated around the current incumbent; no test-based selection",
+    "execution_frequencies": [
+      "daily",
+      "weekly",
+      "monthly"
+    ],
+    "primary_execution": "daily",
+    "methods": {
+      "condition": {
+        "defaults": {
+          "lookback_months": 6,
+          "update_months": 3,
+          "boost": 0.5
+        },
+        "grid": {
+          "lookback_months": [
+            2,
+            6,
+            12,
+            24
+          ],
+          "update_months": [
+            1,
+            2,
+            3,
+            6
+          ],
+          "boost": [
+            0.25,
+            0.5,
+            1.0
+          ]
+        }
+      },
+      "payoff_calibration": {
+        "defaults": {
+          "lookback_months": 48,
+          "ridge": 0.05,
+          "max_amplitude": 0.25,
+          "penalty": 0.5,
+          "degree": 4,
+          "shape_floor": 0.02
+        },
+        "grid": {
+          "lookback_months": [
+            6,
+            12,
+            24,
+            48
+          ],
+          "ridge": [
+            0.005,
+            0.05,
+            0.5
+          ],
+          "max_amplitude": [
+            0.125,
+            0.25,
+            0.5
+          ],
+          "penalty": [
+            0.0,
+            0.5,
+            1.0
+          ],
+          "degree": [
+            2,
+            3,
+            4
+          ],
+          "shape_floor": [
+            0.005,
+            0.02,
+            0.1
+          ]
+        }
+      },
+      "measurement_recovery": {
+        "defaults": {
+          "lookback_months": 48,
+          "noise_sigma": 0.3,
+          "width": 64,
+          "depth": 2,
+          "learning_rate": 0.001,
+          "batch_size": 4096,
+          "max_epochs": 20,
+          "patience": 4
+        },
+        "grid": {
+          "lookback_months": [
+            6,
+            12,
+            24,
+            48
+          ],
+          "noise_sigma": [
+            0.1,
+            0.3,
+            0.6
+          ],
+          "width": [
+            32,
+            64,
+            128
+          ],
+          "depth": [
+            1,
+            2,
+            3
+          ],
+          "learning_rate": [
+            0.0003,
+            0.001,
+            0.003
+          ],
+          "batch_size": [
+            1024,
+            4096,
+            8192
+          ],
+          "max_epochs": [
+            10,
+            20,
+            40
+          ],
+          "patience": [
+            2,
+            4,
+            8
+          ]
+        }
+      },
+      "learned_repair": {
+        "defaults": {
+          "support_days": 126,
+          "half_life": 63,
+          "update_months": 1,
+          "train_months": 48,
+          "outer_updates": 500,
+          "outer_rate": 0.015,
+          "batch_size": 128,
+          "mean_penalty": 0.001,
+          "precision_penalty": 0.0001,
+          "precision_min": 0.01,
+          "precision_max": 100.0,
+          "regime_scale": 0.01,
+          "min_support": 20,
+          "min_query": 10
+        },
+        "grid": {
+          "support_days": [
+            21,
+            63,
+            126,
+            252
+          ],
+          "half_life": [
+            10,
+            21,
+            63,
+            126
+          ],
+          "update_months": [
+            1,
+            2,
+            3,
+            6
+          ],
+          "train_months": [
+            12,
+            24,
+            48
+          ],
+          "mean_penalty": [
+            0.0001,
+            0.001,
+            0.01
+          ],
+          "precision_penalty": [
+            1e-05,
+            0.0001,
+            0.001
+          ],
+          "precision_min": [
+            0.001,
+            0.01,
+            0.1
+          ],
+          "precision_max": [
+            10.0,
+            100.0,
+            1000.0
+          ],
+          "regime_scale": [
+            0.005,
+            0.01,
+            0.02
+          ],
+          "min_support": [
+            10,
+            20,
+            40
+          ],
+          "min_query": [
+            5,
+            10,
+            15
+          ],
+          "outer_updates": [
+            250,
+            500,
+            1000
+          ],
+          "outer_rate": [
+            0.005,
+            0.015,
+            0.05
+          ],
+          "batch_size": [
+            64,
+            128,
+            256
+          ]
+        }
+      },
+      "decision_focused": {
+        "defaults": {
+          "lookback_months": 48,
+          "amplitude": 0.25,
+          "scale_multiplier": 1.0,
+          "coefficient_range": 2.0,
+          "search_power": 4
+        },
+        "grid": {
+          "lookback_months": [
+            6,
+            12,
+            24,
+            48
+          ],
+          "amplitude": [
+            0.125,
+            0.25,
+            0.5
+          ],
+          "scale_multiplier": [
+            0.5,
+            1.0,
+            2.0
+          ],
+          "coefficient_range": [
+            0.5,
+            2.0,
+            4.0
+          ],
+          "search_power": [
+            3,
+            4,
+            6
+          ]
+        }
+      }
+    },
+    "fixed": {
+      "data": "same 41 stored factors and auxiliary observations, same six pools and frozen directions",
+      "execution": "top 20%, same daily replacement ceiling and costs, continuous holdings; trade permission gates implement common daily/weekly/monthly schedules",
+      "optimizer": "original optimizer families, activations, seeds and numerical tolerances; row caps are compute budgets",
+      "time": "condition and learned methods update online; other three are fitted before 2024 and remain fixed",
+      "measurement": "seven original passthrough channels retained; no hidden channel selection"
+    }
+  },
+  "source_plan": {
+    "training_market": "nasdaq100",
+    "train": [
+      "2019-01-01",
+      "2022-12-31"
+    ],
+    "validation": [
+      "2023-01-01",
+      "2023-12-31"
+    ],
+    "test": [
+      "2024-01-01",
+      "2026-05-31"
+    ],
+    "methods": [
+      "condition",
+      "payoff_calibration",
+      "measurement_recovery",
+      "learned_repair",
+      "decision_focused"
+    ],
+    "seed": 7,
+    "permutation_seed": 0,
+    "factor_set": "all 41 observable Alpha158 factors in the shared definitions",
+    "directions": "runs/unified_six_markets/factor_directions.json",
+    "permutation": "joint factor-vector permutation within date and liquidity/volatility halves; exact-zero boundary and ineligible stocks held fixed",
+    "comparison": "same factors, dates, direction reference, costs and execution; natural observations at test time",
+    "limitations": [
+      "These markets and years have already been used during project development; temporal holdout is not untouched confirmation.",
+      "S&P500 and Nasdaq100 overlap and are not independent replications.",
+      "Measurement reconstruction targets observed factors, not an identified latent truth; reconstruction success alone is not evidence of economic improvement.",
+      "One fixed-path permutation is diagnostic, not a significance test."
+    ],
+    "method_modules": {
+      "payoff_calibration": "factor_repair.methods.exploratory_c",
+      "learned_repair": "factor_repair.methods.refined_learned_repair"
+    },
+    "independent_refinement": true,
+    "development": "Five independent assignments without conversation history or test results; algorithms selected on train/validation only.",
+    "reference": "runs/method_comparison",
+    "method_names": {
+      "payoff_calibration": "\u975e\u7ebf\u6027\u6536\u76ca\u6821\u51c6"
+    },
+    "method_labels": {
+      "payoff_calibration": "Payoff calibration"
+    },
+    "configuration": "configs/method_selected.json",
+    "run_directory": "runs/method_selected",
+    "description": "\u4e94\u65b9\u6cd5\u7edf\u4e00\u6bd4\u8f83\uff0c\u5747\u4f7f\u752841\u4e2a\u57fa\u7840\u56e0\u5b50\u3002\u6761\u4ef6\u57fa\u7ebf\u3001\u6d4b\u91cf\u6062\u590d\u3001\u51b3\u7b56\u5bfc\u5411\u6cbf\u7528\u539f\u7248\uff1b\u5b66\u4e60\u4fee\u590d\u91c7\u7528\u72ec\u7acb\u4fee\u6539\u7248\uff1b\u65b0\u589eA\u81ea\u8eab\u7684\u975e\u7ebf\u6027\u6536\u76ca\u6821\u51c6\u66ff\u4ee3\u5224\u65ad\u7ea0\u9519\u8fdb\u884c\u8bca\u65ad\u3002\u8bad\u7ec32019\u20142022\u5e74\u3001\u9a8c\u8bc12023\u5e74\uff0c\u8bad\u7ec3\u5e02\u573aNasdaq100\uff1b\u5171\u540c\u8bc4\u6d4b2024\u5e741\u6708\u81f32026\u5e745\u6708\u3002\u5f53\u524d\u5e74\u4efd\u5df2\u53c2\u4e0e\u9879\u76ee\u5f00\u53d1\uff0c\u4e0d\u662f\u72ec\u7acb\u786e\u8ba4\u5b9e\u9a8c\u3002",
+    "selection_context": "Four blank-context proposals were developed without existing results or preferred covariates. Two distinct neutralization variants selected identity; own-factor nonlinear calibration had the least negative validation return among active proposals. Its test is diagnostic, not a claimed successful repair. Baseline and non-improving refinement replacements retain their original versions; meta-learning refinement was supported by development net returns. Full positive and negative comparisons are reported.",
+    "evaluation_sources": {
+      "condition": "runs/method_comparison",
+      "payoff_calibration": "runs/new_direction_test",
+      "measurement_recovery": "runs/method_comparison",
+      "learned_repair": "runs/method_refinement",
+      "decision_focused": "runs/method_comparison"
+    }
+  },
+  "markets": [
+    "sp500",
+    "nasdaq100",
+    "csi300",
+    "star50",
+    "sse50",
+    "csi1000"
+  ],
+  "selection": {
+    "condition": {
+      "method": "condition",
+      "key": "6a3b8c50ec828fa904e2",
+      "axis": "update_months",
+      "parameters": {
+        "lookback_months": 6,
+        "update_months": 2,
+        "boost": 0.5
+      },
+      "performance": {
+        "method": "candidate",
+        "signals": 41,
+        "net_mean": 0.0011197718441714644,
+        "net_total_return": 0.302659626296335,
+        "annual_return": 0.30681604657935635,
+        "sharpe": 1.655584482326744,
+        "risk_free_annual_rate": 0.0,
+        "zero_volatility": false,
+        "volatility": 0.17044283015665393,
+        "max_drawdown": 0.13374758932645858,
+        "turnover": 0.2149296372082391,
+        "trading_days": 249,
+        "excess_mean": -0.0006588784339395349,
+        "annual_excess_return": -0.1660373653527628,
+        "information_ratio": -1.8530778945795885,
+        "cash_weight": 4.956905199561796e-07,
+        "stale_weight": 0.008536481861983632,
+        "cost": 0.05304400144406582,
+        "benchmark_total_return": 0.5312372216995647,
+        "net_excess_total_return": -0.22857759540322964,
+        "beta": 0.8134475401966866,
+        "alpha_annual": -0.08242084605587637
+      },
+      "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+      "model": "runs/coarse_tuning/fits/condition/beb5801753ea622d6d78/model.pkl",
+      "model_sha256": "9c298d589a2158eb513cb52191144518a2acab2cb0c04f1df14fca0f712fa4a1",
+      "files": {
+        "daily.csv": "88b96d33efc39fe815bf5b6983cd4f4cf23ff3cf94cc5d58a085fc0aff179c7c",
+        "decisions.json": "2a15bd2293899eb6b39eb004100106791e9d1d2b90ceba483ed07e99fa6de9e0"
+      },
+      "seconds": 0.5750978750002105,
+      "reference": false,
+      "reference_performance": {
+        "method": "reference",
+        "signals": 41,
+        "net_mean": 0.0010426690020585232,
+        "net_total_return": 0.2792751644076217,
+        "annual_return": 0.2830769147495391,
+        "sharpe": 1.6028627423807371,
+        "risk_free_annual_rate": 0.0,
+        "zero_volatility": false,
+        "volatility": 0.1639270672225375,
+        "max_drawdown": 0.14015376287032288,
+        "turnover": 0.2141921095640472,
+        "trading_days": 249,
+        "excess_mean": -0.0007359812760524762,
+        "annual_excess_return": -0.185467281565224,
+        "information_ratio": -2.092129319945405,
+        "cash_weight": 1.4961344394121227e-05,
+        "stale_weight": 0.009755969659236285,
+        "cost": 0.05286027518769578,
+        "benchmark_total_return": 0.5312372216995647,
+        "net_excess_total_return": -0.251962057291943,
+        "beta": 0.7834903074000212,
+        "alpha_annual": -0.08842333527614085
+      }
+    },
+    "payoff_calibration": {
+      "method": "payoff_calibration",
+      "key": "12587a70ce45019a1029",
+      "axis": "lookback_months",
+      "parameters": {
+        "lookback_months": 24,
+        "ridge": 0.05,
+        "max_amplitude": 0.25,
+        "penalty": 0.5,
+        "degree": 4,
+        "shape_floor": 0.02
+      },
+      "performance": {
+        "method": "candidate",
+        "signals": 41,
+        "net_mean": 0.0010892213780865512,
+        "net_total_return": 0.29530333067988135,
+        "annual_return": 0.29934762078251764,
+        "sharpe": 1.7322937695812133,
+        "risk_free_annual_rate": 0.0,
+        "zero_volatility": false,
+        "volatility": 0.1584510618797458,
+        "max_drawdown": 0.12115228615722295,
+        "turnover": 0.2143919296551793,
+        "trading_days": 249,
+        "excess_mean": -0.0006894289000244483,
+        "annual_excess_return": -0.17373608280616096,
+        "information_ratio": -2.0571889789202955,
+        "cash_weight": 1.0503006413440353e-05,
+        "stale_weight": 0.014629129421272945,
+        "cost": 0.05291004874376792,
+        "benchmark_total_return": 0.5312372216995647,
+        "net_excess_total_return": -0.23593389101968332,
+        "beta": 0.7680008458637279,
+        "alpha_annual": -0.0697494520796097
+      },
+      "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+      "model": "runs/coarse_tuning/fits/payoff_calibration/12587a70ce45019a1029/model.pkl",
+      "model_sha256": "e87bb6846869828970943badab43351b9c1adb78fb244d740410f42e5e121e17",
+      "files": {
+        "daily.csv": "3ba2aea06da8e1df5b9bc87a0efd3da41715804c4d37e6d638df1e23503820c1",
+        "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "seconds": 22.66644108298351,
+      "reference": false,
+      "reference_performance": {
+        "method": "reference",
+        "signals": 41,
+        "net_mean": 0.0010849462349742606,
+        "net_total_return": 0.29391522146167004,
+        "annual_return": 0.2979384101846676,
+        "sharpe": 1.7249153366493781,
+        "risk_free_annual_rate": 0.0,
+        "zero_volatility": false,
+        "volatility": 0.15850427287903973,
+        "max_drawdown": 0.12109295664867781,
+        "turnover": 0.2144504771248045,
+        "trading_days": 249,
+        "excess_mean": -0.0006937040431367389,
+        "annual_excess_return": -0.1748134188704582,
+        "information_ratio": -2.0549327826650687,
+        "cash_weight": 1.0503006413440323e-05,
+        "stale_weight": 0.014629129421272945,
+        "cost": 0.052924634356510965,
+        "benchmark_total_return": 0.5312372216995647,
+        "net_excess_total_return": -0.23732200023789463,
+        "beta": 0.7666927921339486,
+        "alpha_annual": -0.07024049247108245
+      }
+    },
+    "measurement_recovery": {
+      "method": "measurement_recovery",
+      "key": "f2e92a1e06183dffb82a",
+      "axis": "lookback_months",
+      "parameters": {
+        "lookback_months": 6,
+        "noise_sigma": 0.3,
+        "width": 64,
+        "depth": 2,
+        "learning_rate": 0.001,
+        "batch_size": 4096,
+        "max_epochs": 20,
+        "patience": 4
+      },
+      "performance": {
+        "method": "candidate",
+        "signals": 41,
+        "net_mean": 0.0011177029999904777,
+        "net_total_return": 0.3041380941341003,
+        "annual_return": 0.30831711175233956,
+        "sharpe": 1.7569492346534836,
+        "risk_free_annual_rate": 0.0,
+        "zero_volatility": false,
+        "volatility": 0.1603126319430347,
+        "max_drawdown": 0.12138987298210924,
+        "turnover": 0.21473725741649347,
+        "trading_days": 249,
+        "excess_mean": -0.0006609472781205217,
+        "annual_excess_return": -0.16655871408637146,
+        "information_ratio": -1.9022211493612768,
+        "cash_weight": 1.527513382200975e-05,
+        "stale_weight": 0.01097551691060563,
+        "cost": 0.052996069427853065,
+        "benchmark_total_return": 0.5312372216995647,
+        "net_excess_total_return": -0.22709912756546435,
+        "beta": 0.7688799498694963,
+        "alpha_annual": -0.06296611524307603
+      },
+      "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+      "model": "runs/coarse_tuning/fits/measurement_recovery/f2e92a1e06183dffb82a/model.pkl",
+      "model_sha256": "04f766ac277c929de526fd0a6789094e13b36d91a3aedf4882f7790783c6124f",
+      "files": {
+        "daily.csv": "ec02d37dc740e5b3abf7c6284083941f68339bfd32b4e1de080945105dab9375",
+        "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "seconds": 2.4684204169898294,
+      "reference": false,
+      "reference_performance": {
+        "method": "reference",
+        "signals": 41,
+        "net_mean": 0.0010616713039132168,
+        "net_total_return": 0.28618486115816033,
+        "annual_return": 0.2900908703037699,
+        "sharpe": 1.674171813742363,
+        "risk_free_annual_rate": 0.0,
+        "zero_volatility": false,
+        "volatility": 0.1598050847529693,
+        "max_drawdown": 0.12107229041171685,
+        "turnover": 0.21466390785730652,
+        "trading_days": 249,
+        "excess_mean": -0.0007169789741977826,
+        "annual_excess_return": -0.1806787014978412,
+        "information_ratio": -2.0697278099333425,
+        "cash_weight": 3.6713993233702955e-07,
+        "stale_weight": 0.009753587706065795,
+        "cost": 0.05297780181759203,
+        "benchmark_total_return": 0.5312372216995647,
+        "net_excess_total_return": -0.24505236054140433,
+        "beta": 0.767146348897101,
+        "alpha_annual": -0.07630906825192134
+      }
+    },
+    "learned_repair": {
+      "method": "learned_repair",
+      "key": "0e42d421e8df02d2da67",
+      "axis": "regime_scale",
+      "parameters": {
+        "support_days": 252,
+        "half_life": 126,
+        "update_months": 3,
+        "train_months": 48,
+        "outer_updates": 500,
+        "outer_rate": 0.015,
+        "batch_size": 128,
+        "mean_penalty": 0.0001,
+        "precision_penalty": 0.0001,
+        "precision_min": 0.01,
+        "precision_max": 100.0,
+        "regime_scale": 0.02,
+        "min_support": 20,
+        "min_query": 10
+      },
+      "performance": {
+        "method": "candidate",
+        "signals": 41,
+        "net_mean": 0.0013585619184901165,
+        "net_total_return": 0.38172213860778825,
+        "annual_return": 0.38711520390384035,
+        "sharpe": 1.9758032337096192,
+        "risk_free_annual_rate": 0.0,
+        "zero_volatility": false,
+        "volatility": 0.1732751508948209,
+        "max_drawdown": 0.1194458382109943,
+        "turnover": 0.21431863195923986,
+        "trading_days": 249,
+        "excess_mean": -0.0004200883596208828,
+        "annual_excess_return": -0.10586226662446246,
+        "information_ratio": -1.6484306226445788,
+        "cash_weight": 5.12057461984373e-07,
+        "stale_weight": 0.008529216713312016,
+        "cost": 0.0528917849585748,
+        "benchmark_total_return": 0.5312372216995647,
+        "net_excess_total_return": -0.1495150830917764,
+        "beta": 0.8861735311245594,
+        "alpha_annual": -0.05484298153299529
+      },
+      "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+      "model": "runs/coarse_tuning/fits/learned_repair/c62bae9094a31a8196fb/model.pkl",
+      "model_sha256": "65e4d24bbc7a85add66dbd19442f9948e07e72f528fb81ba6b7b4bea47d3f6f2",
+      "files": {
+        "daily.csv": "f75f904f31e80edc3c6b6de2a253afa6665e492bba43456f5d3eb7b4b23a5d84",
+        "decisions.json": "aa1205094b6d93d6fc443fdbf7dca54a4dc49de30085ae3e7f1ef950924e16d5"
+      },
+      "seconds": 25.19674341697828,
+      "reference": false,
+      "reference_performance": {
+        "method": "reference",
+        "signals": 41,
+        "net_mean": 0.0011821033561917199,
+        "net_total_return": 0.3227887347093896,
+        "annual_return": 0.32725456726428126,
+        "sharpe": 1.7372016610236252,
+        "risk_free_annual_rate": 0.0,
+        "zero_volatility": false,
+        "volatility": 0.17147695195316892,
+        "max_drawdown": 0.11861881910805094,
+        "turnover": 0.2151859243910348,
+        "trading_days": 249,
+        "excess_mean": -0.0005965469219192795,
+        "annual_excess_return": -0.15032982432365843,
+        "information_ratio": -1.9910657123575153,
+        "cash_weight": 8.978516260652264e-07,
+        "stale_weight": 0.012185304061574467,
+        "cost": 0.053107849158416987,
+        "benchmark_total_return": 0.5312372216995647,
+        "net_excess_total_return": -0.20844848699017504,
+        "beta": 0.8534263772102761,
+        "alpha_annual": -0.08463261415911139
+      }
+    },
+    "decision_focused": {
+      "method": "decision_focused",
+      "key": "1c2bb147df09f9260e2b",
+      "axis": "coefficient_range",
+      "parameters": {
+        "lookback_months": 48,
+        "amplitude": 0.5,
+        "scale_multiplier": 1.0,
+        "coefficient_range": 4.0,
+        "search_power": 4
+      },
+      "performance": {
+        "method": "candidate",
+        "signals": 41,
+        "net_mean": 0.0016510068101253954,
+        "net_total_return": 0.4792778410802796,
+        "annual_return": 0.4862728480119072,
+        "sharpe": 2.1021943224667736,
+        "risk_free_annual_rate": 0.0,
+        "zero_volatility": false,
+        "volatility": 0.197914013802202,
+        "max_drawdown": 0.10693059100350277,
+        "turnover": 0.21478538473671233,
+        "trading_days": 249,
+        "excess_mean": -0.00012764346798560433,
+        "annual_excess_return": -0.03216615393237229,
+        "information_ratio": -0.558917597807783,
+        "cash_weight": 3.408331130443851e-05,
+        "stale_weight": 0.0,
+        "cost": 0.053008073529997216,
+        "benchmark_total_return": 0.5312372216995647,
+        "net_excess_total_return": -0.05195938061928507,
+        "beta": 1.0346456513984486,
+        "alpha_annual": -0.04769502330115947
+      },
+      "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+      "model": "runs/coarse_tuning/fits/decision_focused/1c2bb147df09f9260e2b/model.pkl",
+      "model_sha256": "f6122a57cc480dffd1891a1f879a8940810501542b705fbc3760c81e6de1bbde",
+      "files": {
+        "daily.csv": "843932b1303497e2152aedafc15be1df7583a761661c1ee0ee50f7caf49eaf4c",
+        "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "seconds": 45.2193076669937,
+      "reference": false,
+      "reference_performance": {
+        "method": "reference",
+        "signals": 41,
+        "net_mean": 0.001510344078346475,
+        "net_total_return": 0.4317969458511164,
+        "annual_return": 0.43800210317719346,
+        "sharpe": 2.0530411920941174,
+        "risk_free_annual_rate": 0.0,
+        "zero_volatility": false,
+        "volatility": 0.1853867858126558,
+        "max_drawdown": 0.11005776400173262,
+        "turnover": 0.21486416864896765,
+        "trading_days": 249,
+        "excess_mean": -0.00026830619976452437,
+        "annual_excess_return": -0.06761316234066014,
+        "information_ratio": -1.1731689057097514,
+        "cash_weight": 2.9349384352061327e-05,
+        "stale_weight": 0.0024389955054557808,
+        "cost": 0.05302769803254444,
+        "benchmark_total_return": 0.5312372216995647,
+        "net_excess_total_return": -0.09944027584844828,
+        "beta": 0.9629106426450647,
+        "alpha_annual": -0.0509889754055331
+      }
+    }
+  },
+  "execution_selection": {
+    "selected_frequency": "monthly",
+    "selection_market": "nasdaq100",
+    "period": [
+      "2023-01-01",
+      "2023-12-31"
+    ],
+    "objective": "mean 2023 net CAGR improvement over paired A across all five selected methods",
+    "values": {
+      "daily": 5.863348047174974,
+      "monthly": 6.176924968173658,
+      "weekly": 4.7834803454922845
+    },
+    "test_returns_used": false,
+    "implementation": {
+      "path": "scripts/report_coarse_tuning.py",
+      "sha256": "32dae2b29a9af252cf35a2c0ace7028d7047129b79a7085dbceb43fb8bf30a3b"
+    },
+    "selection_sha256": "be4d12d0a4e52d0a0582ddb0ea89971491a017300fed4d257fbf50fba4e6e04a"
+  },
+  "reference_replay_audit": {
+    "sp500": "all original/reference and permuted daily accounts reproduce published values",
+    "nasdaq100": "all original/reference and permuted daily accounts reproduce published values",
+    "csi300": "all original/reference and permuted daily accounts reproduce published values",
+    "star50": "all original/reference and permuted daily accounts reproduce published values",
+    "sse50": "all original/reference and permuted daily accounts reproduce published values",
+    "csi1000": "all original/reference and permuted daily accounts reproduce published values"
+  },
+  "actual_architecture_from_checkpoint": {
+    "measurement_recovery": [
+      34,
+      64,
+      64,
+      34
+    ]
+  },
+  "search_protocol": {
+    "inputs": {
+      "data": {
+        "market": "nasdaq100",
+        "files": [
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2019.parquet",
+            "sha256": "5011e07b8e14abd664a5104883ae45f1ec83632f78e4409473eae744c4acc65d"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2020.parquet",
+            "sha256": "afe263fc6c682bdd4b5487dc7ffcfc10a8b273f0cea4626cc50b019f3386b73a"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2021.parquet",
+            "sha256": "bda81789c04950e25833d937dd725b6b5cc587ca097ca56a86fcedc5ca605805"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2022.parquet",
+            "sha256": "ce82b830d2f99f4c6600a2b2cc2d18b6da28398ba83d80782cf5069688344227"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2023.parquet",
+            "sha256": "04a4bd7ef2c36e9ed2cb55abbccd9a2ed0801caca29501d08adcb66dc91f76f9"
+          }
+        ],
+        "definitions": {
+          "path": "configs/factor_repair_us.json",
+          "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+        },
+        "plan": {
+          "path": "configs/unified_benchmark.json",
+          "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+        },
+        "actual_start": "2019-01-02",
+        "actual_end": "2023-12-29",
+        "rows": 220150,
+        "factors": [
+          "KMID",
+          "KLEN",
+          "KMID2",
+          "KUP",
+          "KUP2",
+          "KLOW",
+          "KLOW2",
+          "KSFT",
+          "KSFT2",
+          "OPEN0",
+          "HIGH0",
+          "LOW0",
+          "ROC5",
+          "MA5",
+          "STD5",
+          "BETA5",
+          "RSQR5",
+          "RESI5",
+          "MAX5",
+          "MIN5",
+          "QTLU5",
+          "QTLD5",
+          "RANK5",
+          "RSV5",
+          "IMAX5",
+          "IMIN5",
+          "IMXD5",
+          "CORR5",
+          "CORD5",
+          "CNTP5",
+          "CNTN5",
+          "CNTD5",
+          "SUMP5",
+          "SUMN5",
+          "SUMD5",
+          "VMA5",
+          "VSTD5",
+          "WVMA5",
+          "VSUMP5",
+          "VSUMN5",
+          "VSUMD5"
+        ],
+        "features": [
+          "regime",
+          "liquidity",
+          "volatility"
+        ],
+        "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+        "orientation": "native; no direction applied",
+        "target": "next opening / execution opening - 1; one trading day",
+        "sources": "data/README.md and source records under the common data directory"
+      },
+      "seed": 7,
+      "directions": {
+        "KMID": -1,
+        "KLEN": -1,
+        "KMID2": 1,
+        "KUP": -1,
+        "KUP2": -1,
+        "KLOW": -1,
+        "KLOW2": -1,
+        "KSFT": -1,
+        "KSFT2": 1,
+        "OPEN0": 1,
+        "HIGH0": -1,
+        "LOW0": 1,
+        "ROC5": 1,
+        "MA5": 1,
+        "STD5": -1,
+        "BETA5": -1,
+        "RSQR5": 1,
+        "RESI5": -1,
+        "MAX5": -1,
+        "MIN5": 1,
+        "QTLU5": 1,
+        "QTLD5": 1,
+        "RANK5": -1,
+        "RSV5": 1,
+        "IMAX5": -1,
+        "IMIN5": 1,
+        "IMXD5": -1,
+        "CORR5": 1,
+        "CORD5": -1,
+        "CNTP5": 1,
+        "CNTN5": -1,
+        "CNTD5": 1,
+        "SUMP5": -1,
+        "SUMN5": 1,
+        "SUMD5": -1,
+        "VMA5": -1,
+        "VSTD5": 1,
+        "WVMA5": -1,
+        "VSUMP5": -1,
+        "VSUMN5": 1,
+        "VSUMD5": -1
+      },
+      "execution": {
+        "topk": 20,
+        "n_drop": 2,
+        "buy_cost_bps": 5.0,
+        "sell_cost_bps": 15.0,
+        "investment_fraction": 1.0,
+        "periods_per_year": 252,
+        "risk_free_annual_rate": 0.0,
+        "execution": "long_only"
+      },
+      "config": {
+        "source": "configs/method_selected.json",
+        "run_directory": "runs/coarse_tuning",
+        "selection_market": "nasdaq100",
+        "selection_period": [
+          "2023-01-01",
+          "2023-12-31"
+        ],
+        "selection_objective": "maximum validation net annual return, same execution; retain incumbent on ties",
+        "search": "one coordinate pass, values evaluated around the current incumbent; no test-based selection",
+        "execution_frequencies": [
+          "daily",
+          "weekly",
+          "monthly"
+        ],
+        "primary_execution": "daily",
+        "methods": {
+          "condition": {
+            "defaults": {
+              "lookback_months": 6,
+              "update_months": 3,
+              "boost": 0.5
+            },
+            "grid": {
+              "lookback_months": [
+                2,
+                6,
+                12,
+                24
+              ],
+              "update_months": [
+                1,
+                2,
+                3,
+                6
+              ],
+              "boost": [
+                0.25,
+                0.5,
+                1.0
+              ]
+            }
+          },
+          "payoff_calibration": {
+            "defaults": {
+              "lookback_months": 48,
+              "ridge": 0.05,
+              "max_amplitude": 0.25,
+              "penalty": 0.5,
+              "degree": 4,
+              "shape_floor": 0.02
+            },
+            "grid": {
+              "lookback_months": [
+                6,
+                12,
+                24,
+                48
+              ],
+              "ridge": [
+                0.005,
+                0.05,
+                0.5
+              ],
+              "max_amplitude": [
+                0.125,
+                0.25,
+                0.5
+              ],
+              "penalty": [
+                0.0,
+                0.5,
+                1.0
+              ],
+              "degree": [
+                2,
+                3,
+                4
+              ],
+              "shape_floor": [
+                0.005,
+                0.02,
+                0.1
+              ]
+            }
+          },
+          "measurement_recovery": {
+            "defaults": {
+              "lookback_months": 48,
+              "noise_sigma": 0.3,
+              "width": 64,
+              "depth": 2,
+              "learning_rate": 0.001,
+              "batch_size": 4096,
+              "max_epochs": 20,
+              "patience": 4
+            },
+            "grid": {
+              "lookback_months": [
+                6,
+                12,
+                24,
+                48
+              ],
+              "noise_sigma": [
+                0.1,
+                0.3,
+                0.6
+              ],
+              "width": [
+                32,
+                64,
+                128
+              ],
+              "depth": [
+                1,
+                2,
+                3
+              ],
+              "learning_rate": [
+                0.0003,
+                0.001,
+                0.003
+              ],
+              "batch_size": [
+                1024,
+                4096,
+                8192
+              ],
+              "max_epochs": [
+                10,
+                20,
+                40
+              ],
+              "patience": [
+                2,
+                4,
+                8
+              ]
+            }
+          },
+          "learned_repair": {
+            "defaults": {
+              "support_days": 126,
+              "half_life": 63,
+              "update_months": 1,
+              "train_months": 48,
+              "outer_updates": 500,
+              "outer_rate": 0.015,
+              "batch_size": 128,
+              "mean_penalty": 0.001,
+              "precision_penalty": 0.0001,
+              "precision_min": 0.01,
+              "precision_max": 100.0,
+              "regime_scale": 0.01,
+              "min_support": 20,
+              "min_query": 10
+            },
+            "grid": {
+              "support_days": [
+                21,
+                63,
+                126,
+                252
+              ],
+              "half_life": [
+                10,
+                21,
+                63,
+                126
+              ],
+              "update_months": [
+                1,
+                2,
+                3,
+                6
+              ],
+              "train_months": [
+                12,
+                24,
+                48
+              ],
+              "mean_penalty": [
+                0.0001,
+                0.001,
+                0.01
+              ],
+              "precision_penalty": [
+                1e-05,
+                0.0001,
+                0.001
+              ],
+              "precision_min": [
+                0.001,
+                0.01,
+                0.1
+              ],
+              "precision_max": [
+                10.0,
+                100.0,
+                1000.0
+              ],
+              "regime_scale": [
+                0.005,
+                0.01,
+                0.02
+              ],
+              "min_support": [
+                10,
+                20,
+                40
+              ],
+              "min_query": [
+                5,
+                10,
+                15
+              ],
+              "outer_updates": [
+                250,
+                500,
+                1000
+              ],
+              "outer_rate": [
+                0.005,
+                0.015,
+                0.05
+              ],
+              "batch_size": [
+                64,
+                128,
+                256
+              ]
+            }
+          },
+          "decision_focused": {
+            "defaults": {
+              "lookback_months": 48,
+              "amplitude": 0.25,
+              "scale_multiplier": 1.0,
+              "coefficient_range": 2.0,
+              "search_power": 4
+            },
+            "grid": {
+              "lookback_months": [
+                6,
+                12,
+                24,
+                48
+              ],
+              "amplitude": [
+                0.125,
+                0.25,
+                0.5
+              ],
+              "scale_multiplier": [
+                0.5,
+                1.0,
+                2.0
+              ],
+              "coefficient_range": [
+                0.5,
+                2.0,
+                4.0
+              ],
+              "search_power": [
+                3,
+                4,
+                6
+              ]
+            }
+          }
+        },
+        "fixed": {
+          "data": "same 41 stored factors and auxiliary observations, same six pools and frozen directions",
+          "execution": "top 20%, same daily replacement ceiling and costs, continuous holdings; trade permission gates implement common daily/weekly/monthly schedules",
+          "optimizer": "original optimizer families, activations, seeds and numerical tolerances; row caps are compute budgets",
+          "time": "condition and learned methods update online; other three are fitted before 2024 and remain fixed",
+          "measurement": "seven original passthrough channels retained; no hidden channel selection"
+        }
+      },
+      "sources": [
+        {
+          "path": "scripts/run_coarse_tuning.py",
+          "sha256": "24d0c3c304e151aa12fb76afc686af1ad536fc08194fa5ed625b64060cbfc82e"
+        },
+        {
+          "path": "src/factor_repair/coarse_tuning.py",
+          "sha256": "d81d555a54e47d61c7bd60c556f9afae31bc3873aa4e0e38a06d2edd7bcab815"
+        },
+        {
+          "path": "src/factor_repair/execution.py",
+          "sha256": "27038bbc6cde17acbf36ef961d37d681869ea69e49958af77082fe1c698e33ef"
+        },
+        {
+          "path": "src/factor_repair/signal_evaluation.py",
+          "sha256": "7f58dadb5702cf676a18ec818e071029827b7494a212d645d85155a12c8ec341"
+        },
+        {
+          "path": "src/factor_repair/evaluation.py",
+          "sha256": "379cfda62d5805a586d42470759b4a5a5afa5d15a5eb9cca2e73381f02091f3c"
+        },
+        {
+          "path": "src/factor_repair/method_comparison.py",
+          "sha256": "80e46170bc3174d29374258aeb0c7b7b7bed1926e4601e724074d612dc6ca861"
+        },
+        {
+          "path": "src/factor_repair/data_provider.py",
+          "sha256": "a7fd696f436b30b304cd169a40ac9b9905cf0ec33f8b47c3e34e3e2359ff4ee0"
+        }
+      ],
+      "method_sources": {
+        "payoff_calibration": {
+          "path": "src/factor_repair/methods/exploratory_c.py",
+          "sha256": "d8e87e87362572bef2f24f5c8dfae22bf97631070ccf111038b000b7eb81e900"
+        },
+        "measurement_recovery": {
+          "path": "src/factor_repair/methods/measurement_recovery.py",
+          "sha256": "236593f3c9df33954b59706fd9eabe93624659c62a30391fe941aaa961ad421a"
+        },
+        "learned_repair": {
+          "path": "src/factor_repair/methods/refined_learned_repair.py",
+          "sha256": "3611eca5b2ff33ddf0cbbbad481f552d7117e720f91d55489f342c04695f6456"
+        },
+        "decision_focused": {
+          "path": "src/factor_repair/methods/decision_focused.py",
+          "sha256": "2f45a14fd060536c6346d06d3e9db3a92bce7f5cb75e5b51ff50b07670ba6690"
+        }
+      },
+      "checkpoints": {
+        "payoff_calibration": {
+          "path": "runs/method_selected/models/payoff_calibration/model.pkl",
+          "sha256": "870345ec7401ebd3eca15bfaf86dddffffdcf2871fb749d822ddf3f218034a59"
+        },
+        "measurement_recovery": {
+          "path": "runs/method_selected/models/measurement_recovery/model.pkl",
+          "sha256": "cebaac1e67625fb859afebf12bba549d7a7569afde8207be880ef6de4ffbeb82"
+        },
+        "learned_repair": {
+          "path": "runs/method_selected/models/learned_repair/model.pkl",
+          "sha256": "350bbfcc26d9157c38cdac1769eb0c0db98cda7dc356e5e3c50a3c573e822427"
+        },
+        "decision_focused": {
+          "path": "runs/method_selected/models/decision_focused/model.pkl",
+          "sha256": "ebf350996ff17c7c14f02223274b2f0019bfbf3f2087ca5b9d7b50924b17d3ce"
+        }
+      },
+      "reference_condition": {
+        "path": "runs/unified_six_markets/nasdaq100/base_operations.csv",
+        "sha256": "50105f65b680ffb3bb050f3b335bf4461ece21c8406f01722d8583a7c728e5a3"
+      }
+    },
+    "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+    "numerical_fingerprint": "197d8e5478d8c34aa12a492f3b304eb846bc6dfbfa2fdda6b84b1b9c91b3e957",
+    "cache_history": [
+      {
+        "previous_orchestration": {
+          "path": "scripts/run_coarse_tuning.py",
+          "sha256": "eb8abd92becf75ba3cf255a9f571f9ac4d50c324073a0ebaea9ca9c8df614fef"
+        },
+        "reason": "numerical sources, data, grids and seed unchanged; retain completed model/evaluation cells after runner error-handling update"
+      }
+    ],
+    "search_budget": {
+      "condition": 9,
+      "payoff_calibration": 14,
+      "measurement_recovery": 18,
+      "learned_repair": 32,
+      "decision_focused": 12
+    },
+    "untouched_confirmation": false
+  },
+  "market_protocols": {
+    "sp500": {
+      "inputs": {
+        "search": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+        "selection": {
+          "condition": {
+            "method": "condition",
+            "key": "6a3b8c50ec828fa904e2",
+            "axis": "update_months",
+            "parameters": {
+              "lookback_months": 6,
+              "update_months": 2,
+              "boost": 0.5
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0011197718441714644,
+              "net_total_return": 0.302659626296335,
+              "annual_return": 0.30681604657935635,
+              "sharpe": 1.655584482326744,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.17044283015665393,
+              "max_drawdown": 0.13374758932645858,
+              "turnover": 0.2149296372082391,
+              "trading_days": 249,
+              "excess_mean": -0.0006588784339395349,
+              "annual_excess_return": -0.1660373653527628,
+              "information_ratio": -1.8530778945795885,
+              "cash_weight": 4.956905199561796e-07,
+              "stale_weight": 0.008536481861983632,
+              "cost": 0.05304400144406582,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.22857759540322964,
+              "beta": 0.8134475401966866,
+              "alpha_annual": -0.08242084605587637
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/condition/beb5801753ea622d6d78/model.pkl",
+            "model_sha256": "9c298d589a2158eb513cb52191144518a2acab2cb0c04f1df14fca0f712fa4a1",
+            "files": {
+              "daily.csv": "88b96d33efc39fe815bf5b6983cd4f4cf23ff3cf94cc5d58a085fc0aff179c7c",
+              "decisions.json": "2a15bd2293899eb6b39eb004100106791e9d1d2b90ceba483ed07e99fa6de9e0"
+            },
+            "seconds": 0.5750978750002105,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010426690020585232,
+              "net_total_return": 0.2792751644076217,
+              "annual_return": 0.2830769147495391,
+              "sharpe": 1.6028627423807371,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1639270672225375,
+              "max_drawdown": 0.14015376287032288,
+              "turnover": 0.2141921095640472,
+              "trading_days": 249,
+              "excess_mean": -0.0007359812760524762,
+              "annual_excess_return": -0.185467281565224,
+              "information_ratio": -2.092129319945405,
+              "cash_weight": 1.4961344394121227e-05,
+              "stale_weight": 0.009755969659236285,
+              "cost": 0.05286027518769578,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.251962057291943,
+              "beta": 0.7834903074000212,
+              "alpha_annual": -0.08842333527614085
+            }
+          },
+          "payoff_calibration": {
+            "method": "payoff_calibration",
+            "key": "12587a70ce45019a1029",
+            "axis": "lookback_months",
+            "parameters": {
+              "lookback_months": 24,
+              "ridge": 0.05,
+              "max_amplitude": 0.25,
+              "penalty": 0.5,
+              "degree": 4,
+              "shape_floor": 0.02
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0010892213780865512,
+              "net_total_return": 0.29530333067988135,
+              "annual_return": 0.29934762078251764,
+              "sharpe": 1.7322937695812133,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1584510618797458,
+              "max_drawdown": 0.12115228615722295,
+              "turnover": 0.2143919296551793,
+              "trading_days": 249,
+              "excess_mean": -0.0006894289000244483,
+              "annual_excess_return": -0.17373608280616096,
+              "information_ratio": -2.0571889789202955,
+              "cash_weight": 1.0503006413440353e-05,
+              "stale_weight": 0.014629129421272945,
+              "cost": 0.05291004874376792,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.23593389101968332,
+              "beta": 0.7680008458637279,
+              "alpha_annual": -0.0697494520796097
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/payoff_calibration/12587a70ce45019a1029/model.pkl",
+            "model_sha256": "e87bb6846869828970943badab43351b9c1adb78fb244d740410f42e5e121e17",
+            "files": {
+              "daily.csv": "3ba2aea06da8e1df5b9bc87a0efd3da41715804c4d37e6d638df1e23503820c1",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 22.66644108298351,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010849462349742606,
+              "net_total_return": 0.29391522146167004,
+              "annual_return": 0.2979384101846676,
+              "sharpe": 1.7249153366493781,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.15850427287903973,
+              "max_drawdown": 0.12109295664867781,
+              "turnover": 0.2144504771248045,
+              "trading_days": 249,
+              "excess_mean": -0.0006937040431367389,
+              "annual_excess_return": -0.1748134188704582,
+              "information_ratio": -2.0549327826650687,
+              "cash_weight": 1.0503006413440323e-05,
+              "stale_weight": 0.014629129421272945,
+              "cost": 0.052924634356510965,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.23732200023789463,
+              "beta": 0.7666927921339486,
+              "alpha_annual": -0.07024049247108245
+            }
+          },
+          "measurement_recovery": {
+            "method": "measurement_recovery",
+            "key": "f2e92a1e06183dffb82a",
+            "axis": "lookback_months",
+            "parameters": {
+              "lookback_months": 6,
+              "noise_sigma": 0.3,
+              "width": 64,
+              "depth": 2,
+              "learning_rate": 0.001,
+              "batch_size": 4096,
+              "max_epochs": 20,
+              "patience": 4
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0011177029999904777,
+              "net_total_return": 0.3041380941341003,
+              "annual_return": 0.30831711175233956,
+              "sharpe": 1.7569492346534836,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1603126319430347,
+              "max_drawdown": 0.12138987298210924,
+              "turnover": 0.21473725741649347,
+              "trading_days": 249,
+              "excess_mean": -0.0006609472781205217,
+              "annual_excess_return": -0.16655871408637146,
+              "information_ratio": -1.9022211493612768,
+              "cash_weight": 1.527513382200975e-05,
+              "stale_weight": 0.01097551691060563,
+              "cost": 0.052996069427853065,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.22709912756546435,
+              "beta": 0.7688799498694963,
+              "alpha_annual": -0.06296611524307603
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/measurement_recovery/f2e92a1e06183dffb82a/model.pkl",
+            "model_sha256": "04f766ac277c929de526fd0a6789094e13b36d91a3aedf4882f7790783c6124f",
+            "files": {
+              "daily.csv": "ec02d37dc740e5b3abf7c6284083941f68339bfd32b4e1de080945105dab9375",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 2.4684204169898294,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010616713039132168,
+              "net_total_return": 0.28618486115816033,
+              "annual_return": 0.2900908703037699,
+              "sharpe": 1.674171813742363,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1598050847529693,
+              "max_drawdown": 0.12107229041171685,
+              "turnover": 0.21466390785730652,
+              "trading_days": 249,
+              "excess_mean": -0.0007169789741977826,
+              "annual_excess_return": -0.1806787014978412,
+              "information_ratio": -2.0697278099333425,
+              "cash_weight": 3.6713993233702955e-07,
+              "stale_weight": 0.009753587706065795,
+              "cost": 0.05297780181759203,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.24505236054140433,
+              "beta": 0.767146348897101,
+              "alpha_annual": -0.07630906825192134
+            }
+          },
+          "learned_repair": {
+            "method": "learned_repair",
+            "key": "0e42d421e8df02d2da67",
+            "axis": "regime_scale",
+            "parameters": {
+              "support_days": 252,
+              "half_life": 126,
+              "update_months": 3,
+              "train_months": 48,
+              "outer_updates": 500,
+              "outer_rate": 0.015,
+              "batch_size": 128,
+              "mean_penalty": 0.0001,
+              "precision_penalty": 0.0001,
+              "precision_min": 0.01,
+              "precision_max": 100.0,
+              "regime_scale": 0.02,
+              "min_support": 20,
+              "min_query": 10
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0013585619184901165,
+              "net_total_return": 0.38172213860778825,
+              "annual_return": 0.38711520390384035,
+              "sharpe": 1.9758032337096192,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1732751508948209,
+              "max_drawdown": 0.1194458382109943,
+              "turnover": 0.21431863195923986,
+              "trading_days": 249,
+              "excess_mean": -0.0004200883596208828,
+              "annual_excess_return": -0.10586226662446246,
+              "information_ratio": -1.6484306226445788,
+              "cash_weight": 5.12057461984373e-07,
+              "stale_weight": 0.008529216713312016,
+              "cost": 0.0528917849585748,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.1495150830917764,
+              "beta": 0.8861735311245594,
+              "alpha_annual": -0.05484298153299529
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/learned_repair/c62bae9094a31a8196fb/model.pkl",
+            "model_sha256": "65e4d24bbc7a85add66dbd19442f9948e07e72f528fb81ba6b7b4bea47d3f6f2",
+            "files": {
+              "daily.csv": "f75f904f31e80edc3c6b6de2a253afa6665e492bba43456f5d3eb7b4b23a5d84",
+              "decisions.json": "aa1205094b6d93d6fc443fdbf7dca54a4dc49de30085ae3e7f1ef950924e16d5"
+            },
+            "seconds": 25.19674341697828,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0011821033561917199,
+              "net_total_return": 0.3227887347093896,
+              "annual_return": 0.32725456726428126,
+              "sharpe": 1.7372016610236252,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.17147695195316892,
+              "max_drawdown": 0.11861881910805094,
+              "turnover": 0.2151859243910348,
+              "trading_days": 249,
+              "excess_mean": -0.0005965469219192795,
+              "annual_excess_return": -0.15032982432365843,
+              "information_ratio": -1.9910657123575153,
+              "cash_weight": 8.978516260652264e-07,
+              "stale_weight": 0.012185304061574467,
+              "cost": 0.053107849158416987,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.20844848699017504,
+              "beta": 0.8534263772102761,
+              "alpha_annual": -0.08463261415911139
+            }
+          },
+          "decision_focused": {
+            "method": "decision_focused",
+            "key": "1c2bb147df09f9260e2b",
+            "axis": "coefficient_range",
+            "parameters": {
+              "lookback_months": 48,
+              "amplitude": 0.5,
+              "scale_multiplier": 1.0,
+              "coefficient_range": 4.0,
+              "search_power": 4
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0016510068101253954,
+              "net_total_return": 0.4792778410802796,
+              "annual_return": 0.4862728480119072,
+              "sharpe": 2.1021943224667736,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.197914013802202,
+              "max_drawdown": 0.10693059100350277,
+              "turnover": 0.21478538473671233,
+              "trading_days": 249,
+              "excess_mean": -0.00012764346798560433,
+              "annual_excess_return": -0.03216615393237229,
+              "information_ratio": -0.558917597807783,
+              "cash_weight": 3.408331130443851e-05,
+              "stale_weight": 0.0,
+              "cost": 0.053008073529997216,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.05195938061928507,
+              "beta": 1.0346456513984486,
+              "alpha_annual": -0.04769502330115947
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/decision_focused/1c2bb147df09f9260e2b/model.pkl",
+            "model_sha256": "f6122a57cc480dffd1891a1f879a8940810501542b705fbc3760c81e6de1bbde",
+            "files": {
+              "daily.csv": "843932b1303497e2152aedafc15be1df7583a761661c1ee0ee50f7caf49eaf4c",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 45.2193076669937,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.001510344078346475,
+              "net_total_return": 0.4317969458511164,
+              "annual_return": 0.43800210317719346,
+              "sharpe": 2.0530411920941174,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1853867858126558,
+              "max_drawdown": 0.11005776400173262,
+              "turnover": 0.21486416864896765,
+              "trading_days": 249,
+              "excess_mean": -0.00026830619976452437,
+              "annual_excess_return": -0.06761316234066014,
+              "information_ratio": -1.1731689057097514,
+              "cash_weight": 2.9349384352061327e-05,
+              "stale_weight": 0.0024389955054557808,
+              "cost": 0.05302769803254444,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.09944027584844828,
+              "beta": 0.9629106426450647,
+              "alpha_annual": -0.0509889754055331
+            }
+          }
+        },
+        "market": "sp500",
+        "test": [
+          "2024-01-01",
+          "2026-05-31"
+        ],
+        "frequencies": [
+          "daily",
+          "weekly",
+          "monthly"
+        ]
+      },
+      "fingerprint": "691857bebe500811173f04176579bb907c602445fda4732d1695686699b00bbc",
+      "data": {
+        "market": "sp500",
+        "files": [
+          {
+            "path": "data/unified_2020_2026m5/panels/sp500/panel-2019.parquet",
+            "sha256": "1c3dde9fc7db9c3efffbd9f36f9b10c1936eb26b76f3131e8489362305627a03"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sp500/panel-2020.parquet",
+            "sha256": "151ef8916d2a3fee9c4b2930e656a46ad3ca5a1599c64810753bb9feb6c5b011"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sp500/panel-2021.parquet",
+            "sha256": "653eb7192fd8ecd06242897d00332ed40dade5370534514d65b0dc3543c3360a"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sp500/panel-2022.parquet",
+            "sha256": "41e7ca7c5935993396d2364ca3b55087004bd683be9e2d18bda46e58f075028d"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sp500/panel-2023.parquet",
+            "sha256": "a36a5b534eee7e2874f852dfeea722161a28ecb54f0027049adabcf40b3956b5"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sp500/panel-2024.parquet",
+            "sha256": "10424bf18af7d90366e2cc8551ae046fd24eafa440f21b29c96e24ed3b0eadc8"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sp500/panel-2025.parquet",
+            "sha256": "cae6a1e3d181df3894d650f335ddd6dccf5bdc70359899cd64c75d209d7411c0"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sp500/panel-2026.parquet",
+            "sha256": "c94dad36f0789dee1ad00610d612d8bb137ad50d166c87a4167ae8ca73c0a025"
+          }
+        ],
+        "definitions": {
+          "path": "configs/factor_repair_us.json",
+          "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+        },
+        "plan": {
+          "path": "configs/unified_benchmark.json",
+          "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+        },
+        "actual_start": "2019-01-02",
+        "actual_end": "2026-05-29",
+        "rows": 1225196,
+        "factors": [
+          "KMID",
+          "KLEN",
+          "KMID2",
+          "KUP",
+          "KUP2",
+          "KLOW",
+          "KLOW2",
+          "KSFT",
+          "KSFT2",
+          "OPEN0",
+          "HIGH0",
+          "LOW0",
+          "ROC5",
+          "MA5",
+          "STD5",
+          "BETA5",
+          "RSQR5",
+          "RESI5",
+          "MAX5",
+          "MIN5",
+          "QTLU5",
+          "QTLD5",
+          "RANK5",
+          "RSV5",
+          "IMAX5",
+          "IMIN5",
+          "IMXD5",
+          "CORR5",
+          "CORD5",
+          "CNTP5",
+          "CNTN5",
+          "CNTD5",
+          "SUMP5",
+          "SUMN5",
+          "SUMD5",
+          "VMA5",
+          "VSTD5",
+          "WVMA5",
+          "VSUMP5",
+          "VSUMN5",
+          "VSUMD5"
+        ],
+        "features": [
+          "regime",
+          "liquidity",
+          "volatility"
+        ],
+        "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+        "orientation": "native; no direction applied",
+        "target": "next opening / execution opening - 1; one trading day",
+        "sources": "data/README.md and source records under the common data directory"
+      },
+      "execution": {
+        "topk": 100,
+        "n_drop": 10,
+        "buy_cost_bps": 5.0,
+        "sell_cost_bps": 15.0,
+        "investment_fraction": 1.0,
+        "periods_per_year": 252,
+        "risk_free_annual_rate": 0.0,
+        "execution": "long_only"
+      },
+      "files": {
+        "daily.csv": "f1cc9227f0123eaffd238a22a133490131c78e628d8bfac5b86ae2f0e1f42353",
+        "performance.csv": "33fcdbceec30669a269a9a8cebbe891dc15b964c400975cb1f7aa3fb580e9e0d",
+        "decisions.json": "a7a433164b5d0f049003b8332e0da8fa3cca4e7c9f2ba615ff4688a359ee8656"
+      }
+    },
+    "nasdaq100": {
+      "inputs": {
+        "search": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+        "selection": {
+          "condition": {
+            "method": "condition",
+            "key": "6a3b8c50ec828fa904e2",
+            "axis": "update_months",
+            "parameters": {
+              "lookback_months": 6,
+              "update_months": 2,
+              "boost": 0.5
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0011197718441714644,
+              "net_total_return": 0.302659626296335,
+              "annual_return": 0.30681604657935635,
+              "sharpe": 1.655584482326744,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.17044283015665393,
+              "max_drawdown": 0.13374758932645858,
+              "turnover": 0.2149296372082391,
+              "trading_days": 249,
+              "excess_mean": -0.0006588784339395349,
+              "annual_excess_return": -0.1660373653527628,
+              "information_ratio": -1.8530778945795885,
+              "cash_weight": 4.956905199561796e-07,
+              "stale_weight": 0.008536481861983632,
+              "cost": 0.05304400144406582,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.22857759540322964,
+              "beta": 0.8134475401966866,
+              "alpha_annual": -0.08242084605587637
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/condition/beb5801753ea622d6d78/model.pkl",
+            "model_sha256": "9c298d589a2158eb513cb52191144518a2acab2cb0c04f1df14fca0f712fa4a1",
+            "files": {
+              "daily.csv": "88b96d33efc39fe815bf5b6983cd4f4cf23ff3cf94cc5d58a085fc0aff179c7c",
+              "decisions.json": "2a15bd2293899eb6b39eb004100106791e9d1d2b90ceba483ed07e99fa6de9e0"
+            },
+            "seconds": 0.5750978750002105,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010426690020585232,
+              "net_total_return": 0.2792751644076217,
+              "annual_return": 0.2830769147495391,
+              "sharpe": 1.6028627423807371,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1639270672225375,
+              "max_drawdown": 0.14015376287032288,
+              "turnover": 0.2141921095640472,
+              "trading_days": 249,
+              "excess_mean": -0.0007359812760524762,
+              "annual_excess_return": -0.185467281565224,
+              "information_ratio": -2.092129319945405,
+              "cash_weight": 1.4961344394121227e-05,
+              "stale_weight": 0.009755969659236285,
+              "cost": 0.05286027518769578,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.251962057291943,
+              "beta": 0.7834903074000212,
+              "alpha_annual": -0.08842333527614085
+            }
+          },
+          "payoff_calibration": {
+            "method": "payoff_calibration",
+            "key": "12587a70ce45019a1029",
+            "axis": "lookback_months",
+            "parameters": {
+              "lookback_months": 24,
+              "ridge": 0.05,
+              "max_amplitude": 0.25,
+              "penalty": 0.5,
+              "degree": 4,
+              "shape_floor": 0.02
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0010892213780865512,
+              "net_total_return": 0.29530333067988135,
+              "annual_return": 0.29934762078251764,
+              "sharpe": 1.7322937695812133,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1584510618797458,
+              "max_drawdown": 0.12115228615722295,
+              "turnover": 0.2143919296551793,
+              "trading_days": 249,
+              "excess_mean": -0.0006894289000244483,
+              "annual_excess_return": -0.17373608280616096,
+              "information_ratio": -2.0571889789202955,
+              "cash_weight": 1.0503006413440353e-05,
+              "stale_weight": 0.014629129421272945,
+              "cost": 0.05291004874376792,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.23593389101968332,
+              "beta": 0.7680008458637279,
+              "alpha_annual": -0.0697494520796097
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/payoff_calibration/12587a70ce45019a1029/model.pkl",
+            "model_sha256": "e87bb6846869828970943badab43351b9c1adb78fb244d740410f42e5e121e17",
+            "files": {
+              "daily.csv": "3ba2aea06da8e1df5b9bc87a0efd3da41715804c4d37e6d638df1e23503820c1",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 22.66644108298351,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010849462349742606,
+              "net_total_return": 0.29391522146167004,
+              "annual_return": 0.2979384101846676,
+              "sharpe": 1.7249153366493781,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.15850427287903973,
+              "max_drawdown": 0.12109295664867781,
+              "turnover": 0.2144504771248045,
+              "trading_days": 249,
+              "excess_mean": -0.0006937040431367389,
+              "annual_excess_return": -0.1748134188704582,
+              "information_ratio": -2.0549327826650687,
+              "cash_weight": 1.0503006413440323e-05,
+              "stale_weight": 0.014629129421272945,
+              "cost": 0.052924634356510965,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.23732200023789463,
+              "beta": 0.7666927921339486,
+              "alpha_annual": -0.07024049247108245
+            }
+          },
+          "measurement_recovery": {
+            "method": "measurement_recovery",
+            "key": "f2e92a1e06183dffb82a",
+            "axis": "lookback_months",
+            "parameters": {
+              "lookback_months": 6,
+              "noise_sigma": 0.3,
+              "width": 64,
+              "depth": 2,
+              "learning_rate": 0.001,
+              "batch_size": 4096,
+              "max_epochs": 20,
+              "patience": 4
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0011177029999904777,
+              "net_total_return": 0.3041380941341003,
+              "annual_return": 0.30831711175233956,
+              "sharpe": 1.7569492346534836,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1603126319430347,
+              "max_drawdown": 0.12138987298210924,
+              "turnover": 0.21473725741649347,
+              "trading_days": 249,
+              "excess_mean": -0.0006609472781205217,
+              "annual_excess_return": -0.16655871408637146,
+              "information_ratio": -1.9022211493612768,
+              "cash_weight": 1.527513382200975e-05,
+              "stale_weight": 0.01097551691060563,
+              "cost": 0.052996069427853065,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.22709912756546435,
+              "beta": 0.7688799498694963,
+              "alpha_annual": -0.06296611524307603
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/measurement_recovery/f2e92a1e06183dffb82a/model.pkl",
+            "model_sha256": "04f766ac277c929de526fd0a6789094e13b36d91a3aedf4882f7790783c6124f",
+            "files": {
+              "daily.csv": "ec02d37dc740e5b3abf7c6284083941f68339bfd32b4e1de080945105dab9375",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 2.4684204169898294,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010616713039132168,
+              "net_total_return": 0.28618486115816033,
+              "annual_return": 0.2900908703037699,
+              "sharpe": 1.674171813742363,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1598050847529693,
+              "max_drawdown": 0.12107229041171685,
+              "turnover": 0.21466390785730652,
+              "trading_days": 249,
+              "excess_mean": -0.0007169789741977826,
+              "annual_excess_return": -0.1806787014978412,
+              "information_ratio": -2.0697278099333425,
+              "cash_weight": 3.6713993233702955e-07,
+              "stale_weight": 0.009753587706065795,
+              "cost": 0.05297780181759203,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.24505236054140433,
+              "beta": 0.767146348897101,
+              "alpha_annual": -0.07630906825192134
+            }
+          },
+          "learned_repair": {
+            "method": "learned_repair",
+            "key": "0e42d421e8df02d2da67",
+            "axis": "regime_scale",
+            "parameters": {
+              "support_days": 252,
+              "half_life": 126,
+              "update_months": 3,
+              "train_months": 48,
+              "outer_updates": 500,
+              "outer_rate": 0.015,
+              "batch_size": 128,
+              "mean_penalty": 0.0001,
+              "precision_penalty": 0.0001,
+              "precision_min": 0.01,
+              "precision_max": 100.0,
+              "regime_scale": 0.02,
+              "min_support": 20,
+              "min_query": 10
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0013585619184901165,
+              "net_total_return": 0.38172213860778825,
+              "annual_return": 0.38711520390384035,
+              "sharpe": 1.9758032337096192,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1732751508948209,
+              "max_drawdown": 0.1194458382109943,
+              "turnover": 0.21431863195923986,
+              "trading_days": 249,
+              "excess_mean": -0.0004200883596208828,
+              "annual_excess_return": -0.10586226662446246,
+              "information_ratio": -1.6484306226445788,
+              "cash_weight": 5.12057461984373e-07,
+              "stale_weight": 0.008529216713312016,
+              "cost": 0.0528917849585748,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.1495150830917764,
+              "beta": 0.8861735311245594,
+              "alpha_annual": -0.05484298153299529
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/learned_repair/c62bae9094a31a8196fb/model.pkl",
+            "model_sha256": "65e4d24bbc7a85add66dbd19442f9948e07e72f528fb81ba6b7b4bea47d3f6f2",
+            "files": {
+              "daily.csv": "f75f904f31e80edc3c6b6de2a253afa6665e492bba43456f5d3eb7b4b23a5d84",
+              "decisions.json": "aa1205094b6d93d6fc443fdbf7dca54a4dc49de30085ae3e7f1ef950924e16d5"
+            },
+            "seconds": 25.19674341697828,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0011821033561917199,
+              "net_total_return": 0.3227887347093896,
+              "annual_return": 0.32725456726428126,
+              "sharpe": 1.7372016610236252,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.17147695195316892,
+              "max_drawdown": 0.11861881910805094,
+              "turnover": 0.2151859243910348,
+              "trading_days": 249,
+              "excess_mean": -0.0005965469219192795,
+              "annual_excess_return": -0.15032982432365843,
+              "information_ratio": -1.9910657123575153,
+              "cash_weight": 8.978516260652264e-07,
+              "stale_weight": 0.012185304061574467,
+              "cost": 0.053107849158416987,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.20844848699017504,
+              "beta": 0.8534263772102761,
+              "alpha_annual": -0.08463261415911139
+            }
+          },
+          "decision_focused": {
+            "method": "decision_focused",
+            "key": "1c2bb147df09f9260e2b",
+            "axis": "coefficient_range",
+            "parameters": {
+              "lookback_months": 48,
+              "amplitude": 0.5,
+              "scale_multiplier": 1.0,
+              "coefficient_range": 4.0,
+              "search_power": 4
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0016510068101253954,
+              "net_total_return": 0.4792778410802796,
+              "annual_return": 0.4862728480119072,
+              "sharpe": 2.1021943224667736,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.197914013802202,
+              "max_drawdown": 0.10693059100350277,
+              "turnover": 0.21478538473671233,
+              "trading_days": 249,
+              "excess_mean": -0.00012764346798560433,
+              "annual_excess_return": -0.03216615393237229,
+              "information_ratio": -0.558917597807783,
+              "cash_weight": 3.408331130443851e-05,
+              "stale_weight": 0.0,
+              "cost": 0.053008073529997216,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.05195938061928507,
+              "beta": 1.0346456513984486,
+              "alpha_annual": -0.04769502330115947
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/decision_focused/1c2bb147df09f9260e2b/model.pkl",
+            "model_sha256": "f6122a57cc480dffd1891a1f879a8940810501542b705fbc3760c81e6de1bbde",
+            "files": {
+              "daily.csv": "843932b1303497e2152aedafc15be1df7583a761661c1ee0ee50f7caf49eaf4c",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 45.2193076669937,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.001510344078346475,
+              "net_total_return": 0.4317969458511164,
+              "annual_return": 0.43800210317719346,
+              "sharpe": 2.0530411920941174,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1853867858126558,
+              "max_drawdown": 0.11005776400173262,
+              "turnover": 0.21486416864896765,
+              "trading_days": 249,
+              "excess_mean": -0.00026830619976452437,
+              "annual_excess_return": -0.06761316234066014,
+              "information_ratio": -1.1731689057097514,
+              "cash_weight": 2.9349384352061327e-05,
+              "stale_weight": 0.0024389955054557808,
+              "cost": 0.05302769803254444,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.09944027584844828,
+              "beta": 0.9629106426450647,
+              "alpha_annual": -0.0509889754055331
+            }
+          }
+        },
+        "market": "nasdaq100",
+        "test": [
+          "2024-01-01",
+          "2026-05-31"
+        ],
+        "frequencies": [
+          "daily",
+          "weekly",
+          "monthly"
+        ]
+      },
+      "fingerprint": "6fcd7cf644ea359d0446ea4f514a4ed2fdf50df877ace3aa6f86e02241d7263d",
+      "data": {
+        "market": "nasdaq100",
+        "files": [
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2019.parquet",
+            "sha256": "5011e07b8e14abd664a5104883ae45f1ec83632f78e4409473eae744c4acc65d"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2020.parquet",
+            "sha256": "afe263fc6c682bdd4b5487dc7ffcfc10a8b273f0cea4626cc50b019f3386b73a"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2021.parquet",
+            "sha256": "bda81789c04950e25833d937dd725b6b5cc587ca097ca56a86fcedc5ca605805"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2022.parquet",
+            "sha256": "ce82b830d2f99f4c6600a2b2cc2d18b6da28398ba83d80782cf5069688344227"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2023.parquet",
+            "sha256": "04a4bd7ef2c36e9ed2cb55abbccd9a2ed0801caca29501d08adcb66dc91f76f9"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2024.parquet",
+            "sha256": "91dc5ed0d6311a97e55ca797459c5c632c6752569fd0ecdab60012142aca7159"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2025.parquet",
+            "sha256": "95c47cf9d489830f848f792f0afd72062ce9f10c742e69684e3e99eb942e4be8"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2026.parquet",
+            "sha256": "172fbf5fe8d36c98920b62004d99ac34866e7c9948804ed87527fa887ae902ff"
+          }
+        ],
+        "definitions": {
+          "path": "configs/factor_repair_us.json",
+          "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+        },
+        "plan": {
+          "path": "configs/unified_benchmark.json",
+          "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+        },
+        "actual_start": "2019-01-02",
+        "actual_end": "2026-05-29",
+        "rows": 325850,
+        "factors": [
+          "KMID",
+          "KLEN",
+          "KMID2",
+          "KUP",
+          "KUP2",
+          "KLOW",
+          "KLOW2",
+          "KSFT",
+          "KSFT2",
+          "OPEN0",
+          "HIGH0",
+          "LOW0",
+          "ROC5",
+          "MA5",
+          "STD5",
+          "BETA5",
+          "RSQR5",
+          "RESI5",
+          "MAX5",
+          "MIN5",
+          "QTLU5",
+          "QTLD5",
+          "RANK5",
+          "RSV5",
+          "IMAX5",
+          "IMIN5",
+          "IMXD5",
+          "CORR5",
+          "CORD5",
+          "CNTP5",
+          "CNTN5",
+          "CNTD5",
+          "SUMP5",
+          "SUMN5",
+          "SUMD5",
+          "VMA5",
+          "VSTD5",
+          "WVMA5",
+          "VSUMP5",
+          "VSUMN5",
+          "VSUMD5"
+        ],
+        "features": [
+          "regime",
+          "liquidity",
+          "volatility"
+        ],
+        "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+        "orientation": "native; no direction applied",
+        "target": "next opening / execution opening - 1; one trading day",
+        "sources": "data/README.md and source records under the common data directory"
+      },
+      "execution": {
+        "topk": 20,
+        "n_drop": 2,
+        "buy_cost_bps": 5.0,
+        "sell_cost_bps": 15.0,
+        "investment_fraction": 1.0,
+        "periods_per_year": 252,
+        "risk_free_annual_rate": 0.0,
+        "execution": "long_only"
+      },
+      "files": {
+        "daily.csv": "0fd933ab59988fbe92da332f27092e3460aa8ac6001cb46b630fcce1f2784502",
+        "performance.csv": "05b36da70e789de1107f17875aae3b38afab50253a7674a296cb0ce2d69d16e4",
+        "decisions.json": "bfe2ea320b7eaa410b07bdb20ea2329359b5fc5fbc294b8a380b64d5d7edcd10"
+      }
+    },
+    "csi300": {
+      "inputs": {
+        "search": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+        "selection": {
+          "condition": {
+            "method": "condition",
+            "key": "6a3b8c50ec828fa904e2",
+            "axis": "update_months",
+            "parameters": {
+              "lookback_months": 6,
+              "update_months": 2,
+              "boost": 0.5
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0011197718441714644,
+              "net_total_return": 0.302659626296335,
+              "annual_return": 0.30681604657935635,
+              "sharpe": 1.655584482326744,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.17044283015665393,
+              "max_drawdown": 0.13374758932645858,
+              "turnover": 0.2149296372082391,
+              "trading_days": 249,
+              "excess_mean": -0.0006588784339395349,
+              "annual_excess_return": -0.1660373653527628,
+              "information_ratio": -1.8530778945795885,
+              "cash_weight": 4.956905199561796e-07,
+              "stale_weight": 0.008536481861983632,
+              "cost": 0.05304400144406582,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.22857759540322964,
+              "beta": 0.8134475401966866,
+              "alpha_annual": -0.08242084605587637
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/condition/beb5801753ea622d6d78/model.pkl",
+            "model_sha256": "9c298d589a2158eb513cb52191144518a2acab2cb0c04f1df14fca0f712fa4a1",
+            "files": {
+              "daily.csv": "88b96d33efc39fe815bf5b6983cd4f4cf23ff3cf94cc5d58a085fc0aff179c7c",
+              "decisions.json": "2a15bd2293899eb6b39eb004100106791e9d1d2b90ceba483ed07e99fa6de9e0"
+            },
+            "seconds": 0.5750978750002105,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010426690020585232,
+              "net_total_return": 0.2792751644076217,
+              "annual_return": 0.2830769147495391,
+              "sharpe": 1.6028627423807371,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1639270672225375,
+              "max_drawdown": 0.14015376287032288,
+              "turnover": 0.2141921095640472,
+              "trading_days": 249,
+              "excess_mean": -0.0007359812760524762,
+              "annual_excess_return": -0.185467281565224,
+              "information_ratio": -2.092129319945405,
+              "cash_weight": 1.4961344394121227e-05,
+              "stale_weight": 0.009755969659236285,
+              "cost": 0.05286027518769578,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.251962057291943,
+              "beta": 0.7834903074000212,
+              "alpha_annual": -0.08842333527614085
+            }
+          },
+          "payoff_calibration": {
+            "method": "payoff_calibration",
+            "key": "12587a70ce45019a1029",
+            "axis": "lookback_months",
+            "parameters": {
+              "lookback_months": 24,
+              "ridge": 0.05,
+              "max_amplitude": 0.25,
+              "penalty": 0.5,
+              "degree": 4,
+              "shape_floor": 0.02
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0010892213780865512,
+              "net_total_return": 0.29530333067988135,
+              "annual_return": 0.29934762078251764,
+              "sharpe": 1.7322937695812133,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1584510618797458,
+              "max_drawdown": 0.12115228615722295,
+              "turnover": 0.2143919296551793,
+              "trading_days": 249,
+              "excess_mean": -0.0006894289000244483,
+              "annual_excess_return": -0.17373608280616096,
+              "information_ratio": -2.0571889789202955,
+              "cash_weight": 1.0503006413440353e-05,
+              "stale_weight": 0.014629129421272945,
+              "cost": 0.05291004874376792,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.23593389101968332,
+              "beta": 0.7680008458637279,
+              "alpha_annual": -0.0697494520796097
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/payoff_calibration/12587a70ce45019a1029/model.pkl",
+            "model_sha256": "e87bb6846869828970943badab43351b9c1adb78fb244d740410f42e5e121e17",
+            "files": {
+              "daily.csv": "3ba2aea06da8e1df5b9bc87a0efd3da41715804c4d37e6d638df1e23503820c1",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 22.66644108298351,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010849462349742606,
+              "net_total_return": 0.29391522146167004,
+              "annual_return": 0.2979384101846676,
+              "sharpe": 1.7249153366493781,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.15850427287903973,
+              "max_drawdown": 0.12109295664867781,
+              "turnover": 0.2144504771248045,
+              "trading_days": 249,
+              "excess_mean": -0.0006937040431367389,
+              "annual_excess_return": -0.1748134188704582,
+              "information_ratio": -2.0549327826650687,
+              "cash_weight": 1.0503006413440323e-05,
+              "stale_weight": 0.014629129421272945,
+              "cost": 0.052924634356510965,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.23732200023789463,
+              "beta": 0.7666927921339486,
+              "alpha_annual": -0.07024049247108245
+            }
+          },
+          "measurement_recovery": {
+            "method": "measurement_recovery",
+            "key": "f2e92a1e06183dffb82a",
+            "axis": "lookback_months",
+            "parameters": {
+              "lookback_months": 6,
+              "noise_sigma": 0.3,
+              "width": 64,
+              "depth": 2,
+              "learning_rate": 0.001,
+              "batch_size": 4096,
+              "max_epochs": 20,
+              "patience": 4
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0011177029999904777,
+              "net_total_return": 0.3041380941341003,
+              "annual_return": 0.30831711175233956,
+              "sharpe": 1.7569492346534836,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1603126319430347,
+              "max_drawdown": 0.12138987298210924,
+              "turnover": 0.21473725741649347,
+              "trading_days": 249,
+              "excess_mean": -0.0006609472781205217,
+              "annual_excess_return": -0.16655871408637146,
+              "information_ratio": -1.9022211493612768,
+              "cash_weight": 1.527513382200975e-05,
+              "stale_weight": 0.01097551691060563,
+              "cost": 0.052996069427853065,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.22709912756546435,
+              "beta": 0.7688799498694963,
+              "alpha_annual": -0.06296611524307603
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/measurement_recovery/f2e92a1e06183dffb82a/model.pkl",
+            "model_sha256": "04f766ac277c929de526fd0a6789094e13b36d91a3aedf4882f7790783c6124f",
+            "files": {
+              "daily.csv": "ec02d37dc740e5b3abf7c6284083941f68339bfd32b4e1de080945105dab9375",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 2.4684204169898294,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010616713039132168,
+              "net_total_return": 0.28618486115816033,
+              "annual_return": 0.2900908703037699,
+              "sharpe": 1.674171813742363,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1598050847529693,
+              "max_drawdown": 0.12107229041171685,
+              "turnover": 0.21466390785730652,
+              "trading_days": 249,
+              "excess_mean": -0.0007169789741977826,
+              "annual_excess_return": -0.1806787014978412,
+              "information_ratio": -2.0697278099333425,
+              "cash_weight": 3.6713993233702955e-07,
+              "stale_weight": 0.009753587706065795,
+              "cost": 0.05297780181759203,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.24505236054140433,
+              "beta": 0.767146348897101,
+              "alpha_annual": -0.07630906825192134
+            }
+          },
+          "learned_repair": {
+            "method": "learned_repair",
+            "key": "0e42d421e8df02d2da67",
+            "axis": "regime_scale",
+            "parameters": {
+              "support_days": 252,
+              "half_life": 126,
+              "update_months": 3,
+              "train_months": 48,
+              "outer_updates": 500,
+              "outer_rate": 0.015,
+              "batch_size": 128,
+              "mean_penalty": 0.0001,
+              "precision_penalty": 0.0001,
+              "precision_min": 0.01,
+              "precision_max": 100.0,
+              "regime_scale": 0.02,
+              "min_support": 20,
+              "min_query": 10
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0013585619184901165,
+              "net_total_return": 0.38172213860778825,
+              "annual_return": 0.38711520390384035,
+              "sharpe": 1.9758032337096192,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1732751508948209,
+              "max_drawdown": 0.1194458382109943,
+              "turnover": 0.21431863195923986,
+              "trading_days": 249,
+              "excess_mean": -0.0004200883596208828,
+              "annual_excess_return": -0.10586226662446246,
+              "information_ratio": -1.6484306226445788,
+              "cash_weight": 5.12057461984373e-07,
+              "stale_weight": 0.008529216713312016,
+              "cost": 0.0528917849585748,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.1495150830917764,
+              "beta": 0.8861735311245594,
+              "alpha_annual": -0.05484298153299529
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/learned_repair/c62bae9094a31a8196fb/model.pkl",
+            "model_sha256": "65e4d24bbc7a85add66dbd19442f9948e07e72f528fb81ba6b7b4bea47d3f6f2",
+            "files": {
+              "daily.csv": "f75f904f31e80edc3c6b6de2a253afa6665e492bba43456f5d3eb7b4b23a5d84",
+              "decisions.json": "aa1205094b6d93d6fc443fdbf7dca54a4dc49de30085ae3e7f1ef950924e16d5"
+            },
+            "seconds": 25.19674341697828,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0011821033561917199,
+              "net_total_return": 0.3227887347093896,
+              "annual_return": 0.32725456726428126,
+              "sharpe": 1.7372016610236252,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.17147695195316892,
+              "max_drawdown": 0.11861881910805094,
+              "turnover": 0.2151859243910348,
+              "trading_days": 249,
+              "excess_mean": -0.0005965469219192795,
+              "annual_excess_return": -0.15032982432365843,
+              "information_ratio": -1.9910657123575153,
+              "cash_weight": 8.978516260652264e-07,
+              "stale_weight": 0.012185304061574467,
+              "cost": 0.053107849158416987,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.20844848699017504,
+              "beta": 0.8534263772102761,
+              "alpha_annual": -0.08463261415911139
+            }
+          },
+          "decision_focused": {
+            "method": "decision_focused",
+            "key": "1c2bb147df09f9260e2b",
+            "axis": "coefficient_range",
+            "parameters": {
+              "lookback_months": 48,
+              "amplitude": 0.5,
+              "scale_multiplier": 1.0,
+              "coefficient_range": 4.0,
+              "search_power": 4
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0016510068101253954,
+              "net_total_return": 0.4792778410802796,
+              "annual_return": 0.4862728480119072,
+              "sharpe": 2.1021943224667736,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.197914013802202,
+              "max_drawdown": 0.10693059100350277,
+              "turnover": 0.21478538473671233,
+              "trading_days": 249,
+              "excess_mean": -0.00012764346798560433,
+              "annual_excess_return": -0.03216615393237229,
+              "information_ratio": -0.558917597807783,
+              "cash_weight": 3.408331130443851e-05,
+              "stale_weight": 0.0,
+              "cost": 0.053008073529997216,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.05195938061928507,
+              "beta": 1.0346456513984486,
+              "alpha_annual": -0.04769502330115947
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/decision_focused/1c2bb147df09f9260e2b/model.pkl",
+            "model_sha256": "f6122a57cc480dffd1891a1f879a8940810501542b705fbc3760c81e6de1bbde",
+            "files": {
+              "daily.csv": "843932b1303497e2152aedafc15be1df7583a761661c1ee0ee50f7caf49eaf4c",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 45.2193076669937,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.001510344078346475,
+              "net_total_return": 0.4317969458511164,
+              "annual_return": 0.43800210317719346,
+              "sharpe": 2.0530411920941174,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1853867858126558,
+              "max_drawdown": 0.11005776400173262,
+              "turnover": 0.21486416864896765,
+              "trading_days": 249,
+              "excess_mean": -0.00026830619976452437,
+              "annual_excess_return": -0.06761316234066014,
+              "information_ratio": -1.1731689057097514,
+              "cash_weight": 2.9349384352061327e-05,
+              "stale_weight": 0.0024389955054557808,
+              "cost": 0.05302769803254444,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.09944027584844828,
+              "beta": 0.9629106426450647,
+              "alpha_annual": -0.0509889754055331
+            }
+          }
+        },
+        "market": "csi300",
+        "test": [
+          "2024-01-01",
+          "2026-05-31"
+        ],
+        "frequencies": [
+          "daily",
+          "weekly",
+          "monthly"
+        ]
+      },
+      "fingerprint": "7f3fd6373251688c4817ec0b93ef164fb73d7939f2a95823034999a903216c2b",
+      "data": {
+        "market": "csi300",
+        "files": [
+          {
+            "path": "data/unified_2020_2026m5/panels/csi300/panel-2019.parquet",
+            "sha256": "7e960d746b04467e6fc8757598f301dfeff62a668a809cd1a9392c7916d1f3c3"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi300/panel-2020.parquet",
+            "sha256": "e36cb872117addb48ffd7dc23fb9dec99cad8369190b60ab508a8642da78497c"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi300/panel-2021.parquet",
+            "sha256": "6138cda7dee9b6001eacf3659411f5cd75c0215a3cf0517d6346a93694ff9741"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi300/panel-2022.parquet",
+            "sha256": "e584f3ddfa258ba015f0e1325ff7255f98d63846e4b4df6390d51eec3cbaec2b"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi300/panel-2023.parquet",
+            "sha256": "79c37d46bed550dd917bb3afa13f82435732a695c5cdd9d177fafe15a0090554"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi300/panel-2024.parquet",
+            "sha256": "33d616fca7edee320d664921fb5a5c6e17bbf30fab19b4c3e3b2a22ffc08b79f"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi300/panel-2025.parquet",
+            "sha256": "e1059253593686cba0d988f5fd7907a280b111ac0971fa15b743e39c19a41c5f"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi300/panel-2026.parquet",
+            "sha256": "3605d4d1cea6a18de0f0a8cd8f5a029950c804b8aaed73ffaa0f34c55ea93b86"
+          }
+        ],
+        "definitions": {
+          "path": "configs/factor_repair_us.json",
+          "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+        },
+        "plan": {
+          "path": "configs/unified_benchmark.json",
+          "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+        },
+        "actual_start": "2019-01-02",
+        "actual_end": "2026-05-29",
+        "rows": 992082,
+        "factors": [
+          "KMID",
+          "KLEN",
+          "KMID2",
+          "KUP",
+          "KUP2",
+          "KLOW",
+          "KLOW2",
+          "KSFT",
+          "KSFT2",
+          "OPEN0",
+          "HIGH0",
+          "LOW0",
+          "ROC5",
+          "MA5",
+          "STD5",
+          "BETA5",
+          "RSQR5",
+          "RESI5",
+          "MAX5",
+          "MIN5",
+          "QTLU5",
+          "QTLD5",
+          "RANK5",
+          "RSV5",
+          "IMAX5",
+          "IMIN5",
+          "IMXD5",
+          "CORR5",
+          "CORD5",
+          "CNTP5",
+          "CNTN5",
+          "CNTD5",
+          "SUMP5",
+          "SUMN5",
+          "SUMD5",
+          "VMA5",
+          "VSTD5",
+          "WVMA5",
+          "VSUMP5",
+          "VSUMN5",
+          "VSUMD5"
+        ],
+        "features": [
+          "regime",
+          "liquidity",
+          "volatility"
+        ],
+        "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+        "orientation": "native; no direction applied",
+        "target": "next opening / execution opening - 1; one trading day",
+        "sources": "data/README.md and source records under the common data directory"
+      },
+      "execution": {
+        "topk": 60,
+        "n_drop": 6,
+        "buy_cost_bps": 5.0,
+        "sell_cost_bps": 15.0,
+        "investment_fraction": 1.0,
+        "periods_per_year": 252,
+        "risk_free_annual_rate": 0.0,
+        "execution": "long_only"
+      },
+      "files": {
+        "daily.csv": "1e8595fad9dfc216c28b8ca5ca013a96994b95e4754c07c7299b08b2d0b7b883",
+        "performance.csv": "17e81d687d3c134f3cbe8dd98fa215b658b51258a27e6cac34b21d23da670efa",
+        "decisions.json": "9fdba7dacd51dfd375761cb32e32845e251cbb521b9e6f134be5d746bd635f3c"
+      }
+    },
+    "star50": {
+      "inputs": {
+        "search": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+        "selection": {
+          "condition": {
+            "method": "condition",
+            "key": "6a3b8c50ec828fa904e2",
+            "axis": "update_months",
+            "parameters": {
+              "lookback_months": 6,
+              "update_months": 2,
+              "boost": 0.5
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0011197718441714644,
+              "net_total_return": 0.302659626296335,
+              "annual_return": 0.30681604657935635,
+              "sharpe": 1.655584482326744,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.17044283015665393,
+              "max_drawdown": 0.13374758932645858,
+              "turnover": 0.2149296372082391,
+              "trading_days": 249,
+              "excess_mean": -0.0006588784339395349,
+              "annual_excess_return": -0.1660373653527628,
+              "information_ratio": -1.8530778945795885,
+              "cash_weight": 4.956905199561796e-07,
+              "stale_weight": 0.008536481861983632,
+              "cost": 0.05304400144406582,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.22857759540322964,
+              "beta": 0.8134475401966866,
+              "alpha_annual": -0.08242084605587637
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/condition/beb5801753ea622d6d78/model.pkl",
+            "model_sha256": "9c298d589a2158eb513cb52191144518a2acab2cb0c04f1df14fca0f712fa4a1",
+            "files": {
+              "daily.csv": "88b96d33efc39fe815bf5b6983cd4f4cf23ff3cf94cc5d58a085fc0aff179c7c",
+              "decisions.json": "2a15bd2293899eb6b39eb004100106791e9d1d2b90ceba483ed07e99fa6de9e0"
+            },
+            "seconds": 0.5750978750002105,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010426690020585232,
+              "net_total_return": 0.2792751644076217,
+              "annual_return": 0.2830769147495391,
+              "sharpe": 1.6028627423807371,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1639270672225375,
+              "max_drawdown": 0.14015376287032288,
+              "turnover": 0.2141921095640472,
+              "trading_days": 249,
+              "excess_mean": -0.0007359812760524762,
+              "annual_excess_return": -0.185467281565224,
+              "information_ratio": -2.092129319945405,
+              "cash_weight": 1.4961344394121227e-05,
+              "stale_weight": 0.009755969659236285,
+              "cost": 0.05286027518769578,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.251962057291943,
+              "beta": 0.7834903074000212,
+              "alpha_annual": -0.08842333527614085
+            }
+          },
+          "payoff_calibration": {
+            "method": "payoff_calibration",
+            "key": "12587a70ce45019a1029",
+            "axis": "lookback_months",
+            "parameters": {
+              "lookback_months": 24,
+              "ridge": 0.05,
+              "max_amplitude": 0.25,
+              "penalty": 0.5,
+              "degree": 4,
+              "shape_floor": 0.02
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0010892213780865512,
+              "net_total_return": 0.29530333067988135,
+              "annual_return": 0.29934762078251764,
+              "sharpe": 1.7322937695812133,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1584510618797458,
+              "max_drawdown": 0.12115228615722295,
+              "turnover": 0.2143919296551793,
+              "trading_days": 249,
+              "excess_mean": -0.0006894289000244483,
+              "annual_excess_return": -0.17373608280616096,
+              "information_ratio": -2.0571889789202955,
+              "cash_weight": 1.0503006413440353e-05,
+              "stale_weight": 0.014629129421272945,
+              "cost": 0.05291004874376792,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.23593389101968332,
+              "beta": 0.7680008458637279,
+              "alpha_annual": -0.0697494520796097
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/payoff_calibration/12587a70ce45019a1029/model.pkl",
+            "model_sha256": "e87bb6846869828970943badab43351b9c1adb78fb244d740410f42e5e121e17",
+            "files": {
+              "daily.csv": "3ba2aea06da8e1df5b9bc87a0efd3da41715804c4d37e6d638df1e23503820c1",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 22.66644108298351,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010849462349742606,
+              "net_total_return": 0.29391522146167004,
+              "annual_return": 0.2979384101846676,
+              "sharpe": 1.7249153366493781,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.15850427287903973,
+              "max_drawdown": 0.12109295664867781,
+              "turnover": 0.2144504771248045,
+              "trading_days": 249,
+              "excess_mean": -0.0006937040431367389,
+              "annual_excess_return": -0.1748134188704582,
+              "information_ratio": -2.0549327826650687,
+              "cash_weight": 1.0503006413440323e-05,
+              "stale_weight": 0.014629129421272945,
+              "cost": 0.052924634356510965,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.23732200023789463,
+              "beta": 0.7666927921339486,
+              "alpha_annual": -0.07024049247108245
+            }
+          },
+          "measurement_recovery": {
+            "method": "measurement_recovery",
+            "key": "f2e92a1e06183dffb82a",
+            "axis": "lookback_months",
+            "parameters": {
+              "lookback_months": 6,
+              "noise_sigma": 0.3,
+              "width": 64,
+              "depth": 2,
+              "learning_rate": 0.001,
+              "batch_size": 4096,
+              "max_epochs": 20,
+              "patience": 4
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0011177029999904777,
+              "net_total_return": 0.3041380941341003,
+              "annual_return": 0.30831711175233956,
+              "sharpe": 1.7569492346534836,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1603126319430347,
+              "max_drawdown": 0.12138987298210924,
+              "turnover": 0.21473725741649347,
+              "trading_days": 249,
+              "excess_mean": -0.0006609472781205217,
+              "annual_excess_return": -0.16655871408637146,
+              "information_ratio": -1.9022211493612768,
+              "cash_weight": 1.527513382200975e-05,
+              "stale_weight": 0.01097551691060563,
+              "cost": 0.052996069427853065,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.22709912756546435,
+              "beta": 0.7688799498694963,
+              "alpha_annual": -0.06296611524307603
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/measurement_recovery/f2e92a1e06183dffb82a/model.pkl",
+            "model_sha256": "04f766ac277c929de526fd0a6789094e13b36d91a3aedf4882f7790783c6124f",
+            "files": {
+              "daily.csv": "ec02d37dc740e5b3abf7c6284083941f68339bfd32b4e1de080945105dab9375",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 2.4684204169898294,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010616713039132168,
+              "net_total_return": 0.28618486115816033,
+              "annual_return": 0.2900908703037699,
+              "sharpe": 1.674171813742363,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1598050847529693,
+              "max_drawdown": 0.12107229041171685,
+              "turnover": 0.21466390785730652,
+              "trading_days": 249,
+              "excess_mean": -0.0007169789741977826,
+              "annual_excess_return": -0.1806787014978412,
+              "information_ratio": -2.0697278099333425,
+              "cash_weight": 3.6713993233702955e-07,
+              "stale_weight": 0.009753587706065795,
+              "cost": 0.05297780181759203,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.24505236054140433,
+              "beta": 0.767146348897101,
+              "alpha_annual": -0.07630906825192134
+            }
+          },
+          "learned_repair": {
+            "method": "learned_repair",
+            "key": "0e42d421e8df02d2da67",
+            "axis": "regime_scale",
+            "parameters": {
+              "support_days": 252,
+              "half_life": 126,
+              "update_months": 3,
+              "train_months": 48,
+              "outer_updates": 500,
+              "outer_rate": 0.015,
+              "batch_size": 128,
+              "mean_penalty": 0.0001,
+              "precision_penalty": 0.0001,
+              "precision_min": 0.01,
+              "precision_max": 100.0,
+              "regime_scale": 0.02,
+              "min_support": 20,
+              "min_query": 10
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0013585619184901165,
+              "net_total_return": 0.38172213860778825,
+              "annual_return": 0.38711520390384035,
+              "sharpe": 1.9758032337096192,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1732751508948209,
+              "max_drawdown": 0.1194458382109943,
+              "turnover": 0.21431863195923986,
+              "trading_days": 249,
+              "excess_mean": -0.0004200883596208828,
+              "annual_excess_return": -0.10586226662446246,
+              "information_ratio": -1.6484306226445788,
+              "cash_weight": 5.12057461984373e-07,
+              "stale_weight": 0.008529216713312016,
+              "cost": 0.0528917849585748,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.1495150830917764,
+              "beta": 0.8861735311245594,
+              "alpha_annual": -0.05484298153299529
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/learned_repair/c62bae9094a31a8196fb/model.pkl",
+            "model_sha256": "65e4d24bbc7a85add66dbd19442f9948e07e72f528fb81ba6b7b4bea47d3f6f2",
+            "files": {
+              "daily.csv": "f75f904f31e80edc3c6b6de2a253afa6665e492bba43456f5d3eb7b4b23a5d84",
+              "decisions.json": "aa1205094b6d93d6fc443fdbf7dca54a4dc49de30085ae3e7f1ef950924e16d5"
+            },
+            "seconds": 25.19674341697828,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0011821033561917199,
+              "net_total_return": 0.3227887347093896,
+              "annual_return": 0.32725456726428126,
+              "sharpe": 1.7372016610236252,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.17147695195316892,
+              "max_drawdown": 0.11861881910805094,
+              "turnover": 0.2151859243910348,
+              "trading_days": 249,
+              "excess_mean": -0.0005965469219192795,
+              "annual_excess_return": -0.15032982432365843,
+              "information_ratio": -1.9910657123575153,
+              "cash_weight": 8.978516260652264e-07,
+              "stale_weight": 0.012185304061574467,
+              "cost": 0.053107849158416987,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.20844848699017504,
+              "beta": 0.8534263772102761,
+              "alpha_annual": -0.08463261415911139
+            }
+          },
+          "decision_focused": {
+            "method": "decision_focused",
+            "key": "1c2bb147df09f9260e2b",
+            "axis": "coefficient_range",
+            "parameters": {
+              "lookback_months": 48,
+              "amplitude": 0.5,
+              "scale_multiplier": 1.0,
+              "coefficient_range": 4.0,
+              "search_power": 4
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0016510068101253954,
+              "net_total_return": 0.4792778410802796,
+              "annual_return": 0.4862728480119072,
+              "sharpe": 2.1021943224667736,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.197914013802202,
+              "max_drawdown": 0.10693059100350277,
+              "turnover": 0.21478538473671233,
+              "trading_days": 249,
+              "excess_mean": -0.00012764346798560433,
+              "annual_excess_return": -0.03216615393237229,
+              "information_ratio": -0.558917597807783,
+              "cash_weight": 3.408331130443851e-05,
+              "stale_weight": 0.0,
+              "cost": 0.053008073529997216,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.05195938061928507,
+              "beta": 1.0346456513984486,
+              "alpha_annual": -0.04769502330115947
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/decision_focused/1c2bb147df09f9260e2b/model.pkl",
+            "model_sha256": "f6122a57cc480dffd1891a1f879a8940810501542b705fbc3760c81e6de1bbde",
+            "files": {
+              "daily.csv": "843932b1303497e2152aedafc15be1df7583a761661c1ee0ee50f7caf49eaf4c",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 45.2193076669937,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.001510344078346475,
+              "net_total_return": 0.4317969458511164,
+              "annual_return": 0.43800210317719346,
+              "sharpe": 2.0530411920941174,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1853867858126558,
+              "max_drawdown": 0.11005776400173262,
+              "turnover": 0.21486416864896765,
+              "trading_days": 249,
+              "excess_mean": -0.00026830619976452437,
+              "annual_excess_return": -0.06761316234066014,
+              "information_ratio": -1.1731689057097514,
+              "cash_weight": 2.9349384352061327e-05,
+              "stale_weight": 0.0024389955054557808,
+              "cost": 0.05302769803254444,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.09944027584844828,
+              "beta": 0.9629106426450647,
+              "alpha_annual": -0.0509889754055331
+            }
+          }
+        },
+        "market": "star50",
+        "test": [
+          "2024-01-01",
+          "2026-05-31"
+        ],
+        "frequencies": [
+          "daily",
+          "weekly",
+          "monthly"
+        ]
+      },
+      "fingerprint": "17343d9a0795ab94132fdb70dcea6083195002f703332abfaf0adfc8f917a864",
+      "data": {
+        "market": "star50",
+        "files": [
+          {
+            "path": "data/unified_2020_2026m5/panels/star50/panel-2020.parquet",
+            "sha256": "9f9314a35b0eb40c3bf7d6cc63e3eb2b2ed18c387b96f72ff6b05cd8e308219d"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/star50/panel-2021.parquet",
+            "sha256": "7452cf8cf851959fc0a5f8379f3f0c5bd15bbb76a61bd10dd4beb129bec5b49c"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/star50/panel-2022.parquet",
+            "sha256": "6bda23d0b95c1dd8d2273a0a34875f13bba557b45db0e5a7117bda45aa548265"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/star50/panel-2023.parquet",
+            "sha256": "b804a2b4bf162795283762465ae925c5bbcdf33e917c9aea10c7637f96902047"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/star50/panel-2024.parquet",
+            "sha256": "5f575f36678d23aac6cc8b90ba56844d3c6ff3be211d12b78096a0e7fc877ebe"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/star50/panel-2025.parquet",
+            "sha256": "09b2bbb07441f3f493fbfd862f87d20ed0934b7537a206b9e4dba4e1f9efbfe8"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/star50/panel-2026.parquet",
+            "sha256": "b4624800d0d89fd8c2c22220a028f94e05e05e55a457ee24c33217e5d04042ed"
+          }
+        ],
+        "definitions": {
+          "path": "configs/factor_repair_us.json",
+          "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+        },
+        "plan": {
+          "path": "configs/unified_benchmark.json",
+          "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+        },
+        "actual_start": "2020-07-24",
+        "actual_end": "2026-05-29",
+        "rows": 175584,
+        "factors": [
+          "KMID",
+          "KLEN",
+          "KMID2",
+          "KUP",
+          "KUP2",
+          "KLOW",
+          "KLOW2",
+          "KSFT",
+          "KSFT2",
+          "OPEN0",
+          "HIGH0",
+          "LOW0",
+          "ROC5",
+          "MA5",
+          "STD5",
+          "BETA5",
+          "RSQR5",
+          "RESI5",
+          "MAX5",
+          "MIN5",
+          "QTLU5",
+          "QTLD5",
+          "RANK5",
+          "RSV5",
+          "IMAX5",
+          "IMIN5",
+          "IMXD5",
+          "CORR5",
+          "CORD5",
+          "CNTP5",
+          "CNTN5",
+          "CNTD5",
+          "SUMP5",
+          "SUMN5",
+          "SUMD5",
+          "VMA5",
+          "VSTD5",
+          "WVMA5",
+          "VSUMP5",
+          "VSUMN5",
+          "VSUMD5"
+        ],
+        "features": [
+          "regime",
+          "liquidity",
+          "volatility"
+        ],
+        "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+        "orientation": "native; no direction applied",
+        "target": "next opening / execution opening - 1; one trading day",
+        "sources": "data/README.md and source records under the common data directory"
+      },
+      "execution": {
+        "topk": 10,
+        "n_drop": 1,
+        "buy_cost_bps": 5.0,
+        "sell_cost_bps": 15.0,
+        "investment_fraction": 1.0,
+        "periods_per_year": 252,
+        "risk_free_annual_rate": 0.0,
+        "execution": "long_only"
+      },
+      "files": {
+        "daily.csv": "9d4d2606bfdba80651bf2e8dc478de81f0dce1ac06e0a96439cf968021a62ecf",
+        "performance.csv": "7e8fbffcafd301690f3276f7a33f30d1a60a8d9093cb69da0bf666c4c114fc32",
+        "decisions.json": "0497f873dd907f7f6937c018b510446c2ec14370bf160235944ce53f678cd30a"
+      }
+    },
+    "sse50": {
+      "inputs": {
+        "search": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+        "selection": {
+          "condition": {
+            "method": "condition",
+            "key": "6a3b8c50ec828fa904e2",
+            "axis": "update_months",
+            "parameters": {
+              "lookback_months": 6,
+              "update_months": 2,
+              "boost": 0.5
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0011197718441714644,
+              "net_total_return": 0.302659626296335,
+              "annual_return": 0.30681604657935635,
+              "sharpe": 1.655584482326744,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.17044283015665393,
+              "max_drawdown": 0.13374758932645858,
+              "turnover": 0.2149296372082391,
+              "trading_days": 249,
+              "excess_mean": -0.0006588784339395349,
+              "annual_excess_return": -0.1660373653527628,
+              "information_ratio": -1.8530778945795885,
+              "cash_weight": 4.956905199561796e-07,
+              "stale_weight": 0.008536481861983632,
+              "cost": 0.05304400144406582,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.22857759540322964,
+              "beta": 0.8134475401966866,
+              "alpha_annual": -0.08242084605587637
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/condition/beb5801753ea622d6d78/model.pkl",
+            "model_sha256": "9c298d589a2158eb513cb52191144518a2acab2cb0c04f1df14fca0f712fa4a1",
+            "files": {
+              "daily.csv": "88b96d33efc39fe815bf5b6983cd4f4cf23ff3cf94cc5d58a085fc0aff179c7c",
+              "decisions.json": "2a15bd2293899eb6b39eb004100106791e9d1d2b90ceba483ed07e99fa6de9e0"
+            },
+            "seconds": 0.5750978750002105,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010426690020585232,
+              "net_total_return": 0.2792751644076217,
+              "annual_return": 0.2830769147495391,
+              "sharpe": 1.6028627423807371,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1639270672225375,
+              "max_drawdown": 0.14015376287032288,
+              "turnover": 0.2141921095640472,
+              "trading_days": 249,
+              "excess_mean": -0.0007359812760524762,
+              "annual_excess_return": -0.185467281565224,
+              "information_ratio": -2.092129319945405,
+              "cash_weight": 1.4961344394121227e-05,
+              "stale_weight": 0.009755969659236285,
+              "cost": 0.05286027518769578,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.251962057291943,
+              "beta": 0.7834903074000212,
+              "alpha_annual": -0.08842333527614085
+            }
+          },
+          "payoff_calibration": {
+            "method": "payoff_calibration",
+            "key": "12587a70ce45019a1029",
+            "axis": "lookback_months",
+            "parameters": {
+              "lookback_months": 24,
+              "ridge": 0.05,
+              "max_amplitude": 0.25,
+              "penalty": 0.5,
+              "degree": 4,
+              "shape_floor": 0.02
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0010892213780865512,
+              "net_total_return": 0.29530333067988135,
+              "annual_return": 0.29934762078251764,
+              "sharpe": 1.7322937695812133,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1584510618797458,
+              "max_drawdown": 0.12115228615722295,
+              "turnover": 0.2143919296551793,
+              "trading_days": 249,
+              "excess_mean": -0.0006894289000244483,
+              "annual_excess_return": -0.17373608280616096,
+              "information_ratio": -2.0571889789202955,
+              "cash_weight": 1.0503006413440353e-05,
+              "stale_weight": 0.014629129421272945,
+              "cost": 0.05291004874376792,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.23593389101968332,
+              "beta": 0.7680008458637279,
+              "alpha_annual": -0.0697494520796097
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/payoff_calibration/12587a70ce45019a1029/model.pkl",
+            "model_sha256": "e87bb6846869828970943badab43351b9c1adb78fb244d740410f42e5e121e17",
+            "files": {
+              "daily.csv": "3ba2aea06da8e1df5b9bc87a0efd3da41715804c4d37e6d638df1e23503820c1",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 22.66644108298351,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010849462349742606,
+              "net_total_return": 0.29391522146167004,
+              "annual_return": 0.2979384101846676,
+              "sharpe": 1.7249153366493781,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.15850427287903973,
+              "max_drawdown": 0.12109295664867781,
+              "turnover": 0.2144504771248045,
+              "trading_days": 249,
+              "excess_mean": -0.0006937040431367389,
+              "annual_excess_return": -0.1748134188704582,
+              "information_ratio": -2.0549327826650687,
+              "cash_weight": 1.0503006413440323e-05,
+              "stale_weight": 0.014629129421272945,
+              "cost": 0.052924634356510965,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.23732200023789463,
+              "beta": 0.7666927921339486,
+              "alpha_annual": -0.07024049247108245
+            }
+          },
+          "measurement_recovery": {
+            "method": "measurement_recovery",
+            "key": "f2e92a1e06183dffb82a",
+            "axis": "lookback_months",
+            "parameters": {
+              "lookback_months": 6,
+              "noise_sigma": 0.3,
+              "width": 64,
+              "depth": 2,
+              "learning_rate": 0.001,
+              "batch_size": 4096,
+              "max_epochs": 20,
+              "patience": 4
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0011177029999904777,
+              "net_total_return": 0.3041380941341003,
+              "annual_return": 0.30831711175233956,
+              "sharpe": 1.7569492346534836,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1603126319430347,
+              "max_drawdown": 0.12138987298210924,
+              "turnover": 0.21473725741649347,
+              "trading_days": 249,
+              "excess_mean": -0.0006609472781205217,
+              "annual_excess_return": -0.16655871408637146,
+              "information_ratio": -1.9022211493612768,
+              "cash_weight": 1.527513382200975e-05,
+              "stale_weight": 0.01097551691060563,
+              "cost": 0.052996069427853065,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.22709912756546435,
+              "beta": 0.7688799498694963,
+              "alpha_annual": -0.06296611524307603
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/measurement_recovery/f2e92a1e06183dffb82a/model.pkl",
+            "model_sha256": "04f766ac277c929de526fd0a6789094e13b36d91a3aedf4882f7790783c6124f",
+            "files": {
+              "daily.csv": "ec02d37dc740e5b3abf7c6284083941f68339bfd32b4e1de080945105dab9375",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 2.4684204169898294,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010616713039132168,
+              "net_total_return": 0.28618486115816033,
+              "annual_return": 0.2900908703037699,
+              "sharpe": 1.674171813742363,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1598050847529693,
+              "max_drawdown": 0.12107229041171685,
+              "turnover": 0.21466390785730652,
+              "trading_days": 249,
+              "excess_mean": -0.0007169789741977826,
+              "annual_excess_return": -0.1806787014978412,
+              "information_ratio": -2.0697278099333425,
+              "cash_weight": 3.6713993233702955e-07,
+              "stale_weight": 0.009753587706065795,
+              "cost": 0.05297780181759203,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.24505236054140433,
+              "beta": 0.767146348897101,
+              "alpha_annual": -0.07630906825192134
+            }
+          },
+          "learned_repair": {
+            "method": "learned_repair",
+            "key": "0e42d421e8df02d2da67",
+            "axis": "regime_scale",
+            "parameters": {
+              "support_days": 252,
+              "half_life": 126,
+              "update_months": 3,
+              "train_months": 48,
+              "outer_updates": 500,
+              "outer_rate": 0.015,
+              "batch_size": 128,
+              "mean_penalty": 0.0001,
+              "precision_penalty": 0.0001,
+              "precision_min": 0.01,
+              "precision_max": 100.0,
+              "regime_scale": 0.02,
+              "min_support": 20,
+              "min_query": 10
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0013585619184901165,
+              "net_total_return": 0.38172213860778825,
+              "annual_return": 0.38711520390384035,
+              "sharpe": 1.9758032337096192,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1732751508948209,
+              "max_drawdown": 0.1194458382109943,
+              "turnover": 0.21431863195923986,
+              "trading_days": 249,
+              "excess_mean": -0.0004200883596208828,
+              "annual_excess_return": -0.10586226662446246,
+              "information_ratio": -1.6484306226445788,
+              "cash_weight": 5.12057461984373e-07,
+              "stale_weight": 0.008529216713312016,
+              "cost": 0.0528917849585748,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.1495150830917764,
+              "beta": 0.8861735311245594,
+              "alpha_annual": -0.05484298153299529
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/learned_repair/c62bae9094a31a8196fb/model.pkl",
+            "model_sha256": "65e4d24bbc7a85add66dbd19442f9948e07e72f528fb81ba6b7b4bea47d3f6f2",
+            "files": {
+              "daily.csv": "f75f904f31e80edc3c6b6de2a253afa6665e492bba43456f5d3eb7b4b23a5d84",
+              "decisions.json": "aa1205094b6d93d6fc443fdbf7dca54a4dc49de30085ae3e7f1ef950924e16d5"
+            },
+            "seconds": 25.19674341697828,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0011821033561917199,
+              "net_total_return": 0.3227887347093896,
+              "annual_return": 0.32725456726428126,
+              "sharpe": 1.7372016610236252,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.17147695195316892,
+              "max_drawdown": 0.11861881910805094,
+              "turnover": 0.2151859243910348,
+              "trading_days": 249,
+              "excess_mean": -0.0005965469219192795,
+              "annual_excess_return": -0.15032982432365843,
+              "information_ratio": -1.9910657123575153,
+              "cash_weight": 8.978516260652264e-07,
+              "stale_weight": 0.012185304061574467,
+              "cost": 0.053107849158416987,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.20844848699017504,
+              "beta": 0.8534263772102761,
+              "alpha_annual": -0.08463261415911139
+            }
+          },
+          "decision_focused": {
+            "method": "decision_focused",
+            "key": "1c2bb147df09f9260e2b",
+            "axis": "coefficient_range",
+            "parameters": {
+              "lookback_months": 48,
+              "amplitude": 0.5,
+              "scale_multiplier": 1.0,
+              "coefficient_range": 4.0,
+              "search_power": 4
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0016510068101253954,
+              "net_total_return": 0.4792778410802796,
+              "annual_return": 0.4862728480119072,
+              "sharpe": 2.1021943224667736,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.197914013802202,
+              "max_drawdown": 0.10693059100350277,
+              "turnover": 0.21478538473671233,
+              "trading_days": 249,
+              "excess_mean": -0.00012764346798560433,
+              "annual_excess_return": -0.03216615393237229,
+              "information_ratio": -0.558917597807783,
+              "cash_weight": 3.408331130443851e-05,
+              "stale_weight": 0.0,
+              "cost": 0.053008073529997216,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.05195938061928507,
+              "beta": 1.0346456513984486,
+              "alpha_annual": -0.04769502330115947
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/decision_focused/1c2bb147df09f9260e2b/model.pkl",
+            "model_sha256": "f6122a57cc480dffd1891a1f879a8940810501542b705fbc3760c81e6de1bbde",
+            "files": {
+              "daily.csv": "843932b1303497e2152aedafc15be1df7583a761661c1ee0ee50f7caf49eaf4c",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 45.2193076669937,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.001510344078346475,
+              "net_total_return": 0.4317969458511164,
+              "annual_return": 0.43800210317719346,
+              "sharpe": 2.0530411920941174,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1853867858126558,
+              "max_drawdown": 0.11005776400173262,
+              "turnover": 0.21486416864896765,
+              "trading_days": 249,
+              "excess_mean": -0.00026830619976452437,
+              "annual_excess_return": -0.06761316234066014,
+              "information_ratio": -1.1731689057097514,
+              "cash_weight": 2.9349384352061327e-05,
+              "stale_weight": 0.0024389955054557808,
+              "cost": 0.05302769803254444,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.09944027584844828,
+              "beta": 0.9629106426450647,
+              "alpha_annual": -0.0509889754055331
+            }
+          }
+        },
+        "market": "sse50",
+        "test": [
+          "2024-01-01",
+          "2026-05-31"
+        ],
+        "frequencies": [
+          "daily",
+          "weekly",
+          "monthly"
+        ]
+      },
+      "fingerprint": "f204afc21a5ebf00994f4d237fc63aedb365f7ddacbff21a566fca0095f2771a",
+      "data": {
+        "market": "sse50",
+        "files": [
+          {
+            "path": "data/unified_2020_2026m5/panels/sse50/panel-2019.parquet",
+            "sha256": "1a3d7e0a66ff4826609027187360e197fe3b015adaf2a8b781f54b3a111f3961"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sse50/panel-2020.parquet",
+            "sha256": "611399ac068af8a680cb6d26e484a3c8f329fd61dd691b14ff71cf14295019cf"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sse50/panel-2021.parquet",
+            "sha256": "fb3883db51d2560a7767bb50a91489a661c3f1efa6c10aa28a61fd82aa9da84c"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sse50/panel-2022.parquet",
+            "sha256": "e77c66051ec8d83c352525ce20ac9a3af1eb9d6716d18ca89ac5d27412a8882f"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sse50/panel-2023.parquet",
+            "sha256": "a526cd7f58679cf46c90af5ddb6a5b8521007bb04c286fdc25000c39777c956e"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sse50/panel-2024.parquet",
+            "sha256": "a792811d3a4550a94e6dec907940b6d3e07af874e89b504b06c4668ae72117ea"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sse50/panel-2025.parquet",
+            "sha256": "b4b186dfc9fb8959c87e5ad8bffed97529db944fb80f85258e9cdadc764f11ae"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/sse50/panel-2026.parquet",
+            "sha256": "e9cc141a39620c256126a5dd2acd0ea7cacbf1f5b0bfad4c75f83a04b25137bc"
+          }
+        ],
+        "definitions": {
+          "path": "configs/factor_repair_us.json",
+          "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+        },
+        "plan": {
+          "path": "configs/unified_benchmark.json",
+          "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+        },
+        "actual_start": "2019-01-02",
+        "actual_end": "2026-05-29",
+        "rows": 195546,
+        "factors": [
+          "KMID",
+          "KLEN",
+          "KMID2",
+          "KUP",
+          "KUP2",
+          "KLOW",
+          "KLOW2",
+          "KSFT",
+          "KSFT2",
+          "OPEN0",
+          "HIGH0",
+          "LOW0",
+          "ROC5",
+          "MA5",
+          "STD5",
+          "BETA5",
+          "RSQR5",
+          "RESI5",
+          "MAX5",
+          "MIN5",
+          "QTLU5",
+          "QTLD5",
+          "RANK5",
+          "RSV5",
+          "IMAX5",
+          "IMIN5",
+          "IMXD5",
+          "CORR5",
+          "CORD5",
+          "CNTP5",
+          "CNTN5",
+          "CNTD5",
+          "SUMP5",
+          "SUMN5",
+          "SUMD5",
+          "VMA5",
+          "VSTD5",
+          "WVMA5",
+          "VSUMP5",
+          "VSUMN5",
+          "VSUMD5"
+        ],
+        "features": [
+          "regime",
+          "liquidity",
+          "volatility"
+        ],
+        "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+        "orientation": "native; no direction applied",
+        "target": "next opening / execution opening - 1; one trading day",
+        "sources": "data/README.md and source records under the common data directory"
+      },
+      "execution": {
+        "topk": 10,
+        "n_drop": 1,
+        "buy_cost_bps": 5.0,
+        "sell_cost_bps": 15.0,
+        "investment_fraction": 1.0,
+        "periods_per_year": 252,
+        "risk_free_annual_rate": 0.0,
+        "execution": "long_only"
+      },
+      "files": {
+        "daily.csv": "98b006a69ee2cc90b5864e2711e34c7e3d29968ca2cbf0bbf720e13e12414b4e",
+        "performance.csv": "9bd1365abb35c7e9c239a158cd936d609924399700076a73b6c039164d18189d",
+        "decisions.json": "abf50c1fcfca4f7e3a3f58dd22dd83ac61217aae716588cd78b19494b961da06"
+      }
+    },
+    "csi1000": {
+      "inputs": {
+        "search": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+        "selection": {
+          "condition": {
+            "method": "condition",
+            "key": "6a3b8c50ec828fa904e2",
+            "axis": "update_months",
+            "parameters": {
+              "lookback_months": 6,
+              "update_months": 2,
+              "boost": 0.5
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0011197718441714644,
+              "net_total_return": 0.302659626296335,
+              "annual_return": 0.30681604657935635,
+              "sharpe": 1.655584482326744,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.17044283015665393,
+              "max_drawdown": 0.13374758932645858,
+              "turnover": 0.2149296372082391,
+              "trading_days": 249,
+              "excess_mean": -0.0006588784339395349,
+              "annual_excess_return": -0.1660373653527628,
+              "information_ratio": -1.8530778945795885,
+              "cash_weight": 4.956905199561796e-07,
+              "stale_weight": 0.008536481861983632,
+              "cost": 0.05304400144406582,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.22857759540322964,
+              "beta": 0.8134475401966866,
+              "alpha_annual": -0.08242084605587637
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/condition/beb5801753ea622d6d78/model.pkl",
+            "model_sha256": "9c298d589a2158eb513cb52191144518a2acab2cb0c04f1df14fca0f712fa4a1",
+            "files": {
+              "daily.csv": "88b96d33efc39fe815bf5b6983cd4f4cf23ff3cf94cc5d58a085fc0aff179c7c",
+              "decisions.json": "2a15bd2293899eb6b39eb004100106791e9d1d2b90ceba483ed07e99fa6de9e0"
+            },
+            "seconds": 0.5750978750002105,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010426690020585232,
+              "net_total_return": 0.2792751644076217,
+              "annual_return": 0.2830769147495391,
+              "sharpe": 1.6028627423807371,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1639270672225375,
+              "max_drawdown": 0.14015376287032288,
+              "turnover": 0.2141921095640472,
+              "trading_days": 249,
+              "excess_mean": -0.0007359812760524762,
+              "annual_excess_return": -0.185467281565224,
+              "information_ratio": -2.092129319945405,
+              "cash_weight": 1.4961344394121227e-05,
+              "stale_weight": 0.009755969659236285,
+              "cost": 0.05286027518769578,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.251962057291943,
+              "beta": 0.7834903074000212,
+              "alpha_annual": -0.08842333527614085
+            }
+          },
+          "payoff_calibration": {
+            "method": "payoff_calibration",
+            "key": "12587a70ce45019a1029",
+            "axis": "lookback_months",
+            "parameters": {
+              "lookback_months": 24,
+              "ridge": 0.05,
+              "max_amplitude": 0.25,
+              "penalty": 0.5,
+              "degree": 4,
+              "shape_floor": 0.02
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0010892213780865512,
+              "net_total_return": 0.29530333067988135,
+              "annual_return": 0.29934762078251764,
+              "sharpe": 1.7322937695812133,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1584510618797458,
+              "max_drawdown": 0.12115228615722295,
+              "turnover": 0.2143919296551793,
+              "trading_days": 249,
+              "excess_mean": -0.0006894289000244483,
+              "annual_excess_return": -0.17373608280616096,
+              "information_ratio": -2.0571889789202955,
+              "cash_weight": 1.0503006413440353e-05,
+              "stale_weight": 0.014629129421272945,
+              "cost": 0.05291004874376792,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.23593389101968332,
+              "beta": 0.7680008458637279,
+              "alpha_annual": -0.0697494520796097
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/payoff_calibration/12587a70ce45019a1029/model.pkl",
+            "model_sha256": "e87bb6846869828970943badab43351b9c1adb78fb244d740410f42e5e121e17",
+            "files": {
+              "daily.csv": "3ba2aea06da8e1df5b9bc87a0efd3da41715804c4d37e6d638df1e23503820c1",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 22.66644108298351,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010849462349742606,
+              "net_total_return": 0.29391522146167004,
+              "annual_return": 0.2979384101846676,
+              "sharpe": 1.7249153366493781,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.15850427287903973,
+              "max_drawdown": 0.12109295664867781,
+              "turnover": 0.2144504771248045,
+              "trading_days": 249,
+              "excess_mean": -0.0006937040431367389,
+              "annual_excess_return": -0.1748134188704582,
+              "information_ratio": -2.0549327826650687,
+              "cash_weight": 1.0503006413440323e-05,
+              "stale_weight": 0.014629129421272945,
+              "cost": 0.052924634356510965,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.23732200023789463,
+              "beta": 0.7666927921339486,
+              "alpha_annual": -0.07024049247108245
+            }
+          },
+          "measurement_recovery": {
+            "method": "measurement_recovery",
+            "key": "f2e92a1e06183dffb82a",
+            "axis": "lookback_months",
+            "parameters": {
+              "lookback_months": 6,
+              "noise_sigma": 0.3,
+              "width": 64,
+              "depth": 2,
+              "learning_rate": 0.001,
+              "batch_size": 4096,
+              "max_epochs": 20,
+              "patience": 4
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0011177029999904777,
+              "net_total_return": 0.3041380941341003,
+              "annual_return": 0.30831711175233956,
+              "sharpe": 1.7569492346534836,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1603126319430347,
+              "max_drawdown": 0.12138987298210924,
+              "turnover": 0.21473725741649347,
+              "trading_days": 249,
+              "excess_mean": -0.0006609472781205217,
+              "annual_excess_return": -0.16655871408637146,
+              "information_ratio": -1.9022211493612768,
+              "cash_weight": 1.527513382200975e-05,
+              "stale_weight": 0.01097551691060563,
+              "cost": 0.052996069427853065,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.22709912756546435,
+              "beta": 0.7688799498694963,
+              "alpha_annual": -0.06296611524307603
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/measurement_recovery/f2e92a1e06183dffb82a/model.pkl",
+            "model_sha256": "04f766ac277c929de526fd0a6789094e13b36d91a3aedf4882f7790783c6124f",
+            "files": {
+              "daily.csv": "ec02d37dc740e5b3abf7c6284083941f68339bfd32b4e1de080945105dab9375",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 2.4684204169898294,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0010616713039132168,
+              "net_total_return": 0.28618486115816033,
+              "annual_return": 0.2900908703037699,
+              "sharpe": 1.674171813742363,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1598050847529693,
+              "max_drawdown": 0.12107229041171685,
+              "turnover": 0.21466390785730652,
+              "trading_days": 249,
+              "excess_mean": -0.0007169789741977826,
+              "annual_excess_return": -0.1806787014978412,
+              "information_ratio": -2.0697278099333425,
+              "cash_weight": 3.6713993233702955e-07,
+              "stale_weight": 0.009753587706065795,
+              "cost": 0.05297780181759203,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.24505236054140433,
+              "beta": 0.767146348897101,
+              "alpha_annual": -0.07630906825192134
+            }
+          },
+          "learned_repair": {
+            "method": "learned_repair",
+            "key": "0e42d421e8df02d2da67",
+            "axis": "regime_scale",
+            "parameters": {
+              "support_days": 252,
+              "half_life": 126,
+              "update_months": 3,
+              "train_months": 48,
+              "outer_updates": 500,
+              "outer_rate": 0.015,
+              "batch_size": 128,
+              "mean_penalty": 0.0001,
+              "precision_penalty": 0.0001,
+              "precision_min": 0.01,
+              "precision_max": 100.0,
+              "regime_scale": 0.02,
+              "min_support": 20,
+              "min_query": 10
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0013585619184901165,
+              "net_total_return": 0.38172213860778825,
+              "annual_return": 0.38711520390384035,
+              "sharpe": 1.9758032337096192,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1732751508948209,
+              "max_drawdown": 0.1194458382109943,
+              "turnover": 0.21431863195923986,
+              "trading_days": 249,
+              "excess_mean": -0.0004200883596208828,
+              "annual_excess_return": -0.10586226662446246,
+              "information_ratio": -1.6484306226445788,
+              "cash_weight": 5.12057461984373e-07,
+              "stale_weight": 0.008529216713312016,
+              "cost": 0.0528917849585748,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.1495150830917764,
+              "beta": 0.8861735311245594,
+              "alpha_annual": -0.05484298153299529
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/learned_repair/c62bae9094a31a8196fb/model.pkl",
+            "model_sha256": "65e4d24bbc7a85add66dbd19442f9948e07e72f528fb81ba6b7b4bea47d3f6f2",
+            "files": {
+              "daily.csv": "f75f904f31e80edc3c6b6de2a253afa6665e492bba43456f5d3eb7b4b23a5d84",
+              "decisions.json": "aa1205094b6d93d6fc443fdbf7dca54a4dc49de30085ae3e7f1ef950924e16d5"
+            },
+            "seconds": 25.19674341697828,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.0011821033561917199,
+              "net_total_return": 0.3227887347093896,
+              "annual_return": 0.32725456726428126,
+              "sharpe": 1.7372016610236252,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.17147695195316892,
+              "max_drawdown": 0.11861881910805094,
+              "turnover": 0.2151859243910348,
+              "trading_days": 249,
+              "excess_mean": -0.0005965469219192795,
+              "annual_excess_return": -0.15032982432365843,
+              "information_ratio": -1.9910657123575153,
+              "cash_weight": 8.978516260652264e-07,
+              "stale_weight": 0.012185304061574467,
+              "cost": 0.053107849158416987,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.20844848699017504,
+              "beta": 0.8534263772102761,
+              "alpha_annual": -0.08463261415911139
+            }
+          },
+          "decision_focused": {
+            "method": "decision_focused",
+            "key": "1c2bb147df09f9260e2b",
+            "axis": "coefficient_range",
+            "parameters": {
+              "lookback_months": 48,
+              "amplitude": 0.5,
+              "scale_multiplier": 1.0,
+              "coefficient_range": 4.0,
+              "search_power": 4
+            },
+            "performance": {
+              "method": "candidate",
+              "signals": 41,
+              "net_mean": 0.0016510068101253954,
+              "net_total_return": 0.4792778410802796,
+              "annual_return": 0.4862728480119072,
+              "sharpe": 2.1021943224667736,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.197914013802202,
+              "max_drawdown": 0.10693059100350277,
+              "turnover": 0.21478538473671233,
+              "trading_days": 249,
+              "excess_mean": -0.00012764346798560433,
+              "annual_excess_return": -0.03216615393237229,
+              "information_ratio": -0.558917597807783,
+              "cash_weight": 3.408331130443851e-05,
+              "stale_weight": 0.0,
+              "cost": 0.053008073529997216,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.05195938061928507,
+              "beta": 1.0346456513984486,
+              "alpha_annual": -0.04769502330115947
+            },
+            "fingerprint": "f4b08e0baa9deb9b501e3beafdb0e69d535f5d3dcfcf651d6c786007904570cc",
+            "model": "runs/coarse_tuning/fits/decision_focused/1c2bb147df09f9260e2b/model.pkl",
+            "model_sha256": "f6122a57cc480dffd1891a1f879a8940810501542b705fbc3760c81e6de1bbde",
+            "files": {
+              "daily.csv": "843932b1303497e2152aedafc15be1df7583a761661c1ee0ee50f7caf49eaf4c",
+              "decisions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+            },
+            "seconds": 45.2193076669937,
+            "reference": false,
+            "reference_performance": {
+              "method": "reference",
+              "signals": 41,
+              "net_mean": 0.001510344078346475,
+              "net_total_return": 0.4317969458511164,
+              "annual_return": 0.43800210317719346,
+              "sharpe": 2.0530411920941174,
+              "risk_free_annual_rate": 0.0,
+              "zero_volatility": false,
+              "volatility": 0.1853867858126558,
+              "max_drawdown": 0.11005776400173262,
+              "turnover": 0.21486416864896765,
+              "trading_days": 249,
+              "excess_mean": -0.00026830619976452437,
+              "annual_excess_return": -0.06761316234066014,
+              "information_ratio": -1.1731689057097514,
+              "cash_weight": 2.9349384352061327e-05,
+              "stale_weight": 0.0024389955054557808,
+              "cost": 0.05302769803254444,
+              "benchmark_total_return": 0.5312372216995647,
+              "net_excess_total_return": -0.09944027584844828,
+              "beta": 0.9629106426450647,
+              "alpha_annual": -0.0509889754055331
+            }
+          }
+        },
+        "market": "csi1000",
+        "test": [
+          "2024-01-01",
+          "2026-05-31"
+        ],
+        "frequencies": [
+          "daily",
+          "weekly",
+          "monthly"
+        ]
+      },
+      "fingerprint": "85370fa99da7f243676db92289ec529f28ea4f43abd59eb087c9dadab94b5d43",
+      "data": {
+        "market": "csi1000",
+        "files": [
+          {
+            "path": "data/unified_2020_2026m5/panels/csi1000/panel-2019.parquet",
+            "sha256": "b76d739e9efbdac132f4de12ac3d11d5ce2e2100915fac2af1747cf3e6f1fb57"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi1000/panel-2020.parquet",
+            "sha256": "d792a22ecb76889b96032e09da22cc5ae3f388702ede717bbf785f0a766376b1"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi1000/panel-2021.parquet",
+            "sha256": "7b4affc6de6212108609ae8b4d3f9413fae4e983d292e1e38ffd140c4f2dd8a4"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi1000/panel-2022.parquet",
+            "sha256": "d44fc6aa91cdd8fa8f78599b5e25a267693c8ad24690b53e37a933c0e9b74148"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi1000/panel-2023.parquet",
+            "sha256": "eafab27e4e5f695a7b7ca2286ad53a1768f4f007432dad01f9cb55db7ff0952a"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi1000/panel-2024.parquet",
+            "sha256": "cd6852a2e83faddf782294f078ac6cd993dfa9d906a9762dc2e4909be0452bfd"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi1000/panel-2025.parquet",
+            "sha256": "042a3a9c88451a8d4a46fae2e85dc7cf4403e0c19b9a1586d1ed409947594517"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/csi1000/panel-2026.parquet",
+            "sha256": "a6e4bb924a8309b4e1b76a07fd091078dbd1613f436b15c7fe1e22bc77305577"
+          }
+        ],
+        "definitions": {
+          "path": "configs/factor_repair_us.json",
+          "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+        },
+        "plan": {
+          "path": "configs/unified_benchmark.json",
+          "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+        },
+        "actual_start": "2019-01-02",
+        "actual_end": "2026-05-29",
+        "rows": 4260750,
+        "factors": [
+          "KMID",
+          "KLEN",
+          "KMID2",
+          "KUP",
+          "KUP2",
+          "KLOW",
+          "KLOW2",
+          "KSFT",
+          "KSFT2",
+          "OPEN0",
+          "HIGH0",
+          "LOW0",
+          "ROC5",
+          "MA5",
+          "STD5",
+          "BETA5",
+          "RSQR5",
+          "RESI5",
+          "MAX5",
+          "MIN5",
+          "QTLU5",
+          "QTLD5",
+          "RANK5",
+          "RSV5",
+          "IMAX5",
+          "IMIN5",
+          "IMXD5",
+          "CORR5",
+          "CORD5",
+          "CNTP5",
+          "CNTN5",
+          "CNTD5",
+          "SUMP5",
+          "SUMN5",
+          "SUMD5",
+          "VMA5",
+          "VSTD5",
+          "WVMA5",
+          "VSUMP5",
+          "VSUMN5",
+          "VSUMD5"
+        ],
+        "features": [
+          "regime",
+          "liquidity",
+          "volatility"
+        ],
+        "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+        "orientation": "native; no direction applied",
+        "target": "next opening / execution opening - 1; one trading day",
+        "sources": "data/README.md and source records under the common data directory"
+      },
+      "execution": {
+        "topk": 200,
+        "n_drop": 20,
+        "buy_cost_bps": 5.0,
+        "sell_cost_bps": 15.0,
+        "investment_fraction": 1.0,
+        "periods_per_year": 252,
+        "risk_free_annual_rate": 0.0,
+        "execution": "long_only"
+      },
+      "files": {
+        "daily.csv": "abccbf7bd31976756d5f7ca25f19a9cd8765b870e01bd58eba9b4cf91b1e61d5",
+        "performance.csv": "97f385b7ba85736c19234ef0cdedc46f63205370732849453024b88f068378e9",
+        "decisions.json": "3234a37787e4e6ebd02ebc52cbee1850467b4a22ef88d8db48f2c73c22bc9719"
+      }
+    }
+  },
+  "candidate_search": {
+    "path": "runs/coarse_tuning/search_protocol.json",
+    "sha256": "cfed0f7582b1df3ba0ebd9deff37ec2c87cf4932c3cac63eae40e348c53844fd"
+  },
+  "files": {
+    "selection.json": {
+      "path": "runs/coarse_tuning/selection.json",
+      "sha256": "be4d12d0a4e52d0a0582ddb0ea89971491a017300fed4d257fbf50fba4e6e04a"
+    },
+    "candidates.csv": {
+      "path": "runs/coarse_tuning/candidates.csv",
+      "sha256": "748c3400b0316e88106b48b925b611b483c9221c8ecc509a19b4c45c71b5432f"
+    },
+    "performance.csv": {
+      "path": "runs/coarse_tuning/performance.csv",
+      "sha256": "2a3dbfa8c1155dfadec7433f851bdf2b2e7ba7eee0370a592543443a7ee48162"
+    },
+    "comparison.csv": {
+      "path": "runs/coarse_tuning/comparison.csv",
+      "sha256": "d7145361e801cf3018b5074e8eb9016321eb65ea1c98cfa3563df9c1b54855b6"
+    }
+  },
+  "reporting_source": {
+    "path": "scripts/report_coarse_tuning.py",
+    "sha256": "32dae2b29a9af252cf35a2c0ace7028d7047129b79a7085dbceb43fb8bf30a3b"
+  }
+}

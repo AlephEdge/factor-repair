@@ -1,0 +1,787 @@
+{
+  "base": {
+    "complete": true,
+    "inputs": {
+      "parameters": {
+        "lookback_months": 6,
+        "noise_sigma": 0.3,
+        "width": 64,
+        "depth": 2,
+        "learning_rate": 0.001,
+        "batch_size": 4096,
+        "max_epochs": 20,
+        "patience": 4
+      },
+      "sigmas": [
+        0.0,
+        0.03,
+        0.1,
+        0.3,
+        0.6,
+        1.0
+      ],
+      "seeds": [
+        7,
+        17,
+        27
+      ],
+      "training": {
+        "market": "nasdaq100",
+        "files": [
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2019.parquet",
+            "sha256": "5011e07b8e14abd664a5104883ae45f1ec83632f78e4409473eae744c4acc65d"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2020.parquet",
+            "sha256": "afe263fc6c682bdd4b5487dc7ffcfc10a8b273f0cea4626cc50b019f3386b73a"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2021.parquet",
+            "sha256": "bda81789c04950e25833d937dd725b6b5cc587ca097ca56a86fcedc5ca605805"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2022.parquet",
+            "sha256": "ce82b830d2f99f4c6600a2b2cc2d18b6da28398ba83d80782cf5069688344227"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2023.parquet",
+            "sha256": "04a4bd7ef2c36e9ed2cb55abbccd9a2ed0801caca29501d08adcb66dc91f76f9"
+          },
+          {
+            "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2024.parquet",
+            "sha256": "91dc5ed0d6311a97e55ca797459c5c632c6752569fd0ecdab60012142aca7159"
+          }
+        ],
+        "definitions": {
+          "path": "configs/factor_repair_us.json",
+          "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+        },
+        "plan": {
+          "path": "configs/unified_benchmark.json",
+          "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+        },
+        "actual_start": "2019-01-02",
+        "actual_end": "2024-12-31",
+        "rows": 264250,
+        "factors": [
+          "KMID",
+          "KLEN",
+          "KMID2",
+          "KUP",
+          "KUP2",
+          "KLOW",
+          "KLOW2",
+          "KSFT",
+          "KSFT2",
+          "OPEN0",
+          "HIGH0",
+          "LOW0",
+          "ROC5",
+          "MA5",
+          "STD5",
+          "BETA5",
+          "RSQR5",
+          "RESI5",
+          "MAX5",
+          "MIN5",
+          "QTLU5",
+          "QTLD5",
+          "RANK5",
+          "RSV5",
+          "IMAX5",
+          "IMIN5",
+          "IMXD5",
+          "CORR5",
+          "CORD5",
+          "CNTP5",
+          "CNTN5",
+          "CNTD5",
+          "SUMP5",
+          "SUMN5",
+          "SUMD5",
+          "VMA5",
+          "VSTD5",
+          "WVMA5",
+          "VSUMP5",
+          "VSUMN5",
+          "VSUMD5"
+        ],
+        "features": [
+          "regime",
+          "liquidity",
+          "volatility"
+        ],
+        "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+        "orientation": "native; no direction applied",
+        "target": "next opening / execution opening - 1; one trading day",
+        "sources": "data/README.md and source records under the common data directory"
+      },
+      "diagnostic_period": [
+        "2024-01-01",
+        "2024-12-31"
+      ],
+      "diagnostic_market": "nasdaq100",
+      "diagnostic_rows": 5000,
+      "validation_period": [
+        "2023-01-01",
+        "2023-12-31"
+      ],
+      "noise_in_factor_rank_units": true,
+      "sources": [
+        {
+          "path": "scripts/diagnose_measurement_noise.py",
+          "sha256": "44f6a375a199e190888407a87b3aff55bb1ceac797893f3fa15eac927dabf17d"
+        },
+        {
+          "path": "src/factor_repair/methods/measurement_recovery.py",
+          "sha256": "236593f3c9df33954b59706fd9eabe93624659c62a30391fe941aaa961ad421a"
+        },
+        {
+          "path": "src/factor_repair/coarse_tuning.py",
+          "sha256": "d81d555a54e47d61c7bd60c556f9afae31bc3873aa4e0e38a06d2edd7bcab815"
+        },
+        {
+          "path": "src/factor_repair/signal_evaluation.py",
+          "sha256": "7f58dadb5702cf676a18ec818e071029827b7494a212d645d85155a12c8ec341"
+        },
+        {
+          "path": "src/factor_repair/execution.py",
+          "sha256": "27038bbc6cde17acbf36ef961d37d681869ea69e49958af77082fe1c698e33ef"
+        }
+      ]
+    },
+    "fingerprint": "99fd616d926efa787bd4bdfce76225faba1bc46409e5bdc7dd81db09e01a1c4b",
+    "market_diagnostics": {
+      "sp500": {
+        "data": {
+          "market": "sp500",
+          "files": [
+            {
+              "path": "data/unified_2020_2026m5/panels/sp500/panel-2024.parquet",
+              "sha256": "10424bf18af7d90366e2cc8551ae046fd24eafa440f21b29c96e24ed3b0eadc8"
+            }
+          ],
+          "definitions": {
+            "path": "configs/factor_repair_us.json",
+            "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+          },
+          "plan": {
+            "path": "configs/unified_benchmark.json",
+            "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+          },
+          "actual_start": "2024-01-02",
+          "actual_end": "2024-12-31",
+          "rows": 165816,
+          "factors": [
+            "KMID",
+            "KLEN",
+            "KMID2",
+            "KUP",
+            "KUP2",
+            "KLOW",
+            "KLOW2",
+            "KSFT",
+            "KSFT2",
+            "OPEN0",
+            "HIGH0",
+            "LOW0",
+            "ROC5",
+            "MA5",
+            "STD5",
+            "BETA5",
+            "RSQR5",
+            "RESI5",
+            "MAX5",
+            "MIN5",
+            "QTLU5",
+            "QTLD5",
+            "RANK5",
+            "RSV5",
+            "IMAX5",
+            "IMIN5",
+            "IMXD5",
+            "CORR5",
+            "CORD5",
+            "CNTP5",
+            "CNTN5",
+            "CNTD5",
+            "SUMP5",
+            "SUMN5",
+            "SUMD5",
+            "VMA5",
+            "VSTD5",
+            "WVMA5",
+            "VSUMP5",
+            "VSUMN5",
+            "VSUMD5"
+          ],
+          "features": [
+            "regime",
+            "liquidity",
+            "volatility"
+          ],
+          "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+          "orientation": "native; no direction applied",
+          "target": "next opening / execution opening - 1; one trading day",
+          "sources": "data/README.md and source records under the common data directory"
+        },
+        "rows": 2048
+      },
+      "nasdaq100": {
+        "data": {
+          "market": "nasdaq100",
+          "files": [
+            {
+              "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2019.parquet",
+              "sha256": "5011e07b8e14abd664a5104883ae45f1ec83632f78e4409473eae744c4acc65d"
+            },
+            {
+              "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2020.parquet",
+              "sha256": "afe263fc6c682bdd4b5487dc7ffcfc10a8b273f0cea4626cc50b019f3386b73a"
+            },
+            {
+              "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2021.parquet",
+              "sha256": "bda81789c04950e25833d937dd725b6b5cc587ca097ca56a86fcedc5ca605805"
+            },
+            {
+              "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2022.parquet",
+              "sha256": "ce82b830d2f99f4c6600a2b2cc2d18b6da28398ba83d80782cf5069688344227"
+            },
+            {
+              "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2023.parquet",
+              "sha256": "04a4bd7ef2c36e9ed2cb55abbccd9a2ed0801caca29501d08adcb66dc91f76f9"
+            },
+            {
+              "path": "data/unified_2020_2026m5/panels/nasdaq100/panel-2024.parquet",
+              "sha256": "91dc5ed0d6311a97e55ca797459c5c632c6752569fd0ecdab60012142aca7159"
+            }
+          ],
+          "definitions": {
+            "path": "configs/factor_repair_us.json",
+            "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+          },
+          "plan": {
+            "path": "configs/unified_benchmark.json",
+            "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+          },
+          "actual_start": "2019-01-02",
+          "actual_end": "2024-12-31",
+          "rows": 264250,
+          "factors": [
+            "KMID",
+            "KLEN",
+            "KMID2",
+            "KUP",
+            "KUP2",
+            "KLOW",
+            "KLOW2",
+            "KSFT",
+            "KSFT2",
+            "OPEN0",
+            "HIGH0",
+            "LOW0",
+            "ROC5",
+            "MA5",
+            "STD5",
+            "BETA5",
+            "RSQR5",
+            "RESI5",
+            "MAX5",
+            "MIN5",
+            "QTLU5",
+            "QTLD5",
+            "RANK5",
+            "RSV5",
+            "IMAX5",
+            "IMIN5",
+            "IMXD5",
+            "CORR5",
+            "CORD5",
+            "CNTP5",
+            "CNTN5",
+            "CNTD5",
+            "SUMP5",
+            "SUMN5",
+            "SUMD5",
+            "VMA5",
+            "VSTD5",
+            "WVMA5",
+            "VSUMP5",
+            "VSUMN5",
+            "VSUMD5"
+          ],
+          "features": [
+            "regime",
+            "liquidity",
+            "volatility"
+          ],
+          "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+          "orientation": "native; no direction applied",
+          "target": "next opening / execution opening - 1; one trading day",
+          "sources": "data/README.md and source records under the common data directory"
+        },
+        "rows": 2048
+      },
+      "csi300": {
+        "data": {
+          "market": "csi300",
+          "files": [
+            {
+              "path": "data/unified_2020_2026m5/panels/csi300/panel-2024.parquet",
+              "sha256": "33d616fca7edee320d664921fb5a5c6e17bbf30fab19b4c3e3b2a22ffc08b79f"
+            }
+          ],
+          "definitions": {
+            "path": "configs/factor_repair_us.json",
+            "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+          },
+          "plan": {
+            "path": "configs/unified_benchmark.json",
+            "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+          },
+          "actual_start": "2024-01-02",
+          "actual_end": "2024-12-31",
+          "rows": 133826,
+          "factors": [
+            "KMID",
+            "KLEN",
+            "KMID2",
+            "KUP",
+            "KUP2",
+            "KLOW",
+            "KLOW2",
+            "KSFT",
+            "KSFT2",
+            "OPEN0",
+            "HIGH0",
+            "LOW0",
+            "ROC5",
+            "MA5",
+            "STD5",
+            "BETA5",
+            "RSQR5",
+            "RESI5",
+            "MAX5",
+            "MIN5",
+            "QTLU5",
+            "QTLD5",
+            "RANK5",
+            "RSV5",
+            "IMAX5",
+            "IMIN5",
+            "IMXD5",
+            "CORR5",
+            "CORD5",
+            "CNTP5",
+            "CNTN5",
+            "CNTD5",
+            "SUMP5",
+            "SUMN5",
+            "SUMD5",
+            "VMA5",
+            "VSTD5",
+            "WVMA5",
+            "VSUMP5",
+            "VSUMN5",
+            "VSUMD5"
+          ],
+          "features": [
+            "regime",
+            "liquidity",
+            "volatility"
+          ],
+          "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+          "orientation": "native; no direction applied",
+          "target": "next opening / execution opening - 1; one trading day",
+          "sources": "data/README.md and source records under the common data directory"
+        },
+        "rows": 2048
+      },
+      "star50": {
+        "data": {
+          "market": "star50",
+          "files": [
+            {
+              "path": "data/unified_2020_2026m5/panels/star50/panel-2024.parquet",
+              "sha256": "5f575f36678d23aac6cc8b90ba56844d3c6ff3be211d12b78096a0e7fc877ebe"
+            }
+          ],
+          "definitions": {
+            "path": "configs/factor_repair_us.json",
+            "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+          },
+          "plan": {
+            "path": "configs/unified_benchmark.json",
+            "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+          },
+          "actual_start": "2024-01-02",
+          "actual_end": "2024-12-31",
+          "rows": 30008,
+          "factors": [
+            "KMID",
+            "KLEN",
+            "KMID2",
+            "KUP",
+            "KUP2",
+            "KLOW",
+            "KLOW2",
+            "KSFT",
+            "KSFT2",
+            "OPEN0",
+            "HIGH0",
+            "LOW0",
+            "ROC5",
+            "MA5",
+            "STD5",
+            "BETA5",
+            "RSQR5",
+            "RESI5",
+            "MAX5",
+            "MIN5",
+            "QTLU5",
+            "QTLD5",
+            "RANK5",
+            "RSV5",
+            "IMAX5",
+            "IMIN5",
+            "IMXD5",
+            "CORR5",
+            "CORD5",
+            "CNTP5",
+            "CNTN5",
+            "CNTD5",
+            "SUMP5",
+            "SUMN5",
+            "SUMD5",
+            "VMA5",
+            "VSTD5",
+            "WVMA5",
+            "VSUMP5",
+            "VSUMN5",
+            "VSUMD5"
+          ],
+          "features": [
+            "regime",
+            "liquidity",
+            "volatility"
+          ],
+          "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+          "orientation": "native; no direction applied",
+          "target": "next opening / execution opening - 1; one trading day",
+          "sources": "data/README.md and source records under the common data directory"
+        },
+        "rows": 2048
+      },
+      "sse50": {
+        "data": {
+          "market": "sse50",
+          "files": [
+            {
+              "path": "data/unified_2020_2026m5/panels/sse50/panel-2024.parquet",
+              "sha256": "a792811d3a4550a94e6dec907940b6d3e07af874e89b504b06c4668ae72117ea"
+            }
+          ],
+          "definitions": {
+            "path": "configs/factor_repair_us.json",
+            "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+          },
+          "plan": {
+            "path": "configs/unified_benchmark.json",
+            "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+          },
+          "actual_start": "2024-01-02",
+          "actual_end": "2024-12-31",
+          "rows": 26378,
+          "factors": [
+            "KMID",
+            "KLEN",
+            "KMID2",
+            "KUP",
+            "KUP2",
+            "KLOW",
+            "KLOW2",
+            "KSFT",
+            "KSFT2",
+            "OPEN0",
+            "HIGH0",
+            "LOW0",
+            "ROC5",
+            "MA5",
+            "STD5",
+            "BETA5",
+            "RSQR5",
+            "RESI5",
+            "MAX5",
+            "MIN5",
+            "QTLU5",
+            "QTLD5",
+            "RANK5",
+            "RSV5",
+            "IMAX5",
+            "IMIN5",
+            "IMXD5",
+            "CORR5",
+            "CORD5",
+            "CNTP5",
+            "CNTN5",
+            "CNTD5",
+            "SUMP5",
+            "SUMN5",
+            "SUMD5",
+            "VMA5",
+            "VSTD5",
+            "WVMA5",
+            "VSUMP5",
+            "VSUMN5",
+            "VSUMD5"
+          ],
+          "features": [
+            "regime",
+            "liquidity",
+            "volatility"
+          ],
+          "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+          "orientation": "native; no direction applied",
+          "target": "next opening / execution opening - 1; one trading day",
+          "sources": "data/README.md and source records under the common data directory"
+        },
+        "rows": 2048
+      },
+      "csi1000": {
+        "data": {
+          "market": "csi1000",
+          "files": [
+            {
+              "path": "data/unified_2020_2026m5/panels/csi1000/panel-2024.parquet",
+              "sha256": "cd6852a2e83faddf782294f078ac6cd993dfa9d906a9762dc2e4909be0452bfd"
+            }
+          ],
+          "definitions": {
+            "path": "configs/factor_repair_us.json",
+            "sha256": "54c0fc7f02ca9b620a119e8f5b8c092ac545899f8ccb3cdec7410b921d1e2cfd"
+          },
+          "plan": {
+            "path": "configs/unified_benchmark.json",
+            "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+          },
+          "actual_start": "2024-01-02",
+          "actual_end": "2024-12-31",
+          "rows": 574750,
+          "factors": [
+            "KMID",
+            "KLEN",
+            "KMID2",
+            "KUP",
+            "KUP2",
+            "KLOW",
+            "KLOW2",
+            "KSFT",
+            "KSFT2",
+            "OPEN0",
+            "HIGH0",
+            "LOW0",
+            "ROC5",
+            "MA5",
+            "STD5",
+            "BETA5",
+            "RSQR5",
+            "RESI5",
+            "MAX5",
+            "MIN5",
+            "QTLU5",
+            "QTLD5",
+            "RANK5",
+            "RSV5",
+            "IMAX5",
+            "IMIN5",
+            "IMXD5",
+            "CORR5",
+            "CORD5",
+            "CNTP5",
+            "CNTN5",
+            "CNTD5",
+            "SUMP5",
+            "SUMN5",
+            "SUMD5",
+            "VMA5",
+            "VSTD5",
+            "WVMA5",
+            "VSUMP5",
+            "VSUMN5",
+            "VSUMD5"
+          ],
+          "features": [
+            "regime",
+            "liquidity",
+            "volatility"
+          ],
+          "factor_representation": "lagged eligible cross-sectional ranks from stored panels",
+          "orientation": "native; no direction applied",
+          "target": "next opening / execution opening - 1; one trading day",
+          "sources": "data/README.md and source records under the common data directory"
+        },
+        "rows": 2048
+      }
+    },
+    "no_new_method_selection": true,
+    "dependence": "same-date joint shuffle of all other channels, target input unchanged; off-manifold dependence diagnostic, not causal or clustering evidence",
+    "seconds": 46.118896791973384
+  },
+  "training_length": {
+    "source": {
+      "path": "scripts/diagnose_measurement_noise.py",
+      "sha256": "3c2351e2112964e6adf3897c56890900a2d8d4333d241da91d15de2672222d23"
+    },
+    "base_protocol": {
+      "path": "runs/measurement_noise/protocol.json",
+      "sha256": "c58ae325b87d6a637ee5ce9a89195f293dc21fbe0fb955dfe05b90a4c00554fd"
+    },
+    "parameters": {
+      "lookback_months": 6,
+      "noise_sigma": 0.3,
+      "width": 64,
+      "depth": 2,
+      "learning_rate": 0.001,
+      "batch_size": 4096,
+      "max_epochs": 20,
+      "patience": 4
+    },
+    "seeds": [
+      7
+    ],
+    "noise_strengths": [
+      0,
+      0.3
+    ],
+    "epoch_limits": [
+      20,
+      100,
+      300
+    ],
+    "models": [
+      {
+        "train_sigma": 0.0,
+        "max_epochs": 20,
+        "epochs_run": 20,
+        "best_epoch": 20,
+        "clean_mse": 0.08231901377439499,
+        "noisy_mse": 0.09954953193664551,
+        "checkpoint": {
+          "path": "runs/measurement_noise/sigma0_seed7/model.pkl",
+          "sha256": "4b8b4085429aa12aed5a720334bb3c7ce0398d2b8035474107368fcd8ff3ef8c"
+        },
+        "seed": 7,
+        "daily_annual_gain_pp": 0.1087828637638788,
+        "monthly_annual_gain_pp": -0.7465994265688058
+      },
+      {
+        "train_sigma": 0.0,
+        "max_epochs": 100,
+        "epochs_run": 100,
+        "best_epoch": 100,
+        "clean_mse": 0.007601727731525898,
+        "noisy_mse": 0.06500183790922165,
+        "checkpoint": {
+          "path": "runs/measurement_noise/length_sigma0_epochs100/model.pkl",
+          "sha256": "3ce8f77738075464792de1632fd2ac4795ec35904f965b503c9b02ceec0d0702"
+        },
+        "seed": 7,
+        "daily_annual_gain_pp": 0.009400321286090474,
+        "monthly_annual_gain_pp": -0.2846615978421285
+      },
+      {
+        "train_sigma": 0.0,
+        "max_epochs": 300,
+        "epochs_run": 300,
+        "best_epoch": 299,
+        "clean_mse": 0.0008366049150936306,
+        "noisy_mse": 0.08050040155649185,
+        "checkpoint": {
+          "path": "runs/measurement_noise/length_sigma0_epochs300/model.pkl",
+          "sha256": "b3a32a2f47cd40032917b529d7f6e5458346cc6bb0b29984b7b054cfb8e3f44d"
+        },
+        "seed": 7,
+        "daily_annual_gain_pp": -1.0373205649990558,
+        "monthly_annual_gain_pp": -1.003506538434995
+      },
+      {
+        "train_sigma": 0.3,
+        "max_epochs": 20,
+        "epochs_run": 20,
+        "best_epoch": 20,
+        "clean_mse": 0.08421041816473007,
+        "noisy_mse": 0.09802652895450592,
+        "checkpoint": {
+          "path": "runs/measurement_noise/sigma0.3_seed7/model.pkl",
+          "sha256": "febe900bdf3647fa91349bc45026f25080baf909ab5f9b65d9aa3ab91234021a"
+        },
+        "seed": 7,
+        "daily_annual_gain_pp": 0.9376826018097084,
+        "monthly_annual_gain_pp": -0.9563607329443391
+      },
+      {
+        "train_sigma": 0.3,
+        "max_epochs": 100,
+        "epochs_run": 100,
+        "best_epoch": 100,
+        "clean_mse": 0.017890295013785362,
+        "noisy_mse": 0.04653005674481392,
+        "checkpoint": {
+          "path": "runs/measurement_noise/length_sigma0.3_epochs100/model.pkl",
+          "sha256": "805e36b6e7a1ec47b008b2cbd6a268318ec1b3d4bee51a331a37c62ad933312e"
+        },
+        "seed": 7,
+        "daily_annual_gain_pp": -1.2813348047060025,
+        "monthly_annual_gain_pp": -0.6350458041184615
+      },
+      {
+        "train_sigma": 0.3,
+        "max_epochs": 300,
+        "epochs_run": 213,
+        "best_epoch": 209,
+        "clean_mse": 0.014375543221831322,
+        "noisy_mse": 0.043907612562179565,
+        "checkpoint": {
+          "path": "runs/measurement_noise/length_sigma0.3_epochs300/model.pkl",
+          "sha256": "1d963d01ad5b0f4f856708466a3fc97dc8f6354b47a2de74630ed9e6d4f171bd"
+        },
+        "seed": 7,
+        "daily_annual_gain_pp": -0.4760908814612552,
+        "monthly_annual_gain_pp": -1.8713116044724254
+      }
+    ],
+    "no_new_method_selection": true
+  },
+  "report_source": {
+    "path": "scripts/diagnose_measurement_noise.py",
+    "sha256": "3c2351e2112964e6adf3897c56890900a2d8d4333d241da91d15de2672222d23"
+  },
+  "source_paper": "https://proceedings.mlr.press/v80/lehtinen18a.html",
+  "files": {
+    "measurement_noise.md": {
+      "sha256": "c13bcb98ca71a42803cf007ff5fcf13e20938715aa5129c10c6359f003a86169",
+      "bytes": 3399
+    },
+    "measurement_noise_reconstruction.csv": {
+      "sha256": "acefb6818fc067869d27c0481991bc3af41d23f2afd8a1929ce4ae432ef77110",
+      "bytes": 6163
+    },
+    "measurement_noise_validation.csv": {
+      "sha256": "61566ec436607984f2e09db84aacef13b68326123da1d169c613bfec5b0b6731",
+      "bytes": 14910
+    },
+    "measurement_noise_dependencies.csv": {
+      "sha256": "e77dfc1d3b01f6e6d2486872f01caafeef245a3d04760b499941e6d9a9adcf08",
+      "bytes": 46379
+    },
+    "measurement_noise_correlations.csv": {
+      "sha256": "0ed960b695f88eda0dad06b6ac2939117a8a54c2d19d5b2b5642779aff20d2da",
+      "bytes": 17631
+    },
+    "measurement_noise_training_length.csv": {
+      "sha256": "5d2bbbdd7a286ea103c1e94c2f47cad7ba955152b26a4a28e8d0efe3462f5d89",
+      "bytes": 700
+    }
+  }
+}

@@ -3,45 +3,27 @@
   "markets": {
     "sp500": {
       "input_fingerprint_matches": true,
-      "continuous_replay_verified": true,
-      "generation_trace_available": true,
-      "recovery": null
+      "continuous_replay_verified": true
     },
     "nasdaq100": {
       "input_fingerprint_matches": true,
-      "continuous_replay_verified": true,
-      "generation_trace_available": true,
-      "recovery": null
+      "continuous_replay_verified": true
     },
     "csi300": {
       "input_fingerprint_matches": true,
-      "continuous_replay_verified": true,
-      "generation_trace_available": true,
-      "recovery": null
+      "continuous_replay_verified": true
     },
     "star50": {
       "input_fingerprint_matches": true,
-      "continuous_replay_verified": true,
-      "generation_trace_available": true,
-      "recovery": null
+      "continuous_replay_verified": true
     },
     "sse50": {
       "input_fingerprint_matches": true,
-      "continuous_replay_verified": true,
-      "generation_trace_available": true,
-      "recovery": null
+      "continuous_replay_verified": true
     },
     "csi1000": {
       "input_fingerprint_matches": true,
-      "continuous_replay_verified": true,
-      "generation_trace_available": false,
-      "recovery": {
-        "search_log_sha256": "f8263e37ee5cf8d079eca78ba15b24a2bf6b2b023165c7c70505206ce404ee39",
-        "selections_changed": false,
-        "saved_state_chain_verified": true,
-        "reason": "search completed; original final replay was stopped for excessive signal-array cache memory",
-        "generation_trace": "not recovered; paired candidate labels and emitted selections retained"
-      }
+      "continuous_replay_verified": true
     }
   }
 }

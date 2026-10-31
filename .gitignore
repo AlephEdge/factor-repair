@@ -49,15 +49,15 @@ plots/current_validation/*
 !plots/current_validation/README.md
 !plots/current_validation/plot_unified.py
 
-# The working directory retains the full development history.  The public Git
-# tree exposes only the maintained method, its direct dependencies, and the
-# evidence needed to inspect it.
+# Proposal documents and slides are not part of the research source tree.
 docs/*
-!docs/research_protocol.md
+slides/
 研究提案.md
 
 configs/*
 !configs/README.md
+!configs/own_factor_capacity.json
+!configs/rolling_payoff.json
 !configs/factor_repair_cn.json
 !configs/factor_repair_us.json
 !configs/us_external_protocol.json
@@ -68,9 +68,13 @@ gp_repair/*
 !gp_repair/__main__.py
 !gp_repair/market_operator_gp.py
 !gp_repair/residual_typed_gp.py
+!gp_repair/event_repair.py
+!gp_repair/repair_validity.py
 !gp_repair/typed_repair_gp.py
 
 scripts/*.py
+!scripts/run_own_factor_capacity.py
+!scripts/run_rolling_payoff.py
 !scripts/build_qlib_us_data.py
 !scripts/build_research_data.py
 !scripts/check_public_tree.py
@@ -83,12 +87,29 @@ scripts/*.py
 !scripts/build_unified_panels.py
 !scripts/build_star50_membership.py
 !scripts/run_unified_study.py
+!scripts/run_b_study.py
+!scripts/run_repair_ablations.py
+!scripts/run_second_stage_comparison.py
+!scripts/run_event_trigger_repair.py
+!scripts/report_event_trigger_repair.py
+!scripts/run_repair_validity.py
+!scripts/report_repair_validity.py
+!scripts/diagnose_repair_capacity.py
+!scripts/run_factorwise_pilot.py
+!scripts/run_static_calibration.py
+!scripts/run_gp_node_penalty.py
+!scripts/report_repair_ablations.py
 !scripts/supplement_unified_us.py
 !scripts/prepare_unified_membership.py
 !scripts/summarize_unified_study.py
 !scripts/recover_unified_market.py
 !scripts/fetch_unified_us_dolt.py
 !tests/test_unified_study.py
+!tests/test_b_study.py
+!tests/test_b_exports.py
+!scripts/evaluate_signals.py
+!tests/test_validation.py
+!scripts/validate_study.py
 
 scripts/analysis/*
 !scripts/analysis/README.md
@@ -101,6 +122,8 @@ scripts/analysis/*
 !scripts/analysis/evaluate_us_external.py
 
 tests/*.py
+!tests/test_own_factor_capacity.py
+!tests/test_rolling_payoff.py
 !tests/support.py
 !tests/test_alpha158.py
 !tests/test_audit_residual_typed_gp.py
@@ -114,3 +137,80 @@ tests/*.py
 !tests/test_typed_repair_gp.py
 !tests/test_typed_repair_runner.py
 !tests/test_unified_study.py
+!tests/test_repair_ablations.py
+!tests/test_event_repair.py
+!tests/test_repair_validity.py
+!tests/test_repair_capacity.py
+!tests/test_factorwise_pilot.py
+!tests/test_b_study.py
+!tests/test_b_exports.py
+!tests/test_research_interfaces.py
+!scripts/run_method_comparison.py
+!scripts/export_method_comparison.py
+!configs/method_comparison.json
+!tests/test_method_comparison.py
+!tests/test_error_method.py
+!tests/test_measurement_method.py
+!tests/test_meta_method.py
+!tests/test_comparison_figure.py
+!configs/method_refinement.json
+!tests/test_refined_measurement.py
+!tests/test_refined_error.py
+!tests/test_refined_condition.py
+!tests/test_refined_learned.py
+!tests/test_refined_decision.py
+!tests/test_method_exports.py
+!tests/test_exploratory_a.py
+!tests/test_exploratory_b.py
+!tests/test_exploratory_c.py
+!tests/test_exploratory_d.py
+!configs/method_selected.json
+!configs/factor_groups.json
+!scripts/report_factor_statistics.py
+!tests/test_factor_statistics.py
+!tests/test_signal_account_details.py
+!configs/coarse_tuning.json
+!scripts/run_coarse_tuning.py
+!tests/test_coarse_tuning.py
+!scripts/report_coarse_tuning.py
+!scripts/diagnose_measurement_noise.py
+!tests/test_measurement_noise.py
+
+!scripts/search_measurement_repair.py
+!tests/test_measurement_variants.py
+
+!plots/current_validation/plot_daily_example.py
+
+# Profit-first development searches and their scientific checks.
+!scripts/select_profit_versions.py
+!scripts/report_signal_preservation.py
+!tests/test_profit_versions.py
+!tests/test_signal_preservation.py
+!tests/test_preservation_figure.py
+!plots/current_validation/plot_preservation.py
+!scripts/search_profit_exact_payoff.py
+!scripts/search_profit_nonlinear_recovery.py
+!scripts/search_profit_scaled_decision.py
+!tests/test_profit_exact_payoff.py
+!tests/test_profit_nonlinear_recovery.py
+!tests/test_profit_scaled_decision.py
+!scripts/run_profit_study.py
+!tests/test_profit_study.py
+!configs/profit_refinement.json
+!scripts/export_profit_refinement.py
+!scripts/search_profit_discrete.py
+!tests/test_profit_exports.py
+!tests/test_profit_discrete.py
+!scripts/run_profit_refinement.py
+!scripts/search_profit_payoff.py
+!scripts/search_profit_payoff_dynamic.py
+!scripts/search_profit_recovery.py
+!scripts/search_profit_learned.py
+!scripts/search_profit_utility.py
+!scripts/search_profit_decision.py
+!tests/test_profit_payoff.py
+!tests/test_profit_payoff_dynamic.py
+!tests/test_profit_recovery.py
+!tests/test_profit_learned.py
+!tests/test_profit_utility.py
+!tests/test_profit_decision.py

@@ -1,3 +1,5 @@
 # 图表
 
-只维护一组[六市场累计净收益百分比对比图](../results/main_result.png)，渲染脚本位于 `current_validation/plot_unified.py`。PNG 与 SVG 是同一组图的两种格式。
+只维护一组[五方法六市场对比图](../results/main_result.pdf)，脚本为 `current_validation/plot_unified.py`。只保存矢量 PDF。
+
+上方各市场使用五种固定方法颜色，并以灰色虚线保留原始因子参照；小轴显示相对原始因子的累计收益差。下方分别展示正常与置换A的修复后收益差 D1、扣除原始差距 D0 后的 D1−D0，以及修复后信号与原始A的秩相关。各市场及均值均保留完整方法和负值。

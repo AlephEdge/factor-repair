@@ -145,7 +145,8 @@ def long_only_portfolio(frame, signal, cfg, cost_multiplier=1.0,
 
 def average_long_only_portfolios(frame, signals, cfg, cost_multiplier=1.0,
                                  initial_states=None,
-                                 return_terminal_states=False):
+                                 return_terminal_states=False,
+                                 return_individual_accounts=False):
     """Execute independent sleeves together and return their daily mean.
 
     This is the batched equivalent of calling :func:`long_only_portfolio` for
@@ -154,6 +155,11 @@ def average_long_only_portfolios(frame, signals, cfg, cost_multiplier=1.0,
     independent; batching only shares immutable market arrays and DataFrame
     construction.  It is useful for GP counterfactuals where dozens of factor
     sleeves branch from the same date window.
+
+    With ``return_individual_accounts=True``, the returned frame also carries
+    ``attrs['individual_accounts']``: the same daily economic columns before
+    averaging, indexed by date and the zero-based input signal row (account).
+    This records each existing execution path without rerunning any account.
     """
     data = execution_arrays(frame)
     values = np.asarray(signals, float)
@@ -203,6 +209,14 @@ def average_long_only_portfolios(frame, signals, cfg, cost_multiplier=1.0,
 
     buy_fee = cfg.buy_cost_bps * cost_multiplier / 10000
     sell_fee = cfg.sell_cost_bps * cost_multiplier / 10000
+    columns = [
+        'net_return', 'benchmark_return', 'excess_return', 'turnover', 'cost',
+        'cash_weight', 'stale_weight', 'blocked_buy', 'blocked_sell',
+    ]
+    individual_rows = (
+        np.empty((len(data['dates']), account_count, len(columns)))
+        if return_individual_accounts else None
+    )
     rows = []
     for t, date in enumerate(data['dates']):
         nav = cash + holdings.sum(axis=1)
@@ -279,16 +293,21 @@ def average_long_only_portfolios(frame, signals, cfg, cost_multiplier=1.0,
             blocked_sell / nav,
         ))
         rows.append((date, account_rows.mean(axis=0)))
+        if individual_rows is not None:
+            individual_rows[t] = account_rows
 
-    columns = [
-        'net_return', 'benchmark_return', 'excess_return', 'turnover', 'cost',
-        'cash_weight', 'stale_weight', 'blocked_buy', 'blocked_sell',
-    ]
     result = pd.DataFrame(
         [row for _, row in rows],
         index=pd.DatetimeIndex([date for date, _ in rows], name='date'),
         columns=columns,
     )
+    if individual_rows is not None:
+        result.attrs['individual_accounts'] = pd.DataFrame(
+            individual_rows.reshape(-1, len(columns)),
+            index=pd.MultiIndex.from_product(
+                [data['dates'], range(account_count)], names=['date', 'account']),
+            columns=columns,
+        )
     if return_terminal_states:
         result.attrs['terminal_states'] = [
             {

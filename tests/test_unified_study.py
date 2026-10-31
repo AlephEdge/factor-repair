@@ -43,12 +43,21 @@ class MainFigureTests(unittest.TestCase):
     def test_quarter_end_curve_compounds_daily_aggregate_returns(self):
         from plots.current_validation.plot_unified import cumulative_quarters
         rows=[]
-        for policy,returns in [('original',[.1,.1,.1]),('residual_typed_gp',[.2,0.,0.])]:
+        for policy,returns in [('original',[.1,.1,.1]),('market_state',[.2,0.,0.]),
+                               ('residual_typed_gp',[9.,9.,9.])]:
             for date,r in zip(['2020-01-02','2020-03-31','2020-04-01'],returns):
                 rows.append({'market':'sp500','policy':policy,'date':date,'net_return':r})
         result=cumulative_quarters(pd.DataFrame(rows),'sp500')
         self.assertAlmostEqual(result.loc['2020Q1','original'],.21)
         self.assertAlmostEqual(result.loc['2020Q2','original'],.331)
-        self.assertAlmostEqual(result.loc['2020Q2','residual_typed_gp'],.2)
+        self.assertAlmostEqual(result.loc['2020Q2','market_state'],.2)
+        self.assertEqual(set(result.columns),{'original','market_state'})
+
+    def test_figure_rejects_a_missing_simple_b_account(self):
+        from plots.current_validation.plot_unified import cumulative_quarters
+        data=pd.DataFrame([{'market':'sp500','policy':'original','date':'2020-01-02','net_return':.1},
+                           {'market':'sp500','policy':'residual_typed_gp','date':'2020-01-02','net_return':.2}])
+        with self.assertRaisesRegex(ValueError,'unpaired original/B'):
+            cumulative_quarters(data,'sp500')
 
 if __name__=='__main__':unittest.main()

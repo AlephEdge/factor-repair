@@ -1,19 +1,26 @@
-# Six-market result bundle
+# 实验结果
 
-The current results cover S&P500, Nasdaq100, CSI300, STAR50, SSE50 and CSI1000 from January 2020 through May 2026. STAR50 begins at publication in July 2020. Each market uses the same 41 five-day Alpha158 factors, costs and portfolio proportions. Results are reported separately for each universe. All six use the same last-two-completed-quarter condition selector.
+唯一主图为 [main_result.pdf](main_result.pdf)，由 `plots/current_validation/plot_unified.py` 更新。当前图的数据来自 `method_` 文件；实验时间、方法、模型与执行口径见 `method_protocol.json`。
 
-[Full report](summary.md) · [Main figure](main_result.png)
+每条路线按六市场平均净年化收益保留一个版本，所有市场使用同一版本。主PDF为一张加长图，从上到下依次为收益、置换诊断、最终信号与原始A的秩相关；相关性衡量排序保留程度。
 
-- `performance.csv`: net return, annual return, benchmark-relative return, risk, cost and turnover.
-- `daily.csv` and `quarterly.csv`: continuous account series and quarterly gains against original factors.
-- `factor_performance.csv` and `factor_summary.csv`: individual factor results and counts.
-- `base_operations.csv`, `operations.csv`, `decisions.csv`: transparent base choices, residual decisions and deployed formulas.
-- `program_catalog.csv` and `gp_search_log.csv`: GP programs and available generation traces. CSI1000 was recovered from emitted selections and verified saved states; its generation trace is unavailable, as recorded in the audit.
-- `quarter_robustness.csv`: exploratory quarter bootstrap, without multiple-testing correction; partial quarters excluded.
-- `protocol.json`, `factor_directions.json`, `equivalence_audit.json`: settings, data quality and completed replay checks.
-- `main_result.png` / `.svg`: one six-panel cumulative-net-return comparison, in percentages.
-- `manifest.json`: SHA256 and sizes of every exported evidence file.
+| 文件 | 内容 |
+|---|---|
+| `method_daily.csv` | 当前比较的逐日账户 |
+| `method_performance.csv` | 收益、风险、换手、费用与现金 |
+| `method_comparison.csv` | 真实与置换修复收益差及配对差 |
+| `method_prediction.csv` | 逐因子预测表现 |
+| `method_protocol.json` | 输入、时间、方法、模型、环境及来源 |
+| `profit_comparison.csv` | 收益优先实验的新旧累计净收益、年化净收益、Sharpe及最大回撤 |
+| `method_preservation.csv`、`factor_preservation.csv` | 各市场及逐因子的F与A秩相关和有效覆盖 |
+| `preservation_protocol.json` | 保留程度指标的定义、模型、数据来源与校验值 |
+| `factor_repair_*.csv` | 逐因子、分组和季度统计 |
+| `factor_statistics_protocol.json` | 统计口径和来源 |
+| `coarse_tuning_*.csv`、`coarse_tuning_protocol.json` | 已有参数搜索及执行频率比较 |
+| `measurement_noise_*.csv`、`measurement_noise_protocol.json` | 去噪、训练长度与依赖诊断 |
+| `measurement_repair_*.csv`、`measurement_repair_protocol.json` | 去噪版本搜索与六市场评测 |
+| `manifest.json` | 结果文件大小和校验值 |
 
-Raw prices, stock-level panels, saved portfolio states and caches remain local. These are development/transfer replays with public-data limitations, not untouched confirmation results.
+其他 CSV、JSON 保留历史实验数据。完整模型、训练损失和逐日中间记录保存在本地 `runs/`。默认不生成详细 Markdown 实验报告。
 
-Refresh from a complete local run with `python scripts/reproduce.py --artifacts`.
+收益提升与配对置换指标分别记录。既有市场和年份已用于开发；单路径置换不是显著性或因果证明。统计口径以相应 JSON 为准。
