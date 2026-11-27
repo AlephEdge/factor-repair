@@ -1,0 +1,35 @@
+{
+  "script_sha256": "30ff4f6a57603a421ecafb47248c334d2a3b31eb9e4cc6053ce5b648c8c13626",
+  "protocol_sha256": "ce9a69d62c058a2765d1bf4add6a61120b686c6e120cabc7407a3c9eb725b40f",
+  "replay_manifests": {
+    "sp500": "19460621fade7b350a5bac50b45cbc2a142f67af8973a3dec0ffbac6d5680e66",
+    "nasdaq100": "710668c6a45835621cebde9a9f92eaec15da9125e9b2c95574f1a206eb663a4f",
+    "csi300": "258861f11c81c879faed4929710a8725fdc1b00f8d1ea6525cd8b640b1a815e4",
+    "star50": "ee1a297d7bcfc521bcc8fffc43288e95ae5c6a51482b642ee4d0433fa0b0cac5",
+    "sse50": "c5c85411deb247d03368c8e4988ce4598a4bd5e11195a8874a0b04517d7f26fc",
+    "csi1000": "2ddc8efd59dd8305497c063a623adab7a40c00dbebe27bc3dc2dd84821d84125"
+  },
+  "baseline_max_error": 0.0,
+  "monthly_pnl_link_error": 1.736458199452784e-15,
+  "ordinary_methods": 43,
+  "quarterly_branches": 4,
+  "outputs": {
+    "summary.csv": "051ae989e67f9fef6d47f8837af82c651ba13a0894f07c958006cc624656020b",
+    "performance.csv": "642a048dd1ae53897bc0130b4c784c6d27a3b450435b03c1a7cf350cafa440db",
+    "bridge.csv": "cfb1b710fe021890ba0251c6f70ba996b7ba9d6097a3aca18542ed0e6d78aa49",
+    "window_attribution.csv": "3429e65d6299c4291a45a374bbb767a8f963a9b1e4e5ccbd642008a9ae94718a",
+    "factor_breadth.csv": "fd2ccc71644587d32ebcab3cdda6b06f823662a2171995a6a0364728a244c6cb",
+    "concentration.csv": "427c287be35994c617884d5fb3bb8e9d7640708aad01845e4fec20e1e3b90331",
+    "quarter_branches.csv": "6e387e4846ff5763f9b685672a967cc7d79d44d441ac488032ff970649448d43",
+    "monthly_returns.csv": "5105a94fbef420ef39d997dbb190a443b30944aa1aa12a42b9ed7467b2b3fee8",
+    "exposure.csv": "31ec8649cbb096e76a158e1cc647e56660a07579f65a0af52841db029fcab14c",
+    "stock_group_pnl.csv": "f98ec2e8613acd5935914541f6ef483080207ba9b9b1c5522633c37573a88389",
+    "stock_pnl.csv": "539beec6e5895c59ffccecc54ba9f10cca02e5c0d43b5a645b1d47f69b94e3e8",
+    "data_quality.csv": "575b18cafb237df7f0ddcad8161f5ce10bce78c59d9950686401e90ac9f79c98",
+    "shadow_prediction.csv": "c51830de327aab91db13538e7f3f43054b3909d60fee7673c1c8da47b5daae57",
+    "weight_diagnostics.csv": "7522ec224a88d21d624543ba2bf73518d33876fcdc65bc42e1954c91e3b13126",
+    "factorial.csv": "6d0bf64d5ba491e1fce428816234b95cffd4ed9bff9a706a4e177ac427fd3e5a",
+    "inference.csv": "1ca6166312dbd7f33ddd2f82dc5b109029d23b64852eceb29e1cfb8bdfac4448",
+    "action_pnl.csv": "6c33636be219081338ee38b8f51b0870ef2cfe211656c65568e15f32a19275bc"
+  }
+}

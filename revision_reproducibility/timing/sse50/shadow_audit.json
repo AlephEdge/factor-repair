@@ -1,0 +1,16 @@
+{
+  "market": "sse50",
+  "observed_archived_account_days": 25766,
+  "max_archived_daily_error": 5.551115123125783e-17,
+  "restored_crossquarter_rows_by_inception": {
+    "2018": 33,
+    "2019": 29
+  },
+  "start_2018": "2018-01-31",
+  "start_2019": "2019-01-02",
+  "seconds": 29.645080707996385,
+  "output_sha256": "21665adc1bdcd5d2c71bd9b772fa491333a3c9d1fb92bf6a71a3b28de56b5732",
+  "script_sha256": "9d73813b209084897a9f84f26c6cbf15c6e5d91d0cb02a59c75d1511711e9146",
+  "directions_sha256": "e553e6ed19992def65056ac4ca9b15184ef23cc82adeb677fb26f3be7f79f466",
+  "max_exit_excess": 0
+}

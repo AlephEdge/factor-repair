@@ -1,0 +1,16 @@
+{
+  "version": "random-start-v1",
+  "origin": "2022-04-01",
+  "last_order": "2026-03-31",
+  "draw_month": "2022-03",
+  "seed": 20261118,
+  "draws": 10,
+  "markets": ["sp500","nasdaq100","csi300","star50","sse50","csi1000"],
+  "models": ["M6_q","FFN_q","Tree_S1","Kalman_exp"],
+  "sampling": "PCG64, ascending intersection of original six market trading calendars, sample ten distinct sessions uniformly without replacement. Exclude original anchor, always evaluate it separately. No use of returns to choose dates.",
+  "primary": "For each drawn open exactly clone all 41 native M6 sleeves including cash, then execute each original method continuously to the common last order. All decisions use the original point-in-time fit and update schedule. Include terminal next-open mark and first/last stubs in whole-account returns. Equal weight sleeves daily and markets when summarizing.",
+  "three_month_test": "Independently fork all four policies from native M6 again on each three-calendar-month anniversary of the drawn start. Construct anniversaries from the original date and advance each to the next local open. Full windows only in mean, win counts and breadth. Keep stubs in detail. Each model continues its own native actions while the fork is live. Original anchor must reproduce every archived calendar-quarter fork.",
+  "metrics": "Whole-path cumulative and calendar-time annualized returns per market and method, differences against identically started M6, and common-calendar annualized comparison. Three-month mean paired net gain, count of positive market windows, count with at least 21/41 positive factor increments, equal-market window wins, per-market breakdown, continuous and same-start. Absolute net performance available for all four. Leave out actual 2025Q2 order days in continuous-account sensitivity. For matched complete windows also leave out the single window with the most 2025Q2 trading days per market. Quarterly synchronous circular block bootstrap length 3, 5000 draws for each anchor. Samples overlap; no inference across ten starts.",
+  "execution": "Original stock membership and buy/sell constraints, original factor directions, voluntary exit-name cap ceil(0.10*topk), buy 5bps sell 15bps, frozen FFN ffn_all, boosted tree b_ml_v2/S1, expanding Kalman K_q_exp, and v5_long M6_q. Fixed end 2026Q1 includes settlement of March 31 holdings. Same warm-up history at all starts.",
+  "tolerance_pp": 1e-8
+}

@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "line": 1,
+  "daily_rows_checked": 102080,
+  "max_native_reference_error": 0.0,
+  "max_shared_quota_error": 0.0,
+  "audit_code_sha256": "fd8f8d7b36e4ca648f4d4f6f12cf75e89b6c06e8858cf2c707d84d82354017dd"
+}

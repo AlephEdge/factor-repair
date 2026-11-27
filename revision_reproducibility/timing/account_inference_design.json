@@ -1,0 +1,57 @@
+{
+  "draws": 50000,
+  "blocks_months": [
+    3,
+    6
+  ],
+  "seed": "20261122 + block length",
+  "contrasts": [
+    [
+      "B_1Q",
+      "B"
+    ],
+    [
+      "B_4Q",
+      "B"
+    ],
+    [
+      "B_settlement_2Q",
+      "B"
+    ],
+    [
+      "M6_semiannual",
+      "M6_q"
+    ],
+    [
+      "M6_full_2018",
+      "M6_q"
+    ],
+    [
+      "M6_full_2019",
+      "M6_q"
+    ],
+    [
+      "M6_zero_2019",
+      "M6_q"
+    ],
+    [
+      "lookback63_q",
+      "M6_q"
+    ],
+    [
+      "lookback252_q",
+      "M6_q"
+    ],
+    [
+      "observed_only_q",
+      "M6_q"
+    ],
+    [
+      "M6_full_2019",
+      "M6_full_2018"
+    ]
+  ],
+  "intervals": "Pointwise95percentile intervals only; exploratory timing and data-clock diagnostics, not a new confirmatory family.",
+  "synchronization": "Each monthly bootstrap index is applied to every market, policy and contrast; equal-universe means formed before inference.",
+  "activation": "New policy accounts clone their appropriate native B or M6 cash and holdings before first July2022 trade; existing63/252/observed-only clone nativeM6 the same way."
+}

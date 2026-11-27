@@ -1,0 +1,91 @@
+{
+  "source_path": "possible_dir/\u8865\u5145\u5b9e\u9a8c/01_\u6700\u5927\u4fee\u590d\u529b\u5ea6/results/daily_nav.csv",
+  "source_sha256": "56887dcf8d1f048833c3684c1263e9cbd123f32f5f8735af3cadd9ba10e559e6",
+  "selection": {
+    "scope": "paper46",
+    "markets": [
+      "sp500",
+      "nasdaq100",
+      "csi300",
+      "star50",
+      "sse50",
+      "csi1000"
+    ],
+    "NAV_columns": [
+      "A",
+      "B_0.5",
+      "M6_q_0.5"
+    ],
+    "x_column": "valuation_open"
+  },
+  "transformation": "Select saved NAV columns and plot them unchanged with English labels. No return aggregation, compounding, portfolio replay, or inference.",
+  "formatter_sha256": "987db7ac9365f3afa0ca61b6f9e79194b224492468f0b2f0ad18efaacf5cb994",
+  "panels": [
+    {
+      "market": "sp500",
+      "saved_points": 962,
+      "first_valuation": "2022-07-01",
+      "last_valuation": "2026-05-01",
+      "saved_terminal_NAV": {
+        "A": 1.3150756658,
+        "B_0.5": 1.25372530733,
+        "M6_q_0.5": 1.32154991919
+      }
+    },
+    {
+      "market": "nasdaq100",
+      "saved_points": 962,
+      "first_valuation": "2022-07-01",
+      "last_valuation": "2026-05-01",
+      "saved_terminal_NAV": {
+        "A": 1.45793947284,
+        "B_0.5": 1.52820360245,
+        "M6_q_0.5": 1.70451875503
+      }
+    },
+    {
+      "market": "csi300",
+      "saved_points": 930,
+      "first_valuation": "2022-07-01",
+      "last_valuation": "2026-05-06",
+      "saved_terminal_NAV": {
+        "A": 0.941818644021,
+        "B_0.5": 1.12946339064,
+        "M6_q_0.5": 1.22088493716
+      }
+    },
+    {
+      "market": "star50",
+      "saved_points": 930,
+      "first_valuation": "2022-07-01",
+      "last_valuation": "2026-05-06",
+      "saved_terminal_NAV": {
+        "A": 1.02006835149,
+        "B_0.5": 0.971972572848,
+        "M6_q_0.5": 1.02694422101
+      }
+    },
+    {
+      "market": "sse50",
+      "saved_points": 930,
+      "first_valuation": "2022-07-01",
+      "last_valuation": "2026-05-06",
+      "saved_terminal_NAV": {
+        "A": 0.911484486329,
+        "B_0.5": 0.959027213277,
+        "M6_q_0.5": 1.07716654524
+      }
+    },
+    {
+      "market": "csi1000",
+      "saved_points": 930,
+      "first_valuation": "2022-07-01",
+      "last_valuation": "2026-05-06",
+      "saved_terminal_NAV": {
+        "A": 1.08822117007,
+        "B_0.5": 1.19302709918,
+        "M6_q_0.5": 1.25016680223
+      }
+    }
+  ]
+}

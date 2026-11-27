@@ -1,0 +1,115 @@
+{
+  "starts": [
+    "2022-03-02",
+    "2022-03-08",
+    "2022-03-09",
+    "2022-03-10",
+    "2022-03-14",
+    "2022-03-15",
+    "2022-03-16",
+    "2022-03-22",
+    "2022-03-24",
+    "2022-03-29"
+  ],
+  "markets": [
+    "sp500",
+    "nasdaq100",
+    "csi300",
+    "star50",
+    "sse50",
+    "csi1000"
+  ],
+  "first_open": "2022-03-02",
+  "terminal_open": "2026-04-01",
+  "valuation_dates": 1061,
+  "prior_m6_max_terminal_error_pp": 4.998721436777487e-10,
+  "inputs": {
+    "possible_dir/v25/start_dates/results/draw.csv": "0cd012e4b8572dec6101d48635ec55e71479c2cd5a65dc01a7f180a24dc19f1e",
+    "possible_dir/v25/start_dates/results/continuous_accounts.csv": "8ec993517fad0d5b7473397c4bcf66e3ca876eff53859291e5b3cc2f23bb359e",
+    "possible_dir/v25/start_dates/b_nav_report.py": "6d1876f98ac63dce720dafd31f0ea4c3f363f141e349379d61bae9842470e5e9",
+    "runs/v25/start_dates/sp500/b_nav_audit.json": "ca6cfffa378f74e28cb36c6edccd76611ccb8522618f368168fd1563bfc0637f",
+    "runs/v25/start_dates/nasdaq100/b_nav_audit.json": "9b9466ac975ffc9479e67ce708c5f6430224722180093c050e4b3d110ddea52b",
+    "runs/v25/start_dates/csi300/b_nav_audit.json": "45961ba2c39845bfbd486f616f40dd9b93a4f3088b122a01a65082f571457b9d",
+    "runs/v25/start_dates/star50/b_nav_audit.json": "f8497ffb83bf38b97fdcad8c4f0963bef8cf7d843aafdc7bd3b634984d66b843",
+    "runs/v25/start_dates/sse50/b_nav_audit.json": "143e240acf1d06ccc12159b94984e2d74ce9b70cca495a3bb98b282344430248",
+    "runs/v25/start_dates/csi1000/b_nav_audit.json": "4bdcb8b812be57c28db1ce69d9b78ccdccf5ef33e5365a46d39cc9324737785c"
+  },
+  "outputs": {
+    "possible_dir/v25/start_dates/results/b_m6_mean_nav.csv": "bbe0663da88cacc421a75271753b1c0f5477134d9a8e56693e3bb1e87a729fe5",
+    "possible_dir/v25/start_dates/results/b_m6_terminal.csv": "c81239e268836b70d2beb13b6f76ed6d6ec225a5b3b7b37fccd91b0a27bea285",
+    "possible_dir/v25/start_dates/results/b_m6_mean_nav.png": "7b033b3c6408899bbdd3792125d272bb4e9d88058b3b4a127d1e2e66c19a726c",
+    "possible_dir/v25/start_dates/results/figure_start_dates.pdf": "0b25149b0b5ec605c89125d2124141d6a6f935fd09320a6d45e140a06b9f63e8"
+  },
+  "summary": {
+    "sp500": {
+      "mean_terminal_nav": {
+        "B": 1.0931867072404995,
+        "M6_q": 1.1512209357705292
+      },
+      "m6_wins": 10,
+      "ties": 0,
+      "min_gap_pp": 5.613192658483213,
+      "max_gap_pp": 5.974304760104676
+    },
+    "nasdaq100": {
+      "mean_terminal_nav": {
+        "B": 1.225316276467263,
+        "M6_q": 1.372062596907902
+      },
+      "m6_wins": 10,
+      "ties": 0,
+      "min_gap_pp": 14.262816087955565,
+      "max_gap_pp": 15.307259300758869
+    },
+    "csi300": {
+      "mean_terminal_nav": {
+        "B": 1.1542834341095376,
+        "M6_q": 1.1837991773961827
+      },
+      "m6_wins": 10,
+      "ties": 0,
+      "min_gap_pp": 2.764687993915116,
+      "max_gap_pp": 3.241974088108779
+    },
+    "star50": {
+      "mean_terminal_nav": {
+        "B": 0.8854103811120645,
+        "M6_q": 0.8787042259018591
+      },
+      "m6_wins": 1,
+      "ties": 0,
+      "min_gap_pp": -1.9173833477778457,
+      "max_gap_pp": 0.32668729257658846
+    },
+    "sse50": {
+      "mean_terminal_nav": {
+        "B": 0.9540477033735298,
+        "M6_q": 1.0556415902682246
+      },
+      "m6_wins": 10,
+      "ties": 0,
+      "min_gap_pp": 9.197557209238273,
+      "max_gap_pp": 11.09982040236207
+    },
+    "csi1000": {
+      "mean_terminal_nav": {
+        "B": 1.1642165495277346,
+        "M6_q": 1.1956251459435454
+      },
+      "m6_wins": 10,
+      "ties": 0,
+      "min_gap_pp": 2.6881823062172128,
+      "max_gap_pp": 3.466881915561282
+    },
+    "equal_universe": {
+      "mean_terminal_nav": {
+        "B": 1.0794101753051046,
+        "M6_q": 1.1395089453647071
+      },
+      "m6_wins": 10,
+      "ties": 0,
+      "min_gap_pp": 5.577871880460372,
+      "max_gap_pp": 6.3321373201660425
+    }
+  }
+}

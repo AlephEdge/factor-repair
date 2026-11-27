@@ -13,6 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_FILE_BYTES = 20 * 1024 * 1024
 FORBIDDEN_SUFFIXES = {".pdf", ".zip", ".parquet"}
 FORBIDDEN_PREFIXES = ("runs/", ".venv/")
+PAPER_INVENTORY = "possible_dir/paper_files.sha256"
+PAPER_ACCOUNT_TABLE = re.compile(
+    r"revision_reproducibility/(mechanisms|timing)/(sp500|nasdaq100|csi300|star50|sse50|csi1000)/"
+    r"(daily|factor_daily|complete_shadows)\.parquet"
+)
 ALLOWED_DATA = {"data/README.md"}
 ALLOWED_DOCS = {"docs/research_protocol.md"}
 ALLOWED_ROOT = {
@@ -151,6 +156,28 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def paper_inventory(tracked: set[Path], errors: list[str]) -> dict[str, str]:
+    """Read the reviewed file list for the published paper and its research accounts."""
+    inventory = Path(PAPER_INVENTORY)
+    if inventory not in tracked:
+        return {}
+    records = {}
+    for line in (ROOT / inventory).read_text(encoding="utf-8").splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64})  ((?:possible_dir|revision_reproducibility)/.+)", line)
+        if not match:
+            errors.append(f"invalid paper inventory entry: {line[:100]}")
+            continue
+        digest, name = match.groups()
+        relative = Path(name)
+        if (name in records or relative.as_posix() != name or relative not in tracked
+                or any(part.startswith(".") or part == "__pycache__" for part in relative.parts)
+                or "llm_injections" in relative.parts or relative.name == "llm_allocation.json"):
+            errors.append(f"invalid or missing paper file: {name}")
+            continue
+        records[name] = digest
+    return records
+
+
 def is_allowed_public_path(name: str) -> bool:
     exact = (
         ALLOWED_ROOT
@@ -167,7 +194,7 @@ def is_allowed_public_path(name: str) -> bool:
         | ALLOWED_RESULTS
         | ALLOWED_TESTS
     )
-    if name in exact:
+    if name in exact or name == PAPER_INVENTORY:
         return True
     return name.startswith("src/factor_repair/") and name.endswith(".py")
 
@@ -217,10 +244,11 @@ def main() -> int:
     files = tracked_files()
     tracked = set(files)
     errors: list[str] = []
+    paper = paper_inventory(tracked, errors)
     for relative in files:
         name = relative.as_posix()
         path = ROOT / relative
-        if not is_allowed_public_path(name):
+        if name not in paper and not is_allowed_public_path(name):
             errors.append(f"path is not in the public allowlist: {name}")
         if name.startswith(FORBIDDEN_PREFIXES):
             errors.append(f"forbidden path: {name}")
@@ -234,11 +262,15 @@ def main() -> int:
             errors.append(f"legacy GP module: {name}")
         if name.startswith("scripts/analysis/") and name not in ALLOWED_ANALYSIS:
             errors.append(f"legacy analysis script: {name}")
-        if relative.suffix.lower() in FORBIDDEN_SUFFIXES:
+        # Only checksummed research reports and derived account tables are published.
+        paper_binary = name in paper and (relative.suffix.lower() == ".pdf" or PAPER_ACCOUNT_TABLE.fullmatch(name))
+        if relative.suffix.lower() in FORBIDDEN_SUFFIXES and not paper_binary:
             errors.append(f"binary research artifact: {name}")
         if path.stat().st_size > MAX_FILE_BYTES:
             errors.append(f"file exceeds 20 MiB: {name}")
         content = path.read_bytes()
+        if name in paper and hashlib.sha256(content).hexdigest() != paper[name]:
+            errors.append(f"paper inventory checksum mismatch: {name}")
         if WORKSTATION_PATH.search(content):
             errors.append(f"workstation path in: {name}")
         if any(pattern.search(content) for pattern in SECRET_PATTERNS):
