@@ -75,6 +75,7 @@ ALLOWED_ANALYSIS = {
     "scripts/analysis/evaluate_us_external.py",
 }
 ALLOWED_SCRIPTS = {
+    "scripts/run_b_new_study.py",
     "scripts/run_own_factor_capacity.py",
     "scripts/run_rolling_payoff.py",
     "scripts/select_profit_versions.py",
@@ -132,6 +133,7 @@ ALLOWED_SCRIPTS = {
     "scripts/fetch_unified_us_dolt.py",
 }
 ALLOWED_PLOTS = {
+    "plots/current_validation/plot_b_vs_b_new.py",
     "plots/current_validation/plot_preservation.py",
     "plots/README.md",
     "plots/current_validation/README.md",
@@ -194,6 +196,7 @@ ALLOWED_RESULTS = {
     "results/quarterly.csv",
 }
 ALLOWED_TESTS = {
+    "tests/test_b_new_study.py",
     "tests/test_own_factor_capacity.py",
     "tests/test_rolling_payoff.py",
     "tests/test_profit_versions.py",

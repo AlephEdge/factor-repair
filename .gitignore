@@ -214,3 +214,9 @@ tests/*.py
 !tests/test_profit_learned.py
 !tests/test_profit_utility.py
 !tests/test_profit_decision.py
+
+!plots/current_validation/plot_b_vs_b_new.py
+
+!scripts/run_b_new_study.py
+
+!tests/test_b_new_study.py
