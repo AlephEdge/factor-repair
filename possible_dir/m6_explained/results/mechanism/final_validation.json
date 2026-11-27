@@ -1,0 +1,107 @@
+{
+  "markets": {
+    "sp500": {
+      "factor_daily_max_error": 0.0,
+      "portfolio_daily_max_error": 0.0,
+      "pnl_identity_max_error": 9.882502802205373e-17,
+      "quarter_branch_state_error": 0.0,
+      "max_exit_excess": 0,
+      "strength_check": {
+        "baseline_error": 0.0,
+        "max_exit_excess": 0
+      },
+      "m2_strength": {
+        "baseline_error": 0.0,
+        "max_exit_excess": 0
+      }
+    },
+    "nasdaq100": {
+      "factor_daily_max_error": 0.0,
+      "portfolio_daily_max_error": 0.0,
+      "pnl_identity_max_error": 9.237402509576498e-17,
+      "quarter_branch_state_error": 0.0,
+      "max_exit_excess": 0,
+      "strength_check": {
+        "baseline_error": 0.0,
+        "max_exit_excess": 0
+      },
+      "m2_strength": {
+        "baseline_error": 0.0,
+        "max_exit_excess": 0
+      }
+    },
+    "csi300": {
+      "factor_daily_max_error": 0.0,
+      "portfolio_daily_max_error": 0.0,
+      "pnl_identity_max_error": 1.0364972768961422e-16,
+      "quarter_branch_state_error": 0.0,
+      "max_exit_excess": 0,
+      "strength_check": {
+        "baseline_error": 0.0,
+        "max_exit_excess": 0
+      },
+      "m2_strength": {
+        "baseline_error": 0.0,
+        "max_exit_excess": 0
+      }
+    },
+    "star50": {
+      "factor_daily_max_error": 0.0,
+      "portfolio_daily_max_error": 0.0,
+      "pnl_identity_max_error": 8.570618173497913e-17,
+      "quarter_branch_state_error": 0.0,
+      "max_exit_excess": 0,
+      "strength_check": {
+        "baseline_error": 0.0,
+        "max_exit_excess": 0
+      },
+      "m2_strength": {
+        "baseline_error": 0.0,
+        "max_exit_excess": 0
+      }
+    },
+    "sse50": {
+      "factor_daily_max_error": 0.0,
+      "portfolio_daily_max_error": 0.0,
+      "pnl_identity_max_error": 1.2321957690297758e-16,
+      "quarter_branch_state_error": 0.0,
+      "max_exit_excess": 0,
+      "strength_check": {
+        "baseline_error": 0.0,
+        "max_exit_excess": 0
+      },
+      "m2_strength": {
+        "baseline_error": 0.0,
+        "max_exit_excess": 0
+      }
+    },
+    "csi1000": {
+      "factor_daily_max_error": 0.0,
+      "portfolio_daily_max_error": 0.0,
+      "pnl_identity_max_error": 1.127841309928046e-16,
+      "quarter_branch_state_error": 0.0,
+      "max_exit_excess": 0,
+      "strength_check": {
+        "baseline_error": 0.0,
+        "max_exit_excess": 0
+      },
+      "m2_strength": {
+        "baseline_error": 0.0,
+        "max_exit_excess": 0
+      }
+    }
+  },
+  "monthly_pnl_link_error": 1.736458199452784e-15,
+  "ordinary_versions_including_followups": 45,
+  "quarter_branches": 4,
+  "factors_per_market": 41,
+  "pdf_qa": {
+    "pages": 20,
+    "text_outside_page": [],
+    "pdf_sha256": "3f2b01a1a203808022c917438d9a1c85c1e321ad211af3cc7c7b182c5ac727f0",
+    "preview_directory": "/private/tmp/m6_mechanism_final_rl1qmsf6",
+    "manifest_outputs_verified": true,
+    "visual_review": "All 20 final PDF pages reviewed in five contact sheets; no clipping or layout errors observed."
+  },
+  "report_manifest_sha256": "9980de75119c09e40653ef04e72368dc0a9f7bc6a04af2a9300a7b4d0d21178a"
+}

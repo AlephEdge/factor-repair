@@ -1,0 +1,3 @@
+method,endpoint,block_months,mean_delta_pp,ci95_low_pp,ci95_high_pp,pooled_month_win_rate,positive_markets
+shrink25_static,mean_of_six_market_paired_monthly_differences,3,-0.02892375759298587,-0.06653291516615413,0.009736295027190478,0.3695652173913043,2
+shrink25_static,mean_of_six_market_paired_monthly_differences,6,-0.02892375759298587,-0.07191344052690986,0.016530955363317563,0.3695652173913043,2

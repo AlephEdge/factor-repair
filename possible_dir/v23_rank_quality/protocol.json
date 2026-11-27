@@ -1,0 +1,69 @@
+{
+  "created": "2026-11-03",
+  "execution_cap": 0.10,
+  "buy_cost_bps": 5.0,
+  "sell_cost_bps": 15.0,
+  "activation_date": "2022-07-01",
+  "evaluation_end": "2026-03-31",
+  "calibration_start": "2021-07-01",
+  "calibration_end": "2022-06-30",
+  "label_lag_sessions": 2,
+  "groups_source": "Existing factor_groups 2019 residual-account-return corr4, frozen before 2020",
+  "groups": {
+    "reversal": ["BETA5", "IMAX5", "IMIN5", "IMXD5", "KMID", "KSFT", "MA5", "OPEN0", "QTLD5", "QTLU5", "RANK5", "ROC5", "SUMD5", "SUMN5", "SUMP5"],
+    "low_volatility": ["HIGH0", "KLEN", "KLOW", "KUP", "LOW0", "MAX5", "MIN5", "STD5"],
+    "volume_contraction": ["VSUMD5", "VSUMN5", "VSUMP5"],
+    "other_strength": ["CNTD5", "CNTN5", "CNTP5", "CORD5", "CORR5", "KLOW2", "KMID2", "KSFT2", "KUP2", "RESI5", "RSQR5", "RSV5", "VMA5", "VSTD5", "WVMA5"]
+  },
+  "line1": {
+    "name": "rank_quality_local_gate",
+    "observation": "Daily cross-sectional Spearman IC; current-quarter native policy applied to historical data available at each monthly decision",
+    "history_sessions": 63,
+    "bootstrap_block_sessions": 5,
+    "bootstrap_reps": 500,
+    "seed": 20261103,
+    "half_condition": "Mean base IC > 0 AND bootstrap 80th percentile of mean(repair IC - base IC) < 0; all 63 observations valid",
+    "frequency": "monthly",
+    "strengths": [0.5, 1.0],
+    "primary": "group_gate",
+    "controls": ["native", "uniform_gate", "pooled_gate", "static_strength"],
+    "uniform_gate": "Same-day factor-count-weighted mean group strength applied to every factor",
+    "static_strength": "Mean uniform strength over July 2021-June 2022, frozen before activation"
+  },
+  "line2": {
+    "name": "stock_execution_confirmation",
+    "confirmation_sessions": 3,
+    "primary": "confirmed",
+    "condition": "Voluntary exit requires incumbent outside topk for 3 consecutive sessions; replacement must be inside topk for 3 consecutive sessions",
+    "vacancies": "Membership removals and vacancies filled by native ranking; confirmation only applies to voluntary replacements",
+    "controls": ["native", "quota_same_day", "quota_lag5"],
+    "quota_same_day": "Ordinary native ranking with the primary's same-day per-factor planned voluntary exit count",
+    "quota_lag5": "Ordinary native ranking with the primary's per-factor planned exit count from 5 trading sessions earlier",
+    "quota_note": "Matched requested exit allowance, not guaranteed equal realized monetary turnover; both quantities reported"
+  },
+  "line3": {
+    "name": "actual_equity_risk_budget",
+    "risk_source": "Native A account net returns; common risk budget for A, B, M6_q within each market",
+    "volatility_half_life": 21,
+    "minimum_history_sessions": 63,
+    "annual_volatility_target": 0.15,
+    "min_exposure": 0.25,
+    "max_exposure": 1.0,
+    "frequency": "first trading session each ISO week; known returns through t-2",
+    "primary": "risk_budget",
+    "controls": ["native", "fixed_exposure", "fixed50", "risk_lag5"],
+    "fixed_exposure": "Mean proposed risk budget over July 2021-June 2022, frozen before activation",
+    "cash_return": 0.0,
+    "utility_gamma": 3.0,
+    "utility": "Daily r - gamma*r*r/2; gross return and fees are still fully replayed"
+  },
+  "common": {
+    "frameworks": ["A", "B", "M6_q"],
+    "account_aggregation": "Mean of 41 independent factor sleeve daily returns, then compound",
+    "start_state": "All treatments coincide with native accounts until July 2022; no state reset at activation",
+    "primary_effects": "Line1 and line2: paired quarterly net return versus native. Line3: paired quarterly quadratic utility versus fixed_exposure; also report raw return and downside risk",
+    "inference": "Market-equal synchronized four-quarter calendar block bootstrap, 3000 draws; 95% and 99.1667% intervals for six primary B/M6_q contrasts; report secondary controls without selecting a winner",
+    "stability": "2022H2-2023 vs 2024-2026Q1; six markets; leave-one-calendar-quarter-out means",
+    "history_note": "Previously examined history; exploratory sequential replay, not untouched out-of-sample"
+  }
+}

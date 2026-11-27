@@ -1,0 +1,14 @@
+{
+  "pdf_pages": 21,
+  "pdf_text_outside_page": 0,
+  "html_sections": 14,
+  "embedded_figures": 15,
+  "local_links_valid": true,
+  "interactive_example_passed": true,
+  "report_hashes_valid": true,
+  "analysis_hashes_valid": true,
+  "information_and_account_tests_passed": 3,
+  "visual_inspection": "cover and full-ablation chart inspected; text wrapping corrected",
+  "report_manifest_sha256": "808b4229fc3683fa392353b838e086dff5348c22f074278ee6fbe5e3d8b611fe",
+  "all_replay_sources_and_outputs_reverified": true
+}

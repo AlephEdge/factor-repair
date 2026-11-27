@@ -20,7 +20,7 @@ class Budget:
     constants: int = 5
 
 
-ARITY = {"log": 1, "abs": 1, "gt": 2, "lt": 2}
+ARITY = {"log": 1, "abs": 1, "exp": 1, "gt": 2, "lt": 2}
 BINOPS = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/"}
 
 
@@ -137,6 +137,9 @@ def evaluate(source: str, env: Mapping[str, np.ndarray]) -> np.ndarray:
             return np.log1p(np.abs(vals[0]))
         if op == "abs":
             return np.abs(vals[0])
+        if op == "exp":
+            # Unprotected: an overflow that reaches the result is rejected below.
+            return np.exp(vals[0])
         if op == "gt":
             return np.asarray(vals[0] > vals[1], dtype=float)
         return np.asarray(vals[0] < vals[1], dtype=float)

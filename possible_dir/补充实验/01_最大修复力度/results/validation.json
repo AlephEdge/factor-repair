@@ -1,0 +1,454 @@
+{
+  "levels": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "policies": [
+    "A",
+    "B_0.1",
+    "B_0.2",
+    "B_0.3",
+    "B_0.4",
+    "B_0.5",
+    "B_0.6",
+    "B_0.7",
+    "B_0.8",
+    "B_0.9",
+    "B_1.0",
+    "M6_q_0.1",
+    "M6_q_0.2",
+    "M6_q_0.3",
+    "M6_q_0.4",
+    "M6_q_0.5",
+    "M6_q_0.6",
+    "M6_q_0.7",
+    "M6_q_0.8",
+    "M6_q_0.9",
+    "M6_q_1.0"
+  ],
+  "markets": [
+    "sp500",
+    "nasdaq100",
+    "csi300",
+    "star50",
+    "sse50",
+    "csi1000"
+  ],
+  "factor_count": 41,
+  "native_accounts_checked": 18,
+  "paper_max_return_error_pp": 1.1368683772161603e-13,
+  "paper_reference_sha256": "642a048dd1ae53897bc0130b4c784c6d27a3b450435b03c1a7cf350cafa440db",
+  "independent_full_grid": {
+    "market": "nasdaq100",
+    "factor": "IMIN5",
+    "daily_net_errors": {
+      "A": 0.0,
+      "B_0.1": 0.0,
+      "B_0.2": 0.0,
+      "B_0.3": 0.0,
+      "B_0.4": 0.0,
+      "B_0.5": 0.0,
+      "B_0.6": 0.0,
+      "B_0.7": 0.0,
+      "B_0.8": 0.0,
+      "B_0.9": 0.0,
+      "B_1.0": 0.0,
+      "M6_q_0.1": 0.0,
+      "M6_q_0.2": 0.0,
+      "M6_q_0.3": 0.0,
+      "M6_q_0.4": 0.0,
+      "M6_q_0.5": 0.0,
+      "M6_q_0.6": 0.0,
+      "M6_q_0.7": 0.0,
+      "M6_q_0.8": 0.0,
+      "M6_q_0.9": 0.0,
+      "M6_q_1.0": 0.0
+    }
+  },
+  "source_sha256": {
+    "protocol.json": "bef3cc70648313ab9875b1e1b5434b8690b2f01fc1b7022d499f56146c59eadd",
+    "replay.py": "95e66f3eab423386ee5baafe6aaff8351460c02578e498a653d74b040fd8e744",
+    "report.py": "029525753233603728aa780a6d088f0619958f927fecb98343be28ba1c63c533",
+    "figures.py": "7495b30ac6aac9e795872f333be1849ed793dac57f617da3feebe58dc91ace5d"
+  },
+  "outputs": {
+    "01_十档结果表.png": "35ef238c95e65a2da6a9ba91c0161aee9fd60dc05fb574b039047cc428bbbe43",
+    "02_六市场平均净值.png": "05f1da681157ddc8dc366ba93f4fee50a99d40cf6359160195e4d96620fededb",
+    "03_B_分市场净值.png": "a222f54e06aeb5f5316368338335ad05fa19fab83a0ca1265c6271b7b6e884e0",
+    "04_M6q_分市场净值.png": "cd76ae303f8f5708ff9f580fc8e88f2c603130b66a6321292a44a5791c84811c",
+    "05_力度与收益排序持仓.png": "dceffc3002338552635b8e748292d899a5eb3c728024c5615ca2962a504654c7",
+    "06_逐因子秩相关.png": "dd0c69e04f7ac8dc9feb7060cc5c3ec5ad5a3b193497e5a178e517645ddd29b6",
+    "07_B_全历史净值.png": "91e0037f33a76541c7bd21910f471033f0238dd471112870c024ddc2d7a2dbc4",
+    "08_M6q_全历史净值.png": "32a3e10cba8166ac1a9cbdf62028fb0e74487e2032a64dac316174446956a535",
+    "09_分市场相对原版收益.png": "944b13168983e9c896f1f06e442f08be8b6a1832bd127088f5a549d3eb41bff6",
+    "daily_nav.csv": "56887dcf8d1f048833c3684c1263e9cbd123f32f5f8735af3cadd9ba10e559e6",
+    "factor_results.csv": "b3f7a2b4a0bf32a9e345d7d58d7073304d2c15babbc881e373051ad0d4a8a02c",
+    "monthly_net_returns_pct.csv": "f61134de17acb41880825fd802570c9d85b274e2750e34941589312d5763f936",
+    "strength_summary.csv": "0b1ae0d06fe3a86589d2f32c93ad09ce1bd28b0367ff85bc399cf4575b6cc600",
+    "最大修复力度_图表.pdf": "9c86f57d7b1bb169192953b81580856414e30a22d6958dd3d648375c836053f5"
+  },
+  "market_audits": {
+    "sp500": {
+      "market": "sp500",
+      "sources": {
+        "possible_dir/补充实验/01_最大修复力度/replay.py": "95e66f3eab423386ee5baafe6aaff8351460c02578e498a653d74b040fd8e744",
+        "possible_dir/补充实验/01_最大修复力度/protocol.json": "bef3cc70648313ab9875b1e1b5434b8690b2f01fc1b7022d499f56146c59eadd",
+        "possible_dir/v23_rank_quality/research_engine.py": "d0336d434141cf973b9baa3bae3fc28fa78ab41e6aef932f7938137699da66d6",
+        "possible_dir/v23_rank_quality/study_common.py": "67a5e8d06bd4d9ea87bf129e4e7ab888af59cc731404b93d0ee6d2c2933ddee4",
+        "src/factor_repair/execution.py": "0ba613555be042f309dcac0725e19a8444f22d9f7d78f1077142bdc8ace7f03c",
+        "configs/unified_benchmark.json": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf",
+        "runs/v23_rank_quality/cache/sp500/manifest.json": "712e15b26345b83ab6406dc1947a6f64789012c872aec7dea63d6b183a5ab865",
+        "runs/m6_explained/quarter_models/sp500/manifest.json": "f8fb9807cc07ace264c0a94d36524088967f8880c6b6181fd5c72722c4129fa1",
+        "runs/v23_rank_quality/cache/sp500/ranks.npy": "5271276d49cc0f28a4028843f0740ed7a1c656f30ef0d93b847e4222318a5ebb",
+        "runs/v23_rank_quality/cache/sp500/tilts.npy": "de5df1841f3a50d7e8e9d6751a088ee9ab8c49e97874a4355d7d8d1d9993ecf5",
+        "runs/v23_rank_quality/cache/sp500/frame.parquet": "3a4e888e1eb12de37cb2c40d2171ad76dc34aacb9448e4189c134065bfa5a14d",
+        "runs/m6_explained/quarter_models/sp500/factor_daily.parquet": "ee79a12bd9709b401bdf7dc5c60e723cf4a8394cc7cbf28763c366fd9176f4de",
+        "runs/m6_explained/quarter_models/sp500/daily.parquet": "3d37a8501a33a2dbdfa45cd283ee86c1410d8bf83be02a1944eb0900278da147"
+      },
+      "sha256": "de666a97cf85d2a1e2ec915bdde298928c6f50f2953337d072f8c643cc5b11e8",
+      "sessions": 1609,
+      "first_open": "2020-01-02",
+      "last_order": "2026-05-28",
+      "last_mark": "2026-05-29",
+      "topk": 100,
+      "exit_cap": 10,
+      "max_excess_exits": 0,
+      "original": {
+        "A": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 2.220446049250313e-16
+        },
+        "B": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 2.220446049250313e-16
+        },
+        "M6_q": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 1.3877787807814457e-16
+        }
+      },
+      "independent_endpoint_checks": {
+        "B_0.1": {
+          "factor": "KMID",
+          "max_daily_error": 0.0
+        },
+        "M6_q_1.0": {
+          "factor": "VSUMD5",
+          "max_daily_error": 0.0
+        }
+      },
+      "max_abs_tilts": [
+        1.0,
+        1.0
+      ],
+      "checked_rank_dates": [
+        "2020-01-02",
+        "2023-03-14",
+        "2026-05-28"
+      ]
+    },
+    "nasdaq100": {
+      "market": "nasdaq100",
+      "sources": {
+        "possible_dir/补充实验/01_最大修复力度/replay.py": "95e66f3eab423386ee5baafe6aaff8351460c02578e498a653d74b040fd8e744",
+        "possible_dir/补充实验/01_最大修复力度/protocol.json": "bef3cc70648313ab9875b1e1b5434b8690b2f01fc1b7022d499f56146c59eadd",
+        "possible_dir/v23_rank_quality/research_engine.py": "d0336d434141cf973b9baa3bae3fc28fa78ab41e6aef932f7938137699da66d6",
+        "possible_dir/v23_rank_quality/study_common.py": "67a5e8d06bd4d9ea87bf129e4e7ab888af59cc731404b93d0ee6d2c2933ddee4",
+        "src/factor_repair/execution.py": "0ba613555be042f309dcac0725e19a8444f22d9f7d78f1077142bdc8ace7f03c",
+        "configs/unified_benchmark.json": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf",
+        "runs/v23_rank_quality/cache/nasdaq100/manifest.json": "79a370d304f0d7e8f64a944024af9887928ed145be5819bdf1f3d774c7bfb6dd",
+        "runs/m6_explained/quarter_models/nasdaq100/manifest.json": "9f5461eab610dd5358f733fe7b6db93df1ad40abf8f2c58bdf7a58b7b97660d9",
+        "runs/v23_rank_quality/cache/nasdaq100/ranks.npy": "1785ab30cac1081e84fed4cabc372e3bf788a11136520e04db2fc958eec5ae1f",
+        "runs/v23_rank_quality/cache/nasdaq100/tilts.npy": "984937e0ea1e24eb24d2dbb67b422abcb39690e2bea4bd47e28e93d3d3dfc4c6",
+        "runs/v23_rank_quality/cache/nasdaq100/frame.parquet": "950c426b1498b370d044b5cb10af9dd0726c9482355e0e04b3646a3ac6aa4655",
+        "runs/m6_explained/quarter_models/nasdaq100/factor_daily.parquet": "a50d6d17680be3458dda2fb8c62b5112a765849083d3154a3b9afacb930013e2",
+        "runs/m6_explained/quarter_models/nasdaq100/daily.parquet": "fe2edba413cf16e836f174b1516ded9403d223c76ffedeaf40726d0007cdcb22"
+      },
+      "sha256": "33cecaf6f26b4c0a6ae9b427cfb58d6c7513e500ae63cf3954c8d846adb0a97e",
+      "sessions": 1609,
+      "first_open": "2020-01-02",
+      "last_order": "2026-05-28",
+      "last_mark": "2026-05-29",
+      "topk": 20,
+      "exit_cap": 2,
+      "max_excess_exits": 0,
+      "original": {
+        "A": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 1.3877787807814457e-16
+        },
+        "B": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 1.3877787807814457e-16
+        },
+        "M6_q": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 1.6653345369377348e-16
+        }
+      },
+      "independent_endpoint_checks": {
+        "B_0.1": {
+          "factor": "KMID",
+          "max_daily_error": 0.0
+        },
+        "M6_q_1.0": {
+          "factor": "VSUMD5",
+          "max_daily_error": 0.0
+        }
+      },
+      "max_abs_tilts": [
+        1.0,
+        1.0
+      ],
+      "checked_rank_dates": [
+        "2020-01-02",
+        "2023-03-14",
+        "2026-05-28"
+      ]
+    },
+    "csi300": {
+      "market": "csi300",
+      "sources": {
+        "possible_dir/补充实验/01_最大修复力度/replay.py": "95e66f3eab423386ee5baafe6aaff8351460c02578e498a653d74b040fd8e744",
+        "possible_dir/补充实验/01_最大修复力度/protocol.json": "bef3cc70648313ab9875b1e1b5434b8690b2f01fc1b7022d499f56146c59eadd",
+        "possible_dir/v23_rank_quality/research_engine.py": "d0336d434141cf973b9baa3bae3fc28fa78ab41e6aef932f7938137699da66d6",
+        "possible_dir/v23_rank_quality/study_common.py": "67a5e8d06bd4d9ea87bf129e4e7ab888af59cc731404b93d0ee6d2c2933ddee4",
+        "src/factor_repair/execution.py": "0ba613555be042f309dcac0725e19a8444f22d9f7d78f1077142bdc8ace7f03c",
+        "configs/unified_benchmark.json": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf",
+        "runs/v23_rank_quality/cache/csi300/manifest.json": "603faccf1e7eec91b14e93b049f9c6dbe93638aace44a000c36648560248dccc",
+        "runs/m6_explained/quarter_models/csi300/manifest.json": "5c00bfa15082fa4b0f67db81a8dbb4a0eb4b26379a8ab21120bc3947cda2b020",
+        "runs/v23_rank_quality/cache/csi300/ranks.npy": "a070c18b8228983cb4e0f95f99686c83f04376a4b41b70820ac8f1de682a68a9",
+        "runs/v23_rank_quality/cache/csi300/tilts.npy": "4efad72ab3f0c34257310709153792c021528ba0889b66bd2c797923007bebc3",
+        "runs/v23_rank_quality/cache/csi300/frame.parquet": "647c5f87294bfbdeb335340268fe794368ad7ec0e8da30ed1d8395b888bceafc",
+        "runs/m6_explained/quarter_models/csi300/factor_daily.parquet": "30fec2cd65083bd171d25c59a64adee70214021f06695abbb5a105383ff228b3",
+        "runs/m6_explained/quarter_models/csi300/daily.parquet": "440a04565d16e5414d597a5708b4b9a1815571f8b66045b55e23e2db4a54a696"
+      },
+      "sha256": "dc4ad1e05343ac671f0df8e265bcbbe6aa647fd847b2786ae13a29c30ca78e2d",
+      "sessions": 1549,
+      "first_open": "2020-01-02",
+      "last_order": "2026-05-28",
+      "last_mark": "2026-05-29",
+      "topk": 60,
+      "exit_cap": 6,
+      "max_excess_exits": 0,
+      "original": {
+        "A": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 1.6653345369377348e-16
+        },
+        "B": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 1.3877787807814457e-16
+        },
+        "M6_q": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 1.3877787807814457e-16
+        }
+      },
+      "independent_endpoint_checks": {
+        "B_0.1": {
+          "factor": "KMID",
+          "max_daily_error": 0.0
+        },
+        "M6_q_1.0": {
+          "factor": "VSUMD5",
+          "max_daily_error": 0.0
+        }
+      },
+      "max_abs_tilts": [
+        1.0,
+        0.9983685612678528
+      ],
+      "checked_rank_dates": [
+        "2020-01-02",
+        "2023-03-15",
+        "2026-05-28"
+      ]
+    },
+    "star50": {
+      "market": "star50",
+      "sources": {
+        "possible_dir/补充实验/01_最大修复力度/replay.py": "95e66f3eab423386ee5baafe6aaff8351460c02578e498a653d74b040fd8e744",
+        "possible_dir/补充实验/01_最大修复力度/protocol.json": "bef3cc70648313ab9875b1e1b5434b8690b2f01fc1b7022d499f56146c59eadd",
+        "possible_dir/v23_rank_quality/research_engine.py": "d0336d434141cf973b9baa3bae3fc28fa78ab41e6aef932f7938137699da66d6",
+        "possible_dir/v23_rank_quality/study_common.py": "67a5e8d06bd4d9ea87bf129e4e7ab888af59cc731404b93d0ee6d2c2933ddee4",
+        "src/factor_repair/execution.py": "0ba613555be042f309dcac0725e19a8444f22d9f7d78f1077142bdc8ace7f03c",
+        "configs/unified_benchmark.json": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf",
+        "runs/v23_rank_quality/cache/star50/manifest.json": "663aeda6fa6b2b5b5b37bba3312a26b603fef9f1f45c99d62e4873afb21dcf6e",
+        "runs/m6_explained/quarter_models/star50/manifest.json": "2aabb71d61dc421c459556ce3e8a296316109681c4971cb7fc5b462c53c58e6e",
+        "runs/v23_rank_quality/cache/star50/ranks.npy": "99089620c400e21516dedc350a798c489b3e3f7cc5a14939e0cfcb45f289fa42",
+        "runs/v23_rank_quality/cache/star50/tilts.npy": "77c243a3ddfa8f9d12cb65c2a585305ef23713925b0d41977b33788e1623c2a5",
+        "runs/v23_rank_quality/cache/star50/frame.parquet": "b8185fbae82b7d7902390df255452dab57caaf4f72ae333c0bb16bff787b4b81",
+        "runs/m6_explained/quarter_models/star50/factor_daily.parquet": "1da67b1475b5d9c8e7f75d401deb247d1cb488b35348a2cd0e7ef47caa609477",
+        "runs/m6_explained/quarter_models/star50/daily.parquet": "e876c8b482c65e45d1ac9322e93281ecdbdda34c8f69fd0cb709f9c682e90ba3"
+      },
+      "sha256": "89c601fb620c4e36dc1d16479f4bd5f99e538195a06fa4f11f176ed777df7819",
+      "sessions": 1415,
+      "first_open": "2020-07-24",
+      "last_order": "2026-05-28",
+      "last_mark": "2026-05-29",
+      "topk": 10,
+      "exit_cap": 1,
+      "max_excess_exits": 0,
+      "original": {
+        "A": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 1.6653345369377348e-16
+        },
+        "B": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 1.6653345369377348e-16
+        },
+        "M6_q": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 1.6653345369377348e-16
+        }
+      },
+      "independent_endpoint_checks": {
+        "B_0.1": {
+          "factor": "KMID",
+          "max_daily_error": 0.0
+        },
+        "M6_q_1.0": {
+          "factor": "VSUMD5",
+          "max_daily_error": 0.0
+        }
+      },
+      "max_abs_tilts": [
+        1.0,
+        1.0
+      ],
+      "checked_rank_dates": [
+        "2020-07-24",
+        "2023-06-26",
+        "2026-05-28"
+      ]
+    },
+    "sse50": {
+      "market": "sse50",
+      "sources": {
+        "possible_dir/补充实验/01_最大修复力度/replay.py": "95e66f3eab423386ee5baafe6aaff8351460c02578e498a653d74b040fd8e744",
+        "possible_dir/补充实验/01_最大修复力度/protocol.json": "bef3cc70648313ab9875b1e1b5434b8690b2f01fc1b7022d499f56146c59eadd",
+        "possible_dir/v23_rank_quality/research_engine.py": "d0336d434141cf973b9baa3bae3fc28fa78ab41e6aef932f7938137699da66d6",
+        "possible_dir/v23_rank_quality/study_common.py": "67a5e8d06bd4d9ea87bf129e4e7ab888af59cc731404b93d0ee6d2c2933ddee4",
+        "src/factor_repair/execution.py": "0ba613555be042f309dcac0725e19a8444f22d9f7d78f1077142bdc8ace7f03c",
+        "configs/unified_benchmark.json": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf",
+        "runs/v23_rank_quality/cache/sse50/manifest.json": "01b6a924ddd8b19edac27192d9bf3d70d11bd5f426c529dc3cd00d0e6ba622bd",
+        "runs/m6_explained/quarter_models/sse50/manifest.json": "39879c1d798012e7524d1e2f700713542538712c8d8b66ad2032efe6f8547a7b",
+        "runs/v23_rank_quality/cache/sse50/ranks.npy": "6fc196d27373ee0399b5f4fac0e5d9033f7aa6589fdcd2076dfadc37b63ee460",
+        "runs/v23_rank_quality/cache/sse50/tilts.npy": "8852afff098a1afc8af7dbc87d0628d1ddf5f3dee4ae35a6339261a21a6504b1",
+        "runs/v23_rank_quality/cache/sse50/frame.parquet": "1ae86c5e904ecda21bf59ad2d87f97fe13550bb8741a3d1d448f7e0a446a62f5",
+        "runs/m6_explained/quarter_models/sse50/factor_daily.parquet": "256744683c49700512d75fb5e59acd935cd1af5d05ed01db6196d4ddf00b031b",
+        "runs/m6_explained/quarter_models/sse50/daily.parquet": "067dbf09cc21cf06587648dd45ebf2b2778cc1bb605ecff763e51cbf2a0c8528"
+      },
+      "sha256": "2c03e1d853e9c9a8c07d124c0d5661a0c21e0ac00fd8bedc005bd15e61da2c38",
+      "sessions": 1549,
+      "first_open": "2020-01-02",
+      "last_order": "2026-05-28",
+      "last_mark": "2026-05-29",
+      "topk": 10,
+      "exit_cap": 1,
+      "max_excess_exits": 0,
+      "original": {
+        "A": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 2.220446049250313e-16
+        },
+        "B": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 3.3306690738754696e-16
+        },
+        "M6_q": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 1.6653345369377348e-16
+        }
+      },
+      "independent_endpoint_checks": {
+        "B_0.1": {
+          "factor": "KMID",
+          "max_daily_error": 0.0
+        },
+        "M6_q_1.0": {
+          "factor": "VSUMD5",
+          "max_daily_error": 0.0
+        }
+      },
+      "max_abs_tilts": [
+        1.0,
+        1.0
+      ],
+      "checked_rank_dates": [
+        "2020-01-02",
+        "2023-03-15",
+        "2026-05-28"
+      ]
+    },
+    "csi1000": {
+      "market": "csi1000",
+      "sources": {
+        "possible_dir/补充实验/01_最大修复力度/replay.py": "95e66f3eab423386ee5baafe6aaff8351460c02578e498a653d74b040fd8e744",
+        "possible_dir/补充实验/01_最大修复力度/protocol.json": "bef3cc70648313ab9875b1e1b5434b8690b2f01fc1b7022d499f56146c59eadd",
+        "possible_dir/v23_rank_quality/research_engine.py": "d0336d434141cf973b9baa3bae3fc28fa78ab41e6aef932f7938137699da66d6",
+        "possible_dir/v23_rank_quality/study_common.py": "67a5e8d06bd4d9ea87bf129e4e7ab888af59cc731404b93d0ee6d2c2933ddee4",
+        "src/factor_repair/execution.py": "0ba613555be042f309dcac0725e19a8444f22d9f7d78f1077142bdc8ace7f03c",
+        "configs/unified_benchmark.json": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf",
+        "runs/v23_rank_quality/cache/csi1000/manifest.json": "1d679d2cdb84b0bb0748d6ac8512e2eff6b0f3247f5e5edaaad53b58acdfb963",
+        "runs/m6_explained/quarter_models/csi1000/manifest.json": "4513bcc117706dd06a37bdba0ae872c9b769601f4475c07577401746967d1c46",
+        "runs/v23_rank_quality/cache/csi1000/ranks.npy": "b0cd9913c34d7b8dbd17b9ed8b9fa1b97a13b081d5fd3772bc0869d73e96528f",
+        "runs/v23_rank_quality/cache/csi1000/tilts.npy": "284483c93205afaf48ca96ca3cfb7e2d3adb1a3492e6331cd2a0df6657f39a07",
+        "runs/v23_rank_quality/cache/csi1000/frame.parquet": "38a950e7437e75f6dc7eb33fb587b0d37a4b5086b0af1a3e27e6c351fe2a2842",
+        "runs/m6_explained/quarter_models/csi1000/factor_daily.parquet": "6d3cb181ea2cb5987702bea2706a582849ad9a0bc1138178629ab04552e34541",
+        "runs/m6_explained/quarter_models/csi1000/daily.parquet": "3cc7dd7efda89eede059bf604fc5cbf6e31dd1e16c770060e590cc5409cc976c"
+      },
+      "sha256": "22661316eef60ba72f3b0ab346ed3fab2f99bbe72cd2c9a985e120f55438606e",
+      "sessions": 1549,
+      "first_open": "2020-01-02",
+      "last_order": "2026-05-28",
+      "last_mark": "2026-05-29",
+      "topk": 200,
+      "exit_cap": 20,
+      "max_excess_exits": 0,
+      "original": {
+        "A": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 1.6653345369377348e-16
+        },
+        "B": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 2.220446049250313e-16
+        },
+        "M6_q": {
+          "factor_daily": 0.0,
+          "daily_net_turnover_cost": 1.6653345369377348e-16
+        }
+      },
+      "independent_endpoint_checks": {
+        "B_0.1": {
+          "factor": "KMID",
+          "max_daily_error": 0.0
+        },
+        "M6_q_1.0": {
+          "factor": "VSUMD5",
+          "max_daily_error": 0.0
+        }
+      },
+      "max_abs_tilts": [
+        1.0,
+        1.0
+      ],
+      "checked_rank_dates": [
+        "2020-01-02",
+        "2023-03-15",
+        "2026-05-28"
+      ]
+    }
+  }
+}

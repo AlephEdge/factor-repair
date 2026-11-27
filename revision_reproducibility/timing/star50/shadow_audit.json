@@ -1,0 +1,16 @@
+{
+  "market": "star50",
+  "observed_archived_account_days": 18096,
+  "max_archived_daily_error": 4.163336342344337e-17,
+  "restored_crossquarter_rows_by_inception": {
+    "2018": 23,
+    "2019": 23
+  },
+  "start_2018": "2020-07-24",
+  "start_2019": "2020-07-24",
+  "seconds": 18.292350540999905,
+  "output_sha256": "15a57ab93e45709b45f69003f866fb86fd1919dddc8752bec95ee22aa80ac6a0",
+  "script_sha256": "83395d9573d8e9812efd0a9077d27900f6c6c72ec61465e8dde3b1a31c44af67",
+  "directions_sha256": "e553e6ed19992def65056ac4ca9b15184ef23cc82adeb677fb26f3be7f79f466",
+  "max_exit_excess": 0
+}

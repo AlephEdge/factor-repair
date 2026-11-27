@@ -1,0 +1,771 @@
+\documentclass[UTF8,a4paper,11pt,fontset=none]{ctexart}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf]
+\setmonofont{lmmono10-regular.otf}[BoldFont=lmmonolt10-bold.otf,Scale=0.88]
+\setCJKmainfont{Songti.ttc}[Path=/System/Library/Fonts/Supplemental/,FontIndex=6,BoldFont=Songti.ttc,BoldFeatures={FontIndex=1}]
+\setCJKsansfont{Hiragino Sans GB.ttc}[Path=/System/Library/Fonts/,FontIndex=0,BoldFont={Hiragino Sans GB.ttc},BoldFeatures={FontIndex=2}]
+\setCJKmonofont{Hiragino Sans GB.ttc}[Path=/System/Library/Fonts/,FontIndex=0]
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{booktabs,longtable,tabularx,array,multirow}
+\usepackage{graphicx,float,caption,subcaption}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{enumitem,setspace,fancyhdr,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[unicode,colorlinks=true,linkcolor=teal!65!black,citecolor=teal!65!black,urlcolor=teal!65!black,breaklinks=true]{hyperref}
+\usepackage{bookmark}
+\graphicspath{{results/}}
+\setstretch{1.18}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=2em}
+\captionsetup{font=small,labelfont=bf}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small M6\_q：方法、执行与实证检验}
+\fancyhead[R]{\small QuantAleph研究稿}
+\fancyfoot[C]{\thepage}
+\newtheorem{proposition}{命题}
+\renewcommand{\proofname}{证明}
+\SetAlgorithmName{算法}{算法}{算法目录}
+\SetKwInput{KwIn}{输入}
+\SetKwInput{KwOut}{输出}
+\SetKw{KwRet}{返回}
+\SetKw{KwTo}{至}
+\newcommand{\M}{\ensuremath{\mathrm{M6\_q}}}
+\newcommand{\Mtwo}{\ensuremath{\mathrm{M2\_q}}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\rank}{\operatorname{rank}^{\mathrm{avg}}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\input{paper_tables.tex}
+
+\title{\bfseries M6\_q：基于多尺度修复收益动量的\\季度因子修复方法}
+\author{QuantAleph研究文档\\\small 方法定义、实现审计与历史证据}
+\date{2026年11月10日}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+本文完整定义并评估M6\_q，一种在保留原始选股因子信息的同时，利用历史修复收益调整股票截面排序的方法。
+该方法为流动性与波动率各构造5、20、60交易日三个尺度，并以固定高侧、低侧修复影子账户的收益差为预测对象。
+各维度使用截至决策日前两个交易日的126日收益差均值，除以历史绝对均值的90\%分位数，截断后于季度首日冻结。
+六维系数经过$\ell_1$归一化，与每日更新的股票风格排名合成倾斜分数，再通过$A(1+0.5g)$修复原始因子。
+本文给出信息集、边界条件、执行规则、算法伪代码、真实数值算例与可核对的代码映射，并证明修复乘数的有界性和符号保留性质。
+在六市场、每市场41个因子的既有账户重放中，2022年7月至2026年4月的46个完整月内，M6\_q相对B的月胜率为54.3\%--67.4\%，但对A的优势因市场而异。
+17项预先固定的干预表明，慢速更新和动态风格配置具有描述性价值，却不足以证明六维结构必然最优。
+由于历史被反复研究，本文不将这些结果视为新的未见样本外验证，也不宣称识别出全部收益来源。
+\end{abstract}
+\noindent\textbf{关键词：}因子修复；风格动量；影子账户；季度更新；截面排序；可复现研究
+
+\section{引言：M6\_q究竟解决什么问题}
+选股因子可理解为一条给股票评分的规则。若某因子在特定市场状态下排序质量下降，修复方法希望调整其排序，而非完全替换该因子。
+本文研究的基本对象是原始因子分数$A_{mjit}$：市场$m$中，第$j$个因子在交易日$t$对股票$i$的已知评分。
+因子修复输出新分数$S_{mjit}$，然后由相同的交易执行器将分数转为实际持仓。
+因此，分数相似度、选股名单相似度与真实账户收益是三个不同层次，不能彼此替代。
+
+M6\_q的核心假设是：\emph{某种风格修复在过去一段时间相对其反向修复有效，这种相对优势可能在后续阶段延续。}
+这里的“动量”作用于\textbf{修复影子账户的收益差}，不是直接作用于股票价格、指数价格，也不是对41个因子本身进行资金轮动。
+方法从高、低流动性与高、低波动率修复的历史成绩中构造配方，再把同一市场的配方共享给41个原因子。
+它不为每个因子分别拟合一个预测模型，也不直接判断每个因子失效的独立经济原因。
+
+原基准B根据最近两个完整季度的历史增益，从四种20日风格修复中选择一种；若所有候选均未胜过A，则不修复。
+M6\_q扩展了风格尺度，改用连续信号、多维组合和连续截面倾斜。
+\textbf{B和M6\_q均按季度更新修复决策；季度更新并不是后者相对B新增的机制。}
+完整对比见第\ref{sec:B}节。
+
+本文的主要工作是提供可实现、可审计的方法说明，并用固定的历史干预验证若干机制解释。
+贡献不包括发现一个已被独立确认的新资产定价因子，也不包括证明该参数组合最优。
+特别地，“六维”“126日”“90\%分位数”和“季度冻结”均属于模型设计选择，而非金融理论必然推出的常数。
+
+\section{相关研究与方法定位}
+Moskowitz、Ooi与Pedersen研究了以资产自身历史收益为依据的时间序列动量\citep{moskowitz2012}。
+其研究为使用历史收益方向构造低频信号提供背景，但资产种类、交易结构与风险调整方式均不同于本文；M6\_q不能直接继承其经验结论。
+Ehsani与Linnainmaa讨论因子收益的持续性及其与股票动量的联系\citep{ehsani2022}。
+M6\_q与该文在“对收益序列的持续性建模”这一层面相关，但本文序列由特定因子修复规则、交易约束和费用共同产生，并非标准的纯风格多空因子。
+
+Falck、Rej与Thesmar指出，因子动量与股票动量及风格暴露可能重叠，控制这些来源后结论依赖实施细节\citep{falck2020}。
+因此，即使M6\_q在回测中有效，也不能仅凭其名称认定收益是独立的“择时alpha”。
+本文实施结构干预和排序诊断，但未完成对股票动量、行业暴露及全部Barra风格暴露的联合收益归因。
+相关文献仅用于界定问题，不构成本实现的独立验证。
+
+\section{符号、输入与信息时点}\label{sec:notation}
+市场$m$拥有自己的交易日历；$t-1$和$t-2$始终指该市场的前一个和前两个交易日，不是自然日。
+记$\mathcal U_{mt}$为决策日可选股票集合，$J=41$为原始因子个数，$k\in\{1,\ldots,6\}$为风格维度。
+除特别说明外，下文省略市场下标$m$，所有历史尺度、权重和归一化均在各市场内单独计算。
+
+\begin{table}[htbp]
+\centering\small
+\caption{主要符号与单位}\label{tab:notation}
+\begin{tabularx}{\linewidth}{lXl}
+\toprule 符号 & 含义 & 单位或范围\\\midrule
+$A_{jit}$ & 固定方向后的原因子截面排名分数 & $[-1,1]$\\
+$x_{ikt}$ & 股票$i$在风格$k$的截面排名 & $[-1,1]$\\
+$d_{kt}$ & 高侧与低侧影子账户平均日净收益之差 & 日收益率\\
+$m_{kt}$ & 截至$t-2$的126日$d$均值 & 日收益率\\
+$q_{kt}$ & 历史$|m|$的90\%分位数 & 日收益率\\
+$w_{kt}$ & 当日可计算的原始风格系数 & $[-1,1]$\\
+$\bar w_{kt}$ & 季度首日冻结的原始系数 & $[-1,1]$\\
+$u_{kt}$ & 归一化后的有效系数 & $\sum_k|u_{kt}|\leq1$\\
+$g_{it}$ & 股票级风格倾斜分数 & $[-1,1]$\\
+$S_{jit}$ & 修复后用于交易排序的因子分数 & $A_{jit}(1+\lambda g_{it})$\\
+$K_m,D_m$ & 目标持仓数、每日主动退出只数上限 & 股票只数\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+原始因子与股票风格只使用截至$t-1$收盘的信息。执行发生于$t$开盘，日收益标签对应$t$开盘至$t+1$开盘。
+收益$d_{k,t-1}$最早于$t$开盘结算；原版额外保留一个交易日缓冲，因此权重仅使用截至$d_{k,t-2}$。
+该区别直接决定滚动窗口的索引，不能把实现中的\code{shift(2)}改为\code{shift(1)}后仍称其为相同的方法。
+
+本文所说“无前视”是关于固定规则在上述信息时点下的可计算性，不是关于研究人员是否曾查看过后续数据。
+原始方向、规则选择、参数选择与事后评估的边界在第\ref{sec:design}节单独说明。
+
+\section{M6\_q的方法定义}\label{sec:method}
+本节给出生成分数的全部步骤。第\ref{sec:execution}节定义从分数到净收益的映射；二者共同构成可复现的策略。
+
+\subsection{原因子方向与截面标准化}
+令$F_{jit}$为第$j$个原因子的可观测原始值。在合格股票中使用平均秩处理并列，定义
+\begin{equation}
+ A_{jit}=\eta_j\left[2\frac{\rank_i(F_{jit})-1}{n_{jt}-1}-1\right],\qquad \eta_j\in\{-1,+1\},
+ \label{eq:base}
+\end{equation}
+其中$n_{jt}$为当日该因子的合格、非缺失股票数；无法形成有效排名时按实现置0。
+方向$\eta_j$使用2018年标普500样本中的既有风险调整评价规则确定，随后冻结并共享至六个市场。
+本研究复用保存的方向和原始分数缓存，不重新选择方向。
+原始数据面板本身已包含截面排名，评价器再次按合格集合排名并乘固定方向；严格复现时应使用其实际缓存或相同流程，而非自行替换标准化定义。
+
+\subsection{六个股票风格属性}
+记$P_{it}$为复权收盘价，$V^{\mathrm{amt}}_{it}$为成交金额，$r^c_{it}=P_{it}/P_{i,t-1}-1$。
+对于$L\in\{5,20,60\}$，在$t$开盘前定义
+\begin{align}
+ z^{\mathrm{liq},L}_{it}&=\frac1L\sum_{\ell=1}^{L}V^{\mathrm{amt}}_{i,t-\ell},\label{eq:liq}\\
+ z^{\mathrm{vol},L}_{it}&=\sqrt{\frac1{L-1}\sum_{\ell=1}^{L}
+      \left(r^c_{i,t-\ell}-\bar r^c_{i,L,t}\right)^2},\qquad
+ \bar r^c_{i,L,t}=\frac1L\sum_{\ell=1}^{L}r^c_{i,t-\ell}.\label{eq:vol}
+\end{align}
+成交金额在美国数据中由未复权收盘价乘成交量构造，在中国数据中采用原数据源成交额并执行既有单位转换。
+这里的流动性是成交活跃程度的代理，不等同于买卖价差、市场深度或冲击成本。
+波动率使用样本标准差，即分母$L-1$；滚动窗口要求完整$L$个有效观测。
+
+对每个属性在$\mathcal U_t$内独立标准化：
+\begin{equation}
+ x_{ikt}=2\frac{\rank_i(z_{ikt})-1}{n_{kt}-1}-1.\label{eq:style}
+\end{equation}
+并列取平均秩；缺失、不可排名或有效股票数不足2时，实际实现将该风格排名置0。
+这等价于在该风格上给中性输入，不应把缺失值误解为最低风格。
+维度顺序固定为
+\begin{equation}
+ \mathcal D=(\mathrm{liq5},\mathrm{liq20},\mathrm{liq60},\mathrm{vol5},\mathrm{vol20},\mathrm{vol60}).\label{eq:dims}
+\end{equation}
+5、20、60刻画股票属性的时间尺度；六条后续动量信号均采用126日观察期。
+六维是对B原有20日流动性、20日波动率的多尺度扩展，不是六种价格趋势期限，更没有被假设为相互独立。
+
+\subsection{固定修复影子账户与收益差}
+对每个风格$k$建立两种固定修复规则：
+\begin{align}
+ S^{k,+}_{jit}&=A_{jit}\left(1+0.5\ind\{x_{ikt}>0\}\right),\label{eq:shadowhigh}\\
+ S^{k,-}_{jit}&=A_{jit}\left(1+0.5\ind\{x_{ikt}<0\}\right).\label{eq:shadowlow}
+\end{align}
+每个规则应用于全部$J$个原因子，并分别通过同一执行器维护连续持仓与现金。
+因此，六个维度对应12组影子规则，每组包含41个因子账户，共492条模拟账户路径；它们不是把实际资金分成492份的要求。
+排名恰好为0时，高侧和低侧规则均不触发加权。
+
+记第$j$个影子账户在$t$的净收益为$r^{k,+}_{jt}$、$r^{k,-}_{jt}$，则
+\begin{equation}
+ r^{k,+}_t=\frac1J\sum_{j=1}^{J}r^{k,+}_{jt},\quad
+ r^{k,-}_t=\frac1J\sum_{j=1}^{J}r^{k,-}_{jt},\quad
+ d_{kt}=r^{k,+}_t-r^{k,-}_t.\label{eq:spread}
+\end{equation}
+收益差$d$已经包含固定修复规则、原始因子、交易费用与持仓约束的共同影响。
+它不是纯粹“买高风格股票、卖低风格股票”的收益，也不是M6\_q自身账户的收益。
+固定影子规则不依赖随后得到的M6\_q权重，故不存在用当期M6\_q输出反过来生成其当期输入的循环定义。
+
+原实现按季度组织影子账户计算，但持仓和现金跨季度延续，不在季初清仓重启。
+其保存的信号收益只包含在该季度内结算的标签，导致部分季度末日期缺失。
+在与市场日历对齐后，原版采用
+\begin{equation}
+ \tilde d_{kt}=\begin{cases}d_{kt},&d_{kt}\text{有保存值},\\0,&\text{否则}.
+ \end{cases}\label{eq:missing}
+\end{equation}
+这是一项明确的实现约定，不意味着那些日期的真实收益差确实等于0。
+第\ref{sec:ablations}节给出忽略缺失值的敏感性对照；该对照不等于恢复缺失日的真实影子收益。
+
+\subsection{126日修复收益动量与历史尺度}
+在市场自己的交易日历上计算
+\begin{equation}
+ m_{kt}=\frac1{126}\sum_{\ell=2}^{127}\tilde d_{k,t-\ell}.
+ \label{eq:momentum}
+\end{equation}
+这与\code{rolling(126).mean().shift(2)}一致：窗口包含$t-127$至$t-2$，共126个交易日。
+不足完整126日时$m_{kt}$无效。该统计是平均日收益差，而非126日复利收益差，也不除以股票收益波动率。
+
+令$\mathcal H_{kt}=\{|m_{ks}|:s\leq t,\ m_{ks}\text{有效}\}$为保留重复值的历史样本。
+当其有效观测数至少250时，定义
+\begin{equation}
+ q_{kt}=Q_{0.9}(\mathcal H_{kt}).\label{eq:scale}
+\end{equation}
+原实现使用扩展历史，不是固定250日窗口；250是开始计算分位数的最少有效观测数。
+分位数沿用Pandas默认线性插值：将$n$个样本升序排列为$z_{(0)},\ldots,z_{(n-1)}$，令$h=0.9(n-1)$、$a=\lfloor h\rfloor$、$b=\lceil h\rceil$，则
+\begin{equation}
+ Q_{0.9}=(1-h+a)z_{(a)}+(h-a)z_{(b)}.\label{eq:quantile}
+\end{equation}
+当$a=b$时该式即对应样本值。
+当日$m_{kt}$可以进入尺度样本，因为它只使用截至$t-2$的收益。
+$q$表示历史量级，不是预测误差的标准差，也不是90\%胜率或90\%置信度。
+
+原始系数为
+\begin{equation}
+ w_{kt}=\begin{cases}
+ \clip(m_{kt}/q_{kt},-1,1),&m_{kt},q_{kt}\text{有效且 }q_{kt}>0,\\
+ 0,&\text{否则}.
+ \end{cases}\label{eq:rawweight}
+\end{equation}
+正号表示偏向较高风格，负号表示偏向较低风格；绝对值反映历史收益差相对自身尺度的强弱，不能直接解释为统计置信概率。
+
+\subsection{季度冻结与多维归一化}
+令$c(t)$为$t$所在自然季度，$\tau_c$为该季度在该市场信号表中的首个交易日。
+M6\_q在季度内保持
+\begin{equation}
+ \bar w_{kt}=w_{k,\tau_{c(t)}}.\label{eq:quarter}
+\end{equation}
+若季初历史不足导致权重为0，即使季中已积累足够数据，也要等下一季度才更新。
+季度是日历季度，不是每63个交易日重算一次。
+
+对冻结后的六维向量定义
+\begin{equation}
+ Z_t=\max\left(1,\sum_{k=1}^{6}|\bar w_{kt}|\right),\qquad
+ u_{kt}=\frac{\bar w_{kt}}{Z_t},\qquad
+ G_t=\sum_{k=1}^{6}|u_{kt}|\leq1.\label{eq:normalization}
+\end{equation}
+分母中的下限1保留弱信号：当原始绝对值和小于1时不放大它；超过1时才缩小总量。
+这是一条显式归一化规则，不是均值--方差优化、风险平价或欧氏投影的求解结果。
+$u$是风格配方的系数，不是六个可投资资产的资金权重。
+
+\subsection{每日股票倾斜与最终修复分数}
+将季度配方应用于\emph{每日更新}的股票风格排名：
+\begin{equation}
+ g_{it}=\sum_{k=1}^{6}u_{kt}x_{ikt},\qquad
+ S_{jit}=A_{jit}\bigl(1+\lambda g_{it}\bigr),\qquad \lambda=0.5.
+ \label{eq:repair}
+\end{equation}
+同一市场、同一日的$g_{it}$对所有原因子相同；各因子的$A_{jit}$、最终排序和持仓仍不同。
+修复后的$S$直接用于降序排序，不再重新拟合或重新选择因子方向。
+对于负$A$，乘数增大会使分数更负；“加权”不能被理解为所有股票都获得正向加分。
+
+式\eqref{eq:spread}--\eqref{eq:repair}就是M6\_q的核心计算链。
+它没有监督学习损失函数，没有用未来63日收益拟合的系数，也没有显式的市场涨跌预测。
+保存表中的未来63日收益列仅用于事后技能诊断，不进入本方法的权重计算。
+历史脚本虽同时构造了市场状态和跨市场特征，M6\_q的权重分支只读取各市场自身的六条\code{base_*}序列。
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{01_机制流程.png}
+\caption{计算链与执行层。季度冻结的是六维配方；原始分数、股票属性和实际交易每日变化。图中“前20\%”对应本研究预设的固定目标只数$K_m$，实际可选股票数量变化时并不重新取其20\%。}
+\label{fig:flow}
+\end{figure}
+
+\section{交易执行与净收益定义}\label{sec:execution}
+仅给出式\eqref{eq:repair}不足以复现实验，因为每日退出只数约束会使持仓依赖完整历史路径。
+对市场$m$，令名义指数规模为$N_m$，目标持仓数与退出上限为
+\begin{equation}
+ K_m=\lceil0.2N_m\rceil,\qquad D_m=\max(1,\lceil0.1K_m\rceil).
+ \label{eq:cap}
+\end{equation}
+本研究固定的$K_m$分别为100、20、60、10、10、200；$D_m$分别为10、2、6、1、1、20。
+若可选股票少于$K_m$，不会把剩余股票重新放大到满仓。
+
+每日在$\mathcal U_t$中按$S_{jit}$降序稳定排序；同分时保持输入资产顺序，复现缓存中资产索引由固定顺序确定。
+先剔除失去资格的原持仓，再从仍合格的持仓中取排名最差的至多$D_m$只；只有排名已经落到目标前$K_m$之外者才主动退出。
+随后从排序顶部补入未持有股票，直到达到目标只数或可选股票用尽。
+因资格变化造成的强制退出不计入$D_m$；若排序无有效信息（股票不足2只或分数标准差小于$10^{-12}$），原执行器使用现金目标。
+
+记交易前股票市值向量为$h_{jit}$，现金为$c_{jt}$，总净值$V_{jt}=c_{jt}+\sum_i h_{jit}$。
+目标名单$\mathcal T_{jt}$中的每只股票目标市值为$V_{jt}/K_m$，名单之外为0：
+\begin{equation}
+ h^{\mathrm{tar}}_{jit}=\frac{V_{jt}}{K_m}\ind\{i\in\mathcal T_{jt}\}.\label{eq:target}
+\end{equation}
+先执行允许卖出的正差额，再执行允许买入的缺口；可交易性、停牌与涨跌停限制沿用既有面板。
+买单按现金及买入费用整体缩放，禁止透支。若实际卖出、买入市值为$s_{jit},b_{jit}$，费用率为$\gamma_s=0.0015$、$\gamma_b=0.0005$，则
+\begin{align}
+ h^+_{jit}&=h_{jit}-s_{jit}+b_{jit},\label{eq:holdingupdate}\\
+ c^+_{jt}&=c_{jt}+(1-\gamma_s)\sum_i s_{jit}-(1+\gamma_b)\sum_i b_{jit},\label{eq:cashupdate}\\
+ r^{\mathrm{net}}_{jt}&=\frac{c^+_{jt}+\sum_i h^+_{jit}(1+r^{\mathrm{mark}}_{it})}{V_{jt}}-1.\label{eq:net}
+\end{align}
+其中$r^{\mathrm{mark}}_{it}$为$t$开盘至$t+1$开盘的估值收益。
+缺失价格只按既有规则延续估值标记，不将陈旧估值当作真实可成交价格，相关权重单独审计。
+受阻卖出可能保留额外股票，因此实际持仓不保证始终等于目标名单或恰有$K_m$只。
+
+10\%限制的是正常排序调整中的\textbf{主动退出股票只数}，不是成交金额或双边换手率。
+存量股票向等权目标调整金额、强制退出、受阻交易产生的后续处理均遵循原执行器。
+因此，季度冻结不代表每季度才交易，且双边日换手率可以超过10\%。
+
+组合评价采用等权日收益合成：
+\begin{equation}
+ r^{\mathrm{port}}_t=\frac1J\sum_{j=1}^{J}r^{\mathrm{net}}_{jt},\qquad
+ R^{\mathrm{port}}_{\mathcal W}=\prod_{t\in\mathcal W}(1+r^{\mathrm{port}}_t)-1.
+ \label{eq:portfolio}
+\end{equation}
+必须先按日平均再复利，不能平均41个因子的月收益来替代组合月收益。
+该合成沿用已有评价口径，未另行模拟跨因子资金再平衡的额外费用或重叠订单的净额撮合。
+
+\section{算法伪代码、初始化与可得性}\label{sec:algorithm}
+算法\ref{alg:m6}给出事件时间语义。批量实现可以事后一次性生成全部固定影子路径，但在任一决策日必须严格遵守相同的信息截止位置。
+影子账户跨季度的现金和持仓、历史$|m|$分布、当前季度配方、实际账户现金和持仓都是需要持久保存的状态。
+
+\begin{algorithm}[htbp]
+\small
+\caption{M6\_q的逐市场运行流程}\label{alg:m6}
+\KwIn{按时间排列的行情、资格与交易标记；固定原因子方向；$L\in\{5,20,60\}$；$H=126$；历史门槛250；分位点0.9；$\lambda=0.5$；$K_m,D_m$。}
+\KwOut{修复分数、逐因子账户及等权合成日净收益。}
+为每个$(j,k,+/-)$初始化固定影子账户，保留跨期状态\;
+为每个实际原因子初始化现金与持仓；历史系数默认0\;
+\For{市场日历中的每一个交易日$t$}{
+    用截至$t-1$收盘的数据计算$A_{jit}$和$x_{ikt}$，按式\eqref{eq:base}--\eqref{eq:style}处理缺失与并列\;
+    读取截至$t-2$的已结算固定影子收益差，并按式\eqref{eq:missing}与市场日历对齐\;
+    对每个$k$计算126日均值$m_{kt}$；累计已有效的$|m_{ks}|$, $s\leq t$\;
+    若历史少于250个有效$m$或尺度非正，令$w_{kt}=0$；否则按式\eqref{eq:scale}--\eqref{eq:rawweight}计算\;
+    \If{$t$是当前季度的首个信号交易日}{
+        保存$\bar{\bm w}=\bm w_t$，覆盖上一季度的配方\;
+    }
+    用保存的$\bar{\bm w}$按式\eqref{eq:normalization}归一化，计算每日$g_{it}$\;
+    对所有$j$构造$S_{jit}=A_{jit}(1+0.5g_{it})$\;
+    在$t$开盘按第\ref{sec:execution}节执行每个因子账户，保持现金非负\;
+    在$t+1$开盘结算该日实际与影子账户收益，继续保存状态\;
+    输出实际因子收益的日等权平均；未来已结算收益只供后续允许的决策日读取\;
+}
+\end{algorithm}
+
+在连续且从首日均有影子值的日历中，第一个有效126日均值出现在从0计数的$t=127$；再积累250个有效均值，第一个可能有效的尺度在$t=376$。
+若此日不是季度首日，还需等待下一季度才启用非零冻结配方。
+该计算解释了历史较短的科创50为何较长时间不进行原生M6\_q修复，见表\ref{tab:markets}。
+这里250是“有效滚动均值个数”，并不是250个独立统计样本：相邻均值有125日窗口重叠。
+
+\begin{proposition}[条件性信息可得性]\label{prop:causal}
+假设原始方向已在决策之前冻结，行情、资格与交易标记按既有时点定义可得，影子执行器不读取未来信息，则$t$开盘前构造的$S_{jit}$不使用$t$及以后的账户收益。
+\end{proposition}
+\begin{proof}
+$A_{jit}$、$x_{ikt}$只依赖截至$t-1$收盘的输入。
+$d_{k,t-2}$对应$t-2$至$t-1$开盘的已结算账户收益；式\eqref{eq:momentum}只使用更早或相同的$d$。
+历史尺度中的每个$m_{ks}$均满足$s\leq t$，故其最晚收益日期不超过$t-2$。
+截断、季度持有和归一化均为已知量的确定性变换，从而得到结论。
+\end{proof}
+该命题不验证供应商数据是否事后修订，也不消除参数经历史挑选形成的选择偏差。
+采用2018年数据确定方向后，2018年的影子路径属于事后按冻结方向构造的历史反事实；不能把它描述为2018年已经真实可执行的在线表现。
+在线研究通常从2020年开始，此时2018年的方向校准信息已经可得。
+
+\section{可证明性质及其边界}\label{sec:properties}
+\begin{proposition}[乘数有界与符号保留]\label{prop:bound}
+若$|x_{ikt}|\leq1$且按式\eqref{eq:normalization}计算$u$，则$|g_{it}|\leq1$。
+对原版$\lambda=0.5$，有$0.5\leq1+\lambda g_{it}\leq1.5$，故$S_{jit}$与$A_{jit}$符号一致，且零分仍为零。
+\end{proposition}
+\begin{proof}
+由三角不等式，$|g_{it}|\leq\sum_k|u_{kt}||x_{ikt}|\leq\sum_k|u_{kt}|\leq1$。
+将此界代入式\eqref{eq:repair}，乘数严格为正，符号结论随之成立。
+\end{proof}
+
+\begin{proposition}[正分数的顺序保护范围]
+对任意两只股票，若$A_{jit}>3A_{j\ell t}>0$，则原版M6\_q必有$S_{jit}>S_{j\ell t}$。
+\end{proposition}
+\begin{proof}
+$S_{jit}\geq0.5A_{jit}>1.5A_{j\ell t}\geq S_{j\ell t}$。
+\end{proof}
+该性质仅保护差距足够大的正分数，不能保证相近名次不交换。
+更不能据此推导固定的秩相关下界、持仓重合率、收益增量或回撤上界。
+真实持仓还取决于过去排名与受阻交易；“分数修复温和”不等于“账户变化微小”。
+
+\begin{proposition}[归一化后的总量饱和]\label{prop:saturation}
+令$L_t=\sum_k|\bar w_{kt}|$，则
+\begin{equation}
+ G_t=\frac{L_t}{\max(1,L_t)}=\min(1,L_t).\label{eq:saturation}
+\end{equation}
+对方向比例不变的原始向量$\bar{\bm w}=a\bm v$，若$\norm{\bm v}_1=1$且$a\geq1$，则$\bm u=\bm v$，与$a$无关。
+\end{proposition}
+\begin{proof}
+式\eqref{eq:saturation}由分母的分段定义直接得到；将$a\bm v$代入即得第二项结论。
+\end{proof}
+第二项结论讨论归一化输入向量同比例变化的情况；若单维截断改变了相对比例，不能机械套用。
+当六个信号同时减弱但$L_t$仍大于1时，整体减弱可能被归一化抵消。
+因此原版虽能在$L_t<1$时缩小配方，却没有显式的“修复相对A是否必要”检验。
+$G_t=1$也不意味着每只股票$g_{it}=\pm1$，因为风格属性的幅度和维度间抵消仍然存在。
+
+\section{与基准B的严格区别}\label{sec:B}
+记B的候选集为
+\begin{equation}
+ \mathcal C=\{\mathrm{liq20\_high},\mathrm{liq20\_low},
+                    \mathrm{vol20\_high},\mathrm{vol20\_low}\}.\label{eq:candidates}
+\end{equation}
+候选$c$采用与式\eqref{eq:shadowhigh}--\eqref{eq:shadowlow}一致的二元条件修复。
+令$R_{c,q}$与$R_{A,q}$为已完成季度中候选和A的影子账户收益，B在季度$q$开始时计算
+\begin{equation}
+ e_{c,q}=\frac12\sum_{h=1}^{2}(R_{c,q-h}-R_{A,q-h}).\label{eq:Bscore}
+\end{equation}
+若有两个完整的既往季度且$\max_c e_{c,q}>0$，选择最大者；并列按候选固定顺序处理。
+若不足两个季度，或所有候选的最大增益非正，则使用A。
+
+\begin{table}[htbp]
+\centering\small
+\caption{B与M6\_q的逐环节对比}\label{tab:Bcompare}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule 环节 & B & M6\_q\\\midrule
+属性集合 & 流动性、波动率，各20日 & 两类属性，各5、20、60日\\
+信号参照 & 候选相对A的增益 & 同一维度高侧相对低侧的收益差\\
+时间汇总 & 最近两个完整季度收益差的均值 & 截至$t-2$的126日平均日收益差\\
+配方选择 & 四选一，或不修复 & 六维标准化、截断与归一化组合\\
+截面修复 & 满足条件乘1.5，否则乘1 & $A(1+0.5g)$，连续风格排名\\
+更新频率 & 季度 & 季度\\
+主动退出限制 & 目标持仓只数的10\% & 相同\\
+回到A的依据 & 没有候选取得正历史增益 & 没有同等的显式增益判据\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+假设一段历史的平均日收益为A取得10bp、高侧修复取得8bp、低侧取得4bp。
+高侧减低侧仍为$+4$bp，式\eqref{eq:momentum}会提供正向高侧信号，但两个候选都落后A。
+该例说明\textbf{辨别高侧与低侧的相对强弱，不等于证明应当修复}。
+它是逻辑反例，不是对M6\_q实际连续分数账户收益的直接预测。
+
+将M6\_q限制为仅有\code{liq20}和\code{vol20}，其余系数置0并重新归一化，得到中间对照M2\_q。
+该对照有助于描述增加四个尺度的增量，但B到M2\_q还同时改变信号参照、截面函数和组合方式。
+此外，已有B候选历史与M6影子历史的初始化日期并不完全相同。
+故不能把B到M2\_q的全部收益变化严格归因于单一机制，更不能简单宣称全部M6增量都来自“更多动量”。
+
+\section{真实数值算例：从影子收益到股票排名}\label{sec:example}
+选择沪深300的2023年4月3日，即2023Q2首个交易日。
+对于\code{liq20}，126个影子收益观测覆盖2022年9月21日至2023年3月30日；没有使用当日尚未结算的收益。
+平均高侧减低侧收益为$-4.5048$bp/日，历史尺度为$5.4380$bp/日，因此
+\begin{equation}
+ w_{\mathrm{liq20}}=\clip\left(\frac{-4.5048}{5.4380},-1,1\right)
+ \simeq-0.828391.\label{eq:example}
+\end{equation}
+这里负号表明过去半年低成交额修复相对较好，不代表卖空82.84\%资金。
+表\ref{tab:exampleweights}展示全部六维：系数绝对值和约为3.097144，归一化后\code{liq20}的有效系数约为$-0.267469$。
+实际计算使用完整精度，表中四舍五入数值仅供阅读。
+\ExampleWeights
+
+以同日原因子ROC5为例，股票600588.SS的原分数为0.698997，风格倾斜约为$-0.719884$，因而
+\begin{equation}
+ S\simeq0.698997\times(1-0.5\times0.719884)=0.447398.
+ \label{eq:examplestock}
+\end{equation}
+其理想排序从第46名下降至第80名，越过沪深300目标名单的第60名边界。
+相反，另一些股票可能从原来的60名以外进入目标名单，见表\ref{tab:examplestocks}。
+这些是排序结果，不能据此认定所有跨线股票都在当日成交；实际账户仍只能按历史持仓与当日约束逐步调整。
+\ExampleStocks
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.96\linewidth]{02_真实权重计算.png}
+\caption{沪深300的liq20信号计算路径。顶部为影子日收益差的累加，仅用于展示方向，不能当作可投资净值；中部为126日均值和历史尺度；底部为当日系数与实际季度冻结系数。}
+\label{fig:signal}
+\end{figure}
+
+\clearpage
+\section{实验设计与训练、观察区间}\label{sec:design}
+\subsection{数据、起点与预先固定的对照}
+研究采用既有的六市场统一回放数据。美国行情来自项目保存的Yahoo Finance数据，中国行情来自项目保存的Qlib中国社区数据包；具体来源、面板版本、成分资格和交易标记以配置与输入哈希为准。
+本文审计现有实现的一致性，不重新构建供应商的原始数据链，也不声称完全消除了供应商修订或成分历史误差。
+\MarketTable
+
+关于“训练集与测试集”，需区分四层：
+\begin{enumerate}
+ \item \textbf{原因子方向校准：}2018年标普500样本确定$\eta_j$，随后冻结；该步骤属于原始输入构造。
+ \item \textbf{M6\_q的在线历史：}每个时点从该市场的历史影子收益计算$m$和$q$，没有拟合未来收益标签的监督学习训练集；扩展尺度持续使用当时已知历史。
+ \item \textbf{静态对照的校准：}固定配方只取原在线起点至2022年6月30日的有效系数日均值。科创50的早期零系数也包含在原先规定的平均中，故其冻结配方可能偏弱。
+ \item \textbf{统一干预观察期：}2022年7月1日起启动对照。月度评价截至2026年4月30日，共46个完整月；季度截至2026年3月31日，共15个完整季度。
+\end{enumerate}
+原始重放持续到2026年5月28日，但未完成的5月及2026Q2不进入上述月、季度主指标。
+这段历史已在多轮研究中被查看；不能因为单日计算无前视，就将它称为新的未见测试集。
+
+所有A、B、M6\_q账户从原在线起点连续运行。对照实验在首个干预交易之前，复制M6\_q每个因子的\emph{现金与持仓市值向量}，然后执行不同规则。
+不以全现金重启替代旧持仓，不为每个季度重置账户。A与B维持自身的真实连续路径。
+因此M6\_q与其干预分支从相同状态比较；相对A、B的比较则是连续策略路径的历史结果，包含之前积累的状态差异。
+
+17种干预的定义在读取本轮新重放结果前写入\code{protocol.json}。
+这属于内部预先固定方案，不是公开注册实验，也不改变已有历史已经被研究过的事实。
+20种方法包含A、B、M6\_q及17种干预，对六市场共重放$20\times41\times6=4920$条因子账户路径。
+
+\subsection{评价指标}
+对参考策略$b\in\{A,B,\M\}$及完整月份$\ell$，定义
+\begin{equation}
+ \Delta^{(b)}_{m\ell}=R^{\mathrm{method}}_{m\ell}-R^{(b)}_{m\ell},\quad
+ \widehat p^{(b)}_m=\frac1{46}\sum_{\ell=1}^{46}\ind\{\Delta^{(b)}_{m\ell}>\epsilon\},
+ \quad\epsilon=10^{-10}.\label{eq:win}
+\end{equation}
+差额绝对值不超过$\epsilon$记为平局，保留在分母。
+“同时胜A和B”要求两项差额均严格大于$\epsilon$。
+平均月增量为$\overline\Delta_m=46^{-1}\sum_\ell\Delta_{m\ell}$；本文以百分点报告，乘数为100，而非百分比相对增长率。
+
+因子覆盖先对每个$j$独立复利到月，再计算该因子胜率$\widehat p_{mj}$，最后统计
+\begin{equation}
+ B^{(b)}_m=\sum_{j=1}^{41}\ind\{\widehat p^{(b)}_{mj}>0.5\}.\label{eq:breadth}
+\end{equation}
+因子之间共享输入、股票和配方，不能将$B_m$当作41个独立试验的显著性证据。
+另报告平均与最差收益差、分时期表现、净值最大回撤、年化波动率及参数干预差异，避免只按最终财富或单一胜率评价。
+
+\subsection{统计推断与选择偏差控制}
+对17种干预、六市场共102个平均月差额，采用循环时间块bootstrap。
+每次随机抽取连续3个月的时间块，拼接并截取为46个月；六市场使用同步月份索引以保留同期相关性。
+重复100000次，随机种子为20261110加块长；6个月块作为敏感性分析。
+按bootstrap均值分布的2.5\%与97.5\%分位数构造点态95\%区间。
+同时区间用Bonferroni端点$0.025/102$与$1-0.025/102$，不把六市场视为独立样本。
+
+bootstrap的覆盖率依赖时间依赖结构和历史代表性等近似；仅46个月不足以精确刻画结构突变。
+在100000次抽样中，上述同时区间每端约有25个极端抽样值，尾部估计本身存在Monte Carlo误差。
+增加块长不是保证更保守的单调操作，因此两种设定均报告，不从中挑选更显著的一种。
+
+唯一事先指定的改进候选为
+\begin{equation}
+ \bm u_t^{\mathrm{shrink}}=0.75\bm u_t^{\M}+0.25\bm u^{\mathrm{static}},\label{eq:shrink}
+\end{equation}
+其中静态配方仅用2022年7月之前的在线历史。
+其单一主终点是六市场同期平均月增量，逐市场表现与月胜率为描述性次终点。
+该同步平均是统计摘要，不代表已经模拟了包含汇率、时区和跨国资金调拨的投资组合。
+
+\section{实证结果：相对B的提升与六维的必要性}\label{sec:results}
+\subsection{相对收益、一致性与因子覆盖}
+表\ref{tab:baseline}显示，M6\_q相对B的平均月增量在六市场均为正，月胜率介于54.3\%与67.4\%。
+但相对A，标普500与科创50的月胜率均只有45.7\%，平均月增量也较小。
+因此，数据支持将M6\_q保留为有竞争力的基准，不支持“在所有市场、绝大多数时候都应修复”的更强结论。
+\BaselineTable
+\BreadthTable
+
+沪深300的优势覆盖较广：40/41个因子在多数月份胜过其自身A；中证1000为38/41。
+科创50则只有18/41个因子在多数月份胜过A或B，说明组合层面胜B的月份占比并不自动意味着覆盖多数因子。
+季度统计中，沪深300相对A为14/15，纳指、上证50、中证1000均为12/15；科创50相对A和B均只有6/15。
+季度样本更少且截止时间不同，不能只挑较高百分比作为稳定性的证明。
+
+相对收益优势不代表回撤保护。科创50的M6\_q最大回撤约为53.1\%，其A约为51.0\%。
+表\ref{tab:risk}列出原版的绝对风险；图\ref{fig:relative}展示相对优势的阶段性回吐。
+\RiskTable
+\begin{figure}[htbp]
+\centering\includegraphics[width=.95\linewidth]{05_相对净值路径.png}
+\caption{共同起点下M6\_q相对A、B的财富比值减1。纵轴下行表示相对落后，不等于M6\_q自身一定亏损；黄色区间为2025Q3。}
+\label{fig:relative}
+\end{figure}
+
+\subsection{B、两维M2\_q与六维M6\_q}
+\BridgeTable
+在同一个月上，$R_{\M}-R_B=(R_{\Mtwo}-R_B)+(R_{\M}-R_{\Mtwo})$恒成立，故表\ref{tab:bridge}可作收益差的描述性拆解。
+标普和纳指相对B的绝大部分平均增量，在只使用20日两个属性的M2\_q中已经出现；额外四维在标普略为负贡献，在纳指贡献较小。
+沪深300、上证50、中证1000中，额外四维的平均增量更明显，其中中证1000从M2\_q到M6\_q的增量约为0.088个百分点/月。
+
+然而，多数市场的平均增量为正不等于六维被证明必需。
+原版相对M2\_q在5/6市场平均更好，但M2\_q在标普、纳指、科创50的月胜率仍超过原版50\%；部分平均收益差可能由少数幅度较大的月份贡献。
+同时，B到M2\_q存在第\ref{sec:B}节所述的多项共同变化，不能把表中两列分别解释为两个已独立识别的因果效应。
+
+\subsection{全部结构干预}\label{sec:ablations}
+\AblationTable
+\textbf{配方方向。}冻结2022年前平均有效系数，在沪深300、上证50、中证1000的平均月收益低于原版；标普、纳指、科创50的平均值并未降低。
+将冻结配方重新缩放到当期原版总强度，以排除历史正负抵消造成“配方更弱”的部分影响，仍呈现类似市场差异。
+全部反向在五市场平均更差，尤其沪深300；标普为例外。
+这些干预支持方向具有经济后果，但不支持动态配置在所有市场都提供明确增量。
+
+\textbf{维度与融合。}只保留最强一维并维持原版总强度，或保留方向而均分权重，均没有跨市场一致的优势。
+仅流动性三维在三个市场平均更好、三个更差；仅波动率三维在科创50平均更好，在其他五个市场更差。
+因此六维是一种可保留的折中，尚不是经独立验证的唯一最优结构。
+
+\textbf{更新频率。}保持126日信号与相同交易限制，只改月、周、日更新，这三种更频繁版本均在5/6市场平均低于季度版；上证50例外。
+例如每日更新相对原版在纳指、沪深300、中证1000的月均差分别约为$-0.300$、$-0.285$、$-0.222$个百分点。
+将已执行路径当日费用加回后，原版优势几乎不变，说明样本内差距主要不能由手续费解释。
+该费用加回是同一路径的诊断，不是重新求解零费用账户。
+
+\textbf{记忆与强度。}把126日观察期缩至63日，六市场平均均更差；延长到252日，四市场更差、两市场略好。
+将$\lambda$减半为0.25，六市场平均均更差；增至1，四市场略高、两市场更低。
+这些结果不等价于证明126日和0.5恰为全局最优，更不能从微小正差中挑一个未经后续检验的新版本。
+
+\textbf{缺失处理。}126日窗口内忽略缺失影子值、要求至少101个有效值，所得平均月差约在$-0.015$至$+0.004$个百分点之间。
+这未显示原版优势主要由季度末填零约定驱动，但仍未恢复缺失日的真实收益。
+
+在3个月分块并校正102项比较的主设定下，没有一项同时区间排除0。
+6个月块的敏感性设定有三项负差区间排除0：沪深300的反向与每周更新，以及上证50的方向等权；没有正向改进通过。
+因此上述“5/6市场更好”等主要属于描述性机制证据，而非已确认的普适规律。
+
+\subsection{排序保留、特征冗余与强度饱和}
+\MechanismTable
+在每月首个交易日抽样，原版与A的分数秩相关约0.973--0.978，理想目标名单重合约83\%--85\%，真实持仓只数重合约50\%--53\%。
+这些结果与有界乘数保留较多原排序信息的结构相符，同时说明实际持仓变化远大于单看分数相关可能给人的印象。
+退出上限使账户带有历史记忆，是可能机制之一；本轮没有改变该上限来识别其独立贡献。
+
+六个风格属性的平均截面相关矩阵具有明显冗余。
+若相关矩阵特征值为$\nu_1,\ldots,\nu_6$，定义诊断有效维数
+\begin{equation}
+ d_{\mathrm{eff}}=\frac{(\sum_k\nu_k)^2}{\sum_k\nu_k^2}.\label{eq:effectivedim}
+\end{equation}
+六市场的月首日该统计时间平均约为1.84--2.47。
+这度量特征冗余，不是对投资收益风险的独立押注数的估计；不能据此声称有六份独立分散化收益。
+
+更重要的是，评估期内$G_t=1$的交易日比例约为93.4\%--100\%，且没有一天六个原始季度系数全部为0。
+结合命题\ref{prop:saturation}，M6\_q主要在选择修复配方的方向和比例，而不是频繁决定停止修复。
+这指出一个明确的研究缺口：独立、可验证的修复必要性判断。
+
+\subsection{2025Q3案例与预设改进候选}
+2025Q3并非所有市场共同失效：沪深300在三个月都胜过A，平均月增量约$+0.711$个百分点；中证1000三个月都落后A，平均月增量约$-0.845$个百分点。
+中证1000该季度首日的三个流动性有效系数约为$-0.245,-0.267,-0.129$，短中期波动率系数也以负值为主。
+事后该季度六条高侧减低侧影子收益差的累加却全部为正，约为$+2.0$至$+4.7$个百分点，显示此前偏低风格的延续假设遭遇反转。
+沪深300当时三个流动性系数已为正，因此同一规则面对同一季度并未产生相同结果。
+
+可以用$u_{k,\tau_c}\sum_{t\in c}\tilde d_{kt}$检查方向是否与后续影子差一致，但该值只是事后线性代理。
+实际排名、持仓演化与复利均为非线性，不能把这些代理相加当作真实账户利润的严格归因。
+本例使用未来已实现收益来解释历史失败，不将其倒填进当时决策。
+
+式\eqref{eq:shrink}的预设候选没有改善总体表现：六市场同期平均月增量为$-0.0289$个百分点，只有两个市场均值为正。
+3个月块95\%区间为$[-0.0665,+0.0097]$，6个月块为$[-0.0719,+0.0165]$个百分点。
+本文据此不推荐替换原版，也不在观察结果后再搜索多个混合比例并把最优者称为预设检验成功。
+
+\section{讨论与局限}\label{sec:limits}
+\textbf{第一，模型简单不等于未经选择。}
+M6\_q没有需拟合未来标签的参数，但维度集合、窗口、尺度、截断、季度频率和修复强度都属于人为设计。
+已有历史被多轮查看，本轮预先固定干预只能限制新增实验中的选择，不能消除先前研究选择偏差。
+真正的确认性证据需要在冻结方案之后，使用未参与任何方案挑选的新日期数据。
+
+\textbf{第二，输入信号是代理，而非目标函数。}
+影子账户采用高/低二元条件修复，实际M6\_q采用连续风格融合。
+影子收益差并不直接等于实际连续修复收益；高侧优于低侧也不推出高侧优于A。
+本方法没有优化组合预期收益、没有求解带风险约束的最优权重，也没有显式估计修复失败的概率。
+
+\textbf{第三，统计样本有限且相关。}
+相邻126日均值高度重叠，41个因子共享大量股票，六市场也受到共同冲击。
+同步块bootstrap和多重校正缓解部分问题，但不解决非平稳性、样本短缺或已知历史上的反复研究。
+月度优势与季度优势应同时报告，不能根据结果改变评价周期。
+
+\textbf{第四，执行真实性与经济归因仍有限。}
+本轮保持既有交易资格、费用和估值约定，并验证精确重放；没有独立重建全部原始成分历史。
+固定费用没有刻画随订单规模变化的市场冲击，也没有验证实际资金容量。
+尚未完成行业、规模、股票动量及全部Barra风格共同控制下的收益归因，不能将所有增量称为独立择时alpha。
+
+\textbf{第五，存在市场异质性与关闭机制缺口。}
+动态配方在若干中国市场更有描述性增量，在标普和科创50则缺少稳定胜A的证据。
+未来可研究在保留慢速配方的同时，单独估计修复相对A的必要性，再控制总强度。
+但触发器必须仅使用当时已结算的信息，阈值与市场分类须事先固定，不能根据本表为六市场各挑历史赢家。
+
+\section{结论}
+M6\_q可以被完整概括为以下可执行链条：固定风格修复影子账户的高低收益差，经过126日历史平均、扩展90\%分位数缩放、单维截断、季度冻结和$\ell_1$归一化，形成每日股票风格倾斜，再乘入保留原方向的因子分数，并通过受约束的连续账户执行。
+方法的明确保护是乘数有界与分数符号保留，而非收益或回撤的保证。
+
+现有历史支持保留M6\_q作为简单、可解释的比较基准，但未证明六维结构在所有市场都必需，也未找到可确认替换原版的统一改进。
+相对B，它增强了连续多维配置能力，却没有保留同等直接的“相对A是否值得修复”检验。
+将配方选择与修复必要性判断分离，是由本轮机制分析提出、仍需新数据验证的研究方向。
+
+\clearpage
+\appendix
+\section{参数、命名与实现边界}
+\begin{table}[htbp]
+\centering\small
+\caption{M6\_q完整参数清单}\label{tab:parameters}
+\begin{tabularx}{\linewidth}{lX}
+\toprule 参数 & 原版定义\\\midrule
+风格属性 & 成交金额均值、收盘收益标准差，各5、20、60日\\
+股票特征截止 & 决策日前一交易日收盘；标准差分母$L-1$\\
+截面标准化 & 合格且有效股票内平均秩，缩放至$[-1,1]$；无法排名置0\\
+影子规则 & 每个风格高/低侧二元修复，条件为$x>0$或$x<0$\\
+影子修复乘数 & 满足条件乘1.5，否则乘1；每条路径连续持仓\\
+收益信号 & 高、低影子组的41因子平均日净收益之差\\
+缺失影子值 & 对齐市场日历后填0；不前向填充收益标签\\
+动量窗口与滞后 & 126交易日，最近使用$t-2$的收益差\\
+历史尺度 & 每市场每维度$|m|$扩展90\%分位数，至少250个有效均值\\
+原始系数 & $\clip(m/q,-1,1)$；无效或非正尺度时置0\\
+更新频率 & 自然季度首个信号交易日冻结；无额外指数平滑\\
+归一化 & 除以$\max(1,\sum_k|\bar w_k|)$\\
+实际修复 & $S=A(1+0.5g)$，$g=\sum_k u_kx_k$\\
+持仓目标与上限 & $K_m=\lceil0.2N_m\rceil$；$D_m=\lceil0.1K_m\rceil$\\
+费用与交易时间 & 买入5bp、卖出15bp；开盘成交、下一开盘估值\\
+组合统计 & 41因子日收益等权平均后复利\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+方法名中的\code{q}表示季度更新，不应与公式中的尺度$q_{kt}$混淆。
+历史目录中的“M6”有时指每日更新并做21日指数平滑的版本：其代码对应\code{m6_s}，平滑使用\code{ewm(span=21, adjust=False)}。
+\textbf{本文只定义\code{m6_q}；它不含这一指数平滑步骤。}
+M2\_q仅保留20日两个维度，M6\_state、M6\_cross以及后续卡尔曼等方法均属于其他策略，不属于本文原版。
+先前发现的M6\_state训练标签跨界问题也不被作为原生M6\_q的收益证据；原生M6\_q不读取该模型的参数或目标标签。
+
+数值实现中，原始风格排名及股票倾斜存在float32保存环节。
+本轮重放原版时读取保存的原生$g$；独立双精度重算与缓存的最大差约为$2.98\times10^{-8}$。
+若要求逐笔排名完全一致，尤其在接近并列时，应保留相同的转换、资产顺序与稳定排序，而非仅追求公式表面一致。
+所有因子分数退化、交易受阻、成员退出及现金不足的边界行为以执行器为准。
+
+\section{17种干预的精确定义}
+\small
+\begin{longtable}{p{.27\linewidth}p{.65\linewidth}}
+\caption{预先固定的对照集合}\label{tab:controls}\\
+\toprule 干预 & 定义\\\midrule\endfirsthead
+\toprule 干预 & 定义（续）\\\midrule\endhead
+\bottomrule\endfoot
+M2\_q & 仅保留liq20、vol20原始系数，其余置0，重新按$\max(1,\ell_1)$归一化。\\
+仅流动性／仅波动率 & 分别保留对应三个原始系数，并重新归一化；这是两项干预。\\
+最强一维 & 保留原版有效总量$G$，全部分配给原始$|w|$最大的维度，保留其符号；并列取固定维度顺序中最先者。\\
+方向等权 & 保留原版$G$与各非零维度符号，把$G$等分至非零维度。\\
+全部反向 & 将原版有效向量取负。\\
+冻结历史平均 & 使用各市场在线起点至2022年6月底有效向量$u$的日均值，之后永久冻结。\\
+历史方向＋当前强度 & 将历史平均向量归一到$\ell_1=1$，乘原版当期$G$；历史向量为零时置零。方向包含符号与相对比例。\\
+月／周／日更新 & 维持126日信号与原分位尺度，分别取月首、周首或每日原始系数；周以周一开始，无额外平滑。这是三项干预。\\
+63日／252日观察 & 替换126日均值窗口，尺度仍要求250个该窗口的有效均值；历史不足时逐维回退至原版当日126日信号，再季度冻结。这是两项干预。\\
+强度减半／加倍 & 原版配方不变，将$\lambda$改为0.25或1.00；不改变退出上限或资金杠杆。这是两项干预。\\
+25\%静态收缩 & $0.75u_t+0.25u^{\rm static}$；混合后不再归一化；只测试这一个混合比例。\\
+缺失值不填零 & 126个交易日窗口忽略缺失影子值，最少101个有效值；其余尺度、截断和季度规则不变。\\
+\end{longtable}
+\normalsize
+科创50的252日版本在干预开始后有33个交易日尚不能形成所需尺度，触发预设回退；季初使用的回退配方仍会被持有至该季度结束。
+回退使这一版本在早期不是纯252日策略，解释结果时必须保留这一条件。
+
+\section{代码映射、数据证据与复现}
+本文方法以实际运行代码为准，而非仅依据历史说明文件。
+以下相对路径均相对于项目根目录；完整输入文件的SHA-256记录在论文清单中。
+\begin{longtable}{p{.33\linewidth}p{.59\linewidth}}
+\caption{公式与实现的对应关系}\label{tab:codemap}\\
+\toprule 组件 & 文件及入口\\\midrule\endfirsthead
+\toprule 组件 & 文件及入口（续）\\\midrule\endhead
+\bottomrule\endfoot
+风格原始属性与排名 & \path{possible_dir/b_ml_v2/raw_features.py}；\path{possible_dir/v5_long/raw_features.py}；\path{src/factor_repair/research_data.py} 中的 \code{cross_rank}。\\
+原因子方向与B选择 & \path{scripts/run_unified_study.py} 中的 \code{freeze_directions}、\code{choose_operations}。\\
+高／低侧固定影子 & \path{possible_dir/b_ml_v2/shadow.py} 与 \path{possible_dir/v5_long/shadow.py}。\\
+影子收益差与日历 & \path{possible_dir/v5_long/style_model.py} 中的 \code{spreads}、\code{market_table}。\\
+动量、尺度与冻结 & \path{possible_dir/v5_long/momentum.py} 中的 \code{momentum_weights}、\code{hold_quarterly}。\\
+倾斜与保存 & \path{possible_dir/v5_long/style_model.py} 中的 \code{tilt}；\path{possible_dir/v5_long/train.py} 中的 \code{write_tilts}。\\
+交易执行 & \path{src/factor_repair/execution.py}；经原始结果验证的研究执行器为 \path{possible_dir/v23_rank_quality/research_engine.py}。\\
+本轮干预与统计 & \path{possible_dir/m6_explained/research.py}、\path{possible_dir/m6_explained/analyze.py} 和 \code{protocol.json}。\\
+本论文生成 & \path{possible_dir/m6_explained/paper.tex}、\path{possible_dir/m6_explained/build_paper.py}。\\
+\end{longtable}
+
+本轮六市场A、B、M6\_q的因子逐日净收益及组合收益、换手、费用、现金与陈旧估值权重，均与原保存记录精确一致，最大误差为0。
+126日均值与季度权重另行独立重算，通过浮点精度核对；原有18项M6\_q月胜率比较也全部一致。
+所有干预启动时现金与持仓克隆误差为0，正常主动退出没有超过规定上限。
+信息截止扰动、账户复制与修复边界的三个测试通过。
+
+该审计说明重放与原实现一致，不等同于对市场可交易性或未来收益的全面保证。
+已有结果不在论文构建过程中重新拟合或筛选。论文构建只读取冻结的统计表，自动生成表格并核对哈希。
+
+\begin{quote}\small\ttfamily
+.venv/bin/python possible\_dir/m6\_explained/test\_research.py\\
+.venv/bin/python possible\_dir/m6\_explained/research.py --resume\\
+.venv/bin/python possible\_dir/m6\_explained/analyze.py\\
+.venv/bin/python possible\_dir/m6\_explained/build\_paper.py
+\end{quote}
+最后一条命令需要本地XeLaTeX。编译辅助文件写入临时目录，不覆盖旧图文报告。
+论文PDF、输入与输出哈希清单分别保存为\code{results/M6_q_方法论文.pdf}与\code{results/paper_manifest.json}。
+完整日账户及政策路径位于\path{runs/m6_explained/<market>/}；逐市场表现、干预差、置信区间与因子覆盖位于本目录\code{results}下的CSV文件。
+
+\begin{thebibliography}{9}
+\bibitem{moskowitz2012}
+Moskowitz, T. J., Ooi, Y. H., and Pedersen, L. H. (2012).
+Time Series Momentum. \emph{Journal of Financial Economics}, 104(2), 228--250.
+作者所属机构条目：\url{https://research.cbs.dk/en/publications/time-series-momentum}；
+原始数据说明：\url{https://www.aqr.com/Insights/Datasets/Time-Series-Momentum-Original-Paper-Data}.
+
+\bibitem{ehsani2022}
+Ehsani, S., and Linnainmaa, J. T. (2022).
+Factor Momentum and the Momentum Factor. \emph{The Journal of Finance}, 77(3), 1877--1919.
+\url{https://doi.org/10.1111/jofi.13131}.
+工作论文与出版信息：\url{https://www.nber.org/papers/w25551}.
+
+\bibitem{falck2020}
+Falck, A., Rej, A., and Thesmar, D. (2020).
+Is Factor Momentum More than Stock Momentum? arXiv:2009.04824.
+\url{https://arxiv.org/abs/2009.04824}.
+\end{thebibliography}
+
+\end{document}

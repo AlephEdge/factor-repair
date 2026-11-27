@@ -1,0 +1,90 @@
+{
+  "purpose": "Source ledger for appendices B and C; existing results only.",
+  "generated_assets": [
+    "appendix_tables.tex",
+    "figure_persistence.tex",
+    "figure_strength_sensitivity.tex"
+  ],
+  "sources": [
+    {
+      "path": "possible_dir/\u8865\u5145\u5b9e\u9a8c/01_\u6700\u5927\u4fee\u590d\u529b\u5ea6/README.md",
+      "sha256": "b29492f805b3b52c58cfd89b9f26f193630d7258a11c0d2b98fec26b2fb6fc34"
+    },
+    {
+      "path": "possible_dir/\u8865\u5145\u5b9e\u9a8c/01_\u6700\u5927\u4fee\u590d\u529b\u5ea6/protocol.json",
+      "sha256": "bef3cc70648313ab9875b1e1b5434b8690b2f01fc1b7022d499f56146c59eadd"
+    },
+    {
+      "path": "possible_dir/\u8865\u5145\u5b9e\u9a8c/01_\u6700\u5927\u4fee\u590d\u529b\u5ea6/replay.py",
+      "sha256": "95e66f3eab423386ee5baafe6aaff8351460c02578e498a653d74b040fd8e744"
+    },
+    {
+      "path": "possible_dir/\u8865\u5145\u5b9e\u9a8c/01_\u6700\u5927\u4fee\u590d\u529b\u5ea6/report.py",
+      "sha256": "029525753233603728aa780a6d088f0619958f927fecb98343be28ba1c63c533"
+    },
+    {
+      "path": "possible_dir/\u8865\u5145\u5b9e\u9a8c/01_\u6700\u5927\u4fee\u590d\u529b\u5ea6/results/strength_summary.csv",
+      "sha256": "0b1ae0d06fe3a86589d2f32c93ad09ce1bd28b0367ff85bc399cf4575b6cc600"
+    },
+    {
+      "path": "possible_dir/\u8865\u5145\u5b9e\u9a8c/01_\u6700\u5927\u4fee\u590d\u529b\u5ea6/results/factor_results.csv",
+      "sha256": "b3f7a2b4a0bf32a9e345d7d58d7073304d2c15babbc881e373051ad0d4a8a02c"
+    },
+    {
+      "path": "possible_dir/\u8865\u5145\u5b9e\u9a8c/01_\u6700\u5927\u4fee\u590d\u529b\u5ea6/results/validation.json",
+      "sha256": "6b1df570b63398c22f484bde8dcb49e1e77306afbca3364304bb2cbb39f1a997"
+    },
+    {
+      "path": "possible_dir/persistence/README.md",
+      "sha256": "62f747653d901dcfc9994f7d1582bcc0b8223f50c10516b8f72e8c747b75955b"
+    },
+    {
+      "path": "possible_dir/persistence/analysis.py",
+      "sha256": "e737319f2f97ac614a1668afa9a816d467ba9329e7ebf4db9e7e67ea363f07a7"
+    },
+    {
+      "path": "possible_dir/persistence/diag_liquidity_only.py",
+      "sha256": "5e5ee5b0525a56f22a500d66ea5e96795f44bc232e14ab98468bdd3413170a52"
+    },
+    {
+      "path": "possible_dir/persistence/results/lookback_horizon.csv",
+      "sha256": "282bdd8943d2c9db2dc92aa197bb04c9efedcff0d4f292157fba74feed8e44e0"
+    },
+    {
+      "path": "possible_dir/persistence/results/decay.csv",
+      "sha256": "19a8a762fa83885e2601f6b25603f7d35f7be741573b687d12de4c5b8263732e"
+    },
+    {
+      "path": "possible_dir/persistence/results/monthly_acf.csv",
+      "sha256": "b782afcda26804a88d4b34561f3d2bab18fd54db0fd5dca41af98ee0895dc6b5"
+    },
+    {
+      "path": "possible_dir/persistence/results/quarter_runs.csv",
+      "sha256": "333107c9c7bc70e887ce7ed0cf9800e0ab3a044a2bfbc0e6299d53c0cd36bf2c"
+    },
+    {
+      "path": "possible_dir/persistence/results/trend_age_strength.csv",
+      "sha256": "d6552345c74e8b43e1b1a69fff9cd2346068b1d72b18c31066b0aeda03a6b209"
+    },
+    {
+      "path": "possible_dir/persistence/results/trend_age_strength_by_period.csv",
+      "sha256": "50c509768142c1734df09f630f175f358e3b7f9399c2675b1dd99e21efd7c5bf"
+    },
+    {
+      "path": "possible_dir/persistence/results/diag_liquidity_only.csv",
+      "sha256": "38e0533ec67f2c0e9f36f7851e3a3a680f2c9213221837135b68f263340e199e"
+    },
+    {
+      "path": "possible_dir/m6_explained/results/summary.csv",
+      "sha256": "b837a75ce4347bfb8a7fbb76ba51a0449d797f08bd051c208598552e4882a19d"
+    }
+  ],
+  "notes": [
+    "Strength changes only deployed score amplitude; original evidence and decisions remain fixed.",
+    "Strength return aggregation is a mean of six initially equal local wealth paths, without FX conversion.",
+    "Persistence grid standardizes each market and then pools pairs before Spearman correlation.",
+    "Implemented null shifts are drawn independently inside the market loop: cross-market alignment is not preserved.",
+    "Grid uses 300 shifts per cell; decay uses 100. Thresholds are exploratory and not multiplicity-adjusted.",
+    "The 126-session lookback is only approximately two quarters; holdings and stock ranks continue changing daily."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "market": "csi1000",
+  "max_native_net_error": 0.0,
+  "clone_error": 0.0,
+  "max_exit_excess": 0,
+  "methods": [
+    "A",
+    "B",
+    "M6_q",
+    "B_1Q",
+    "B_4Q",
+    "B_settlement_2Q",
+    "M6_semiannual",
+    "M6_full_2018",
+    "M6_full_2019",
+    "M6_zero_2019"
+  ],
+  "activation": "2022-07-01",
+  "anchors": {
+    "B_1Q": "B",
+    "B_4Q": "B",
+    "B_settlement_2Q": "B",
+    "M6_semiannual": "M6_q",
+    "M6_full_2018": "M6_q",
+    "M6_full_2019": "M6_q",
+    "M6_zero_2019": "M6_q"
+  },
+  "seconds": 101.69377508299658,
+  "daily_sha256": "a0ecd981ef49ddb335d20e1daac5892cc7959ce2c4fe5922785dc6b10ccadeda",
+  "script_sha256": "83395d9573d8e9812efd0a9077d27900f6c6c72ec61465e8dde3b1a31c44af67"
+}
