@@ -1,0 +1,173 @@
+\documentclass[UTF8,a4paper,12pt,fontset=none]{ctexart}
+\usepackage[margin=21mm,top=20mm,bottom=20mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf]
+\setCJKmainfont{Hiragino Sans GB.ttc}[Path=/System/Library/Fonts/,FontIndex=0,BoldFont={Hiragino Sans GB.ttc},BoldFeatures={FontIndex=2}]
+\setCJKsansfont{Hiragino Sans GB.ttc}[Path=/System/Library/Fonts/,FontIndex=0,BoldFont={Hiragino Sans GB.ttc},BoldFeatures={FontIndex=2}]
+\usepackage{amsmath,booktabs,tabularx,array,xcolor,setspace,fancyhdr,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[unicode,colorlinks=true,linkcolor=teal!60!black,urlcolor=teal!60!black]{hyperref}
+\definecolor{ink}{HTML}{203E48}
+\definecolor{accent}{HTML}{137D86}
+\definecolor{pale}{HTML}{EEF7F6}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{accent}M6\_q｜方法说明}
+\fancyhead[R]{\small\color{gray}QuantAleph}
+\fancyfoot[C]{\small\color{gray}\thepage\ / 4}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\heading}[2]{\vspace*{3pt}{\color{accent}\small #1}\par{\color{ink}\fontsize{23}{29}\selectfont\bfseries #2}\par\vspace{5pt}}
+\newcommand{\sub}[1]{\par\vspace{5pt}{\large\bfseries\color{ink}#1}\par}
+\newcommand{\note}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\smalltext}[1]{{\small\color{gray}#1}\par}
+\begin{document}
+
+\heading{01｜先建立直觉}{M6\_q到底怎么修复因子}
+原始因子可以看成一张\textbf{股票评分表}：分数越高，越想买。
+M6\_q保留这张评分表，再根据近期有效的股票风格，给每只股票的分数乘上一个调整系数。
+
+\note{它先观察：\textbf{过去半年，偏向哪类股票的修复方式更有效？}\par
+再将这种偏好带入本季度，每天调整原来的股票排序。}
+
+\begin{center}
+\begin{tikzpicture}[
+ box/.style={draw=accent!45,fill=pale,rounded corners=3pt,text width=3.1cm,minimum height=1.45cm,align=center,font=\small},
+ arr/.style={-{Stealth[length=2mm]},thick,accent}]
+\node[box] (a) {模拟两种修复\\比较偏高与偏低};
+\node[box,right=.38cm of a] (b) {查看过去半年\\判断方向与强弱};
+\node[box,right=.38cm of b] (c) {季初合成配方\\本季度保持不变};
+\node[box,right=.38cm of c] (d) {每天调整分数\\按交易限制换股};
+\draw[arr] (a)--(b);\draw[arr] (b)--(c);\draw[arr] (c)--(d);
+\end{tikzpicture}
+\end{center}
+
+\sub{它观察两类属性，各看三个时间尺度}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+股票属性 & 看什么 & 看多长时间\\\midrule
+流动性 & 平均成交金额，反映成交活跃程度 & 5日、20日、60日\\
+波动率 & 每日涨跌有多剧烈 & 5日、20日、60日\\
+\bottomrule
+\end{tabularx}
+两类属性乘三个尺度，共六个维度。这里的5、20、60日用于描述\textbf{股票的样子}；判断修复效果时，六个维度都看过去126个交易日，约半年。
+
+\sub{“影子账户”就是两份模拟对照}
+以20日成交额为例，复制原来的因子账户：一份对成交额处于上半区的股票，把原分数乘1.5；另一份对下半区股票这样处理。其余分数不变。
+
+两份账户都按相同的交易限制和费用运行，比较每天谁表现更好。对六个维度各做一次，就得到六对模拟账户。每个方向的成绩取41个因子账户日收益的平均。
+
+\smalltext{它比较的是“偏高风格的修复”与“偏低风格的修复”，不是直接比较两堆股票的涨跌。模拟账户不占实际资金；六个维度也不是六份股票仓位。}
+
+\newpage
+\heading{02｜从历史成绩到本季配方}{方向怎么定，力度怎么定}
+
+\sub{先比较哪一侧持续占优}
+每天用“偏高风格账户的收益”减去“偏低风格账户的收益”，再对过去126个交易日取平均。
+\textbf{结果为正，就偏向高风格；为负，就偏向低风格。}
+使用的收益最晚截至决策日前两个交易日，避开尚未可靠结算的信息。
+
+\sub{再判断这次优势算不算强}
+不同维度的收益差大小不同，不能直接拿来比较。
+M6\_q为每个维度找一把自己的“历史尺子”：将过去算出的半年平均收益差取绝对值，用其90\%分位数作参照。可以理解为：大约90\%的历史值不超过这把尺子。
+
+用当前平均收益差除以这把尺子，得到原始系数。超过1按1处理，低于$-1$按$-1$处理。
+正负表示方向，大小表示相对历史的强弱，\textbf{不是预测正确的概率}。
+
+\sub{最后把六个方向合起来}
+六个系数的绝对值加起来，如果超过1，就一起按比例缩小到总和为1；如果不足1，就保持原样。
+这样既允许多个方向共同作用，也限制整个配方的总力度。
+每个季度首个交易日确定配方，季度内保持不变。
+
+\note{\textbf{真实例子：沪深300，2023年4月3日}\par
+过去半年，偏低20日成交额的模拟修复，平均每天比偏高一侧好约0.045个百分点。
+因此这一维度偏向\textbf{低成交额}：原始系数约为$-0.83$，与其他五维一起缩放后，约为$-0.267$。}
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+当季的有效配方 & 5日属性 & 20日属性 & 60日属性\\\midrule
+成交金额 & $-0.275$ & $-0.267$ & $-0.310$\\
+波动率 & $-0.016$ & $-0.089$ & $-0.042$\\
+\bottomrule
+\end{tabular}
+\end{center}
+这份配方整体偏向\textbf{成交不那么活跃、波动较小}的股票。表中数值是配方系数，经过四舍五入，不是资金比例，也不表示做空。
+
+\smalltext{实现细节：历史尺子使用不断扩展的历史，至少需要250个有效的半年均值；历史不足或尺子为零时，该维度先记0。原实现对缺失的影子日收益差填0。上述例子的126日窗口为2022年9月21日至2023年3月30日。}
+
+\newpage
+\heading{03｜把配方用到股票上}{原来的排名怎样被改变}
+每天重新查看每只股票的六项属性，将它们在同市场股票中的排名放到$-1$至1之间：高风格接近1，低风格接近$-1$。
+再按上一页的六个系数加权相加，得到这只股票的\textbf{风格倾斜分数}。正值表示这份配方更偏好它，负值表示较不偏好。
+
+只需要记住这一条计算：
+\begin{equation*}
+ \text{新分数}=\text{原分数}\times\bigl(1+0.5\times\text{风格倾斜分数}\bigr)
+\end{equation*}
+风格倾斜分数在$-1$至1之间，所以原分数的乘数始终在\textbf{0.5至1.5}之间。它能够改变相近股票的名次，同时保留原分数的正负号。
+
+\sub{沿用上一页“偏低成交额、低波动”的配方}
+下面两只股票是为了说明计算而设的\textbf{教学例子}，不是实际回测记录。
+假设甲的六项风格排名都接近$+0.8$，乙都接近$-0.8$，那么这份负方向配方给甲的倾斜约为$-0.8$，给乙约为$+0.8$。
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+股票 & 原分数 & 风格倾斜 & 调整乘数 & 新分数\\\midrule
+甲：活跃、波动大 & 0.90 & $-0.80$ & 0.60 & 0.54\\
+乙：较冷清、波动小 & 0.75 & $+0.80$ & 1.40 & 1.05\\
+\bottomrule
+\end{tabular}
+\end{center}
+原来甲排在乙前面，修复后乙排在甲前面。\textbf{这就是因子修复实际改变的东西：买股顺序。}
+1.05只是新评分，不是105\%的收益率。对于原本的负分，乘数变大会让它更负，不能把“乘数大”一概理解为加分。
+
+\sub{排名变了，也要按交易限制慢慢换}
+沪深300账户的目标是持有排名较好的60只股票，每天最多主动退出6只排名较弱的旧持仓，再补入新股票。强制退出、停牌、涨跌停和现金限制仍按原规则处理。
+这里10\%限制的是\textbf{主动退出股票的只数}，不是当天全部成交金额。
+
+\note{\textbf{季度不变的是配方，天天变化的是股票。}\par
+原因子评分、股票属性每天更新，所以修复后的排名和实际交易也会每天变化。每个市场有自己的配方，市场内的41个因子共用它，但保留各自的评分和账户。}
+
+\newpage
+\heading{04｜放回原来的研究问题}{它比B多做了什么，还缺什么}
+
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+ & 原来的B & M6\_q\\\midrule
+看哪些属性 & 20日成交额、20日波动率 & 两类属性各取5、20、60日\\
+怎样形成配方 & 四种修复中选一种，或不修复 & 六个方向按历史强弱共同组合\\
+怎样改分数 & 满足条件乘1.5，否则不变 & 根据风格排名连续调整\\
+何时改配方 & 每季度 & 每季度\\
+判断依据 & 候选修复是否胜过A & 同一维度偏高、偏低谁更好\\
+\bottomrule
+\end{tabularx}
+
+B看最近两个完整季度：哪种修复相对A增益最大，就选哪种；都没有正增益，就回到A。
+M6\_q则允许“偏低成交额”和“偏高波动率”等方向同时存在，并区分股票风格程度的高低。
+\textbf{它新增的是更细的多维组合；季度更新本来就是B已有的做法。}
+
+\sub{为什么是六个，而不是两个或更多}
+这六个维度是把B原来的两类属性，扩展到短、中、长三个观察尺度。这样可以减少对单一20日窗口的依赖，但\textbf{没有证据证明必须恰好使用六个}。
+现有对照中，额外四维在上证50、中证1000等市场的平均收益增量更明显，在美股的增量较小。六个维度也彼此相关，不能当成六份独立的判断。
+
+\sub{最值得注意的缺口：它没有直接回答“该不该修复”}
+“偏高修复比偏低修复好”，不代表“偏高修复比A好”。两种修复都可能落后A，其中仍会有相对较好的一种。
+B保留了直接检查相对A增益的步骤；M6\_q没有同等明确的“不修复”条件，实测配方总强度也几乎一直处于上限。
+
+\note{因此，M6\_q主要解决的是\textbf{往哪边修复、怎样混合修复方向}。
+对于\textbf{什么时候应减弱或停止修复}，它还不是一个完善的诊断器。}
+
+\sub{目前的结果支持保留它，但不支持把它当成万能规则}
+2022年7月至2026年4月的46个完整月中，六个市场相对B的月胜率为54.3\%至67.4\%。
+但标普500和科创50相对A的月胜率都只有45.7\%。它在部分市场很有帮助，在另一些市场的优势仍不明确。
+
+\smalltext{本文只解释当前方法，沿用现有已核对的实验结果，没有重新挑选参数。这段历史已被多轮研究查看，不能视为新的未见测试集。M6\_q名称中的q表示季度；本文不讨论其他M6变体。}
+
+\end{document}

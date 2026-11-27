@@ -6,6 +6,8 @@
 
 面向第一次了解项目的读者，可以直接打开[项目介绍幻灯片](slides/project-introduction/index.html)。
 
+季度修复论文的六市场结果、M6 实现、附录图表和复现代码见[论文实验目录](possible_dir/README.md)。
+
 ## 方法
 
 完整方法输出记为 `F`，主比较始终是：

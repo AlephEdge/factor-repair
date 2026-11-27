@@ -1,0 +1,77 @@
+{
+  "sources": {
+    "revision_reproducibility/mechanisms/static_strength_replay.py": "ea9317a899620963cd6cc57c61a92b3ec19671ac758551dde2edb51edd39f9e8",
+    "revision_reproducibility/mechanisms/static_strength_protocol.json": "bc2f8db7d19e596a36a7fc6bc6c65c74ae3af789a4c6fcd7186da666e3ef463f",
+    "runs/v23_rank_quality/cache/star50/manifest.json": "663aeda6fa6b2b5b5b37bba3312a26b603fef9f1f45c99d62e4873afb21dcf6e",
+    "runs/v23_rank_quality/cache/star50/frame.parquet": "b8185fbae82b7d7902390df255452dab57caaf4f72ae333c0bb16bff787b4b81",
+    "runs/v23_rank_quality/cache/star50/ranks.npy": "99089620c400e21516dedc350a798c489b3e3f7cc5a14939e0cfcb45f289fa42",
+    "runs/v23_rank_quality/cache/star50/tilts.npy": "77c243a3ddfa8f9d12cb65c2a585305ef23713925b0d41977b33788e1623c2a5",
+    "runs/v5_long/m6_q/weights.csv": "32c51b2bb652ff8862f34da7139e1c3be5a9b7781eb13c50a53e3a2557d2a01d",
+    "runs/m6_explained/mechanism/star50/daily.parquet": "d95706576cb12de3895ced905371446e795e3a745f88bbebc0f81e6f4e40723b",
+    "possible_dir/v23_rank_quality/research_engine.py": "d0336d434141cf973b9baa3bae3fc28fa78ab41e6aef932f7938137699da66d6",
+    "possible_dir/m6_explained/research.py": "c769f7d0627a6e13edb26e52c3f5f5118281c4f8cd9b2da463acce733f2cf35b",
+    "src/factor_repair/execution.py": "0ba613555be042f309dcac0725e19a8444f22d9f7d78f1077142bdc8ace7f03c",
+    "configs/unified_benchmark.json": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+  },
+  "market": "star50",
+  "methods": [
+    "M6_native",
+    "M6_dynamic_L1",
+    "M6_static_L1",
+    "M2_dynamic_L1",
+    "M2_static_L1"
+  ],
+  "activation": "2022-07-01",
+  "last_order": "2026-04-30",
+  "init": "All methods clone native M6 before activation order.",
+  "static_training_first": "2020-07-24",
+  "static_training_last": "2022-06-30",
+  "static_training_sessions": 469,
+  "static6": [
+    0.23813025789594985,
+    0.3077283468443518,
+    0.37792059413864815,
+    0.051694296479144114,
+    0.016935826920282747,
+    -0.007590677721623417
+  ],
+  "static2": [
+    0.0,
+    0.9478358615183687,
+    0.0,
+    0.0,
+    0.052164138481631185,
+    0.0
+  ],
+  "weight_audit": {
+    "M6_dynamic_L1": {
+      "active_min_l1": 0.9999999999999998,
+      "active_max_l1": 1.0000000000000002,
+      "active_zero_days": 0
+    },
+    "M6_static_L1": {
+      "active_min_l1": 1.0000000000000002,
+      "active_max_l1": 1.0000000000000002,
+      "active_zero_days": 0
+    },
+    "M2_dynamic_L1": {
+      "active_min_l1": 0.9999999999999999,
+      "active_max_l1": 1.0,
+      "active_zero_days": 0
+    },
+    "M2_static_L1": {
+      "active_min_l1": 0.9999999999999999,
+      "active_max_l1": 0.9999999999999999,
+      "active_zero_days": 0
+    }
+  },
+  "native_max_error": 0.0,
+  "clone_error": 0.0,
+  "maximum_exit_excess": 0,
+  "seconds": 3.589330834001885,
+  "outputs": {
+    "coefficients.csv": "2c19ca6caae25d164081afc96ebbf3753b2a29b04f336f56d9863e6aa85f67f9",
+    "daily.parquet": "c852c9d3a3af2edaf788714e4bbbce077a35a8674d72a6b70a06b51fc2bf7609",
+    "factor_daily.parquet": "f1d193366db5e237308b723267ebefd67b19c76d03b32a152861b42564dbd4d3"
+  }
+}

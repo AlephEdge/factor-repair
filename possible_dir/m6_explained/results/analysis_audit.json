@@ -1,0 +1,135 @@
+{
+  "protocol_sha256": "f5a776aecb99aee428452a7b7ae594d86507674ab57095de5282698d1f6d595f",
+  "analysis_script_sha256": "35f25dc9608fbf292b965dd39b8f9cbe75779e79013ccdd14c5bdaf942af1d27",
+  "library_versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.0.6"
+  },
+  "replay_manifests": {
+    "sp500": "a34afcd46a9eb52db1c6804840be6fe8b4b33b191381963ca93a01f0ccb526f6",
+    "nasdaq100": "da77ee0dfdf39c7362a31d4374240dc67fff7fb55ad6076383affb5b2dac889b",
+    "csi300": "e4f9c2fe77fd82a20747c874cd6a51cbb06f017ec86f1da47ba5ca6737ef18bc",
+    "star50": "93eba1c8ec0a15f65895c373f9ee507ba0805dc2cd05ce71be20a7819aab4422",
+    "sse50": "8e764f8568a0b51fd340da9b9697d097bcc719a0bcf781981e93a67c1f6a532f",
+    "csi1000": "024e588baba58a1cd2868aeedd610c122d126a97b021a54b5ae2bcad35d79660"
+  },
+  "primary_window_count": 46,
+  "quarter_window_count": 15,
+  "bootstrap_draws": 100000,
+  "block_lengths": [
+    3,
+    6
+  ],
+  "bootstrap_seed_rule": "20261110 + block length",
+  "simultaneous_contrasts": 102,
+  "baseline_checks": [
+    {
+      "market": "sp500",
+      "reference": "A",
+      "absolute_win_rate_error": 5.551115123125783e-17
+    },
+    {
+      "market": "sp500",
+      "reference": "B",
+      "absolute_win_rate_error": 0.0
+    },
+    {
+      "market": "sp500",
+      "reference": "both",
+      "absolute_win_rate_error": 5.551115123125783e-17
+    },
+    {
+      "market": "nasdaq100",
+      "reference": "A",
+      "absolute_win_rate_error": 0.0
+    },
+    {
+      "market": "nasdaq100",
+      "reference": "B",
+      "absolute_win_rate_error": 0.0
+    },
+    {
+      "market": "nasdaq100",
+      "reference": "both",
+      "absolute_win_rate_error": 0.0
+    },
+    {
+      "market": "csi300",
+      "reference": "A",
+      "absolute_win_rate_error": 0.0
+    },
+    {
+      "market": "csi300",
+      "reference": "B",
+      "absolute_win_rate_error": 0.0
+    },
+    {
+      "market": "csi300",
+      "reference": "both",
+      "absolute_win_rate_error": 5.551115123125783e-17
+    },
+    {
+      "market": "star50",
+      "reference": "A",
+      "absolute_win_rate_error": 5.551115123125783e-17
+    },
+    {
+      "market": "star50",
+      "reference": "B",
+      "absolute_win_rate_error": 0.0
+    },
+    {
+      "market": "star50",
+      "reference": "both",
+      "absolute_win_rate_error": 5.551115123125783e-17
+    },
+    {
+      "market": "sse50",
+      "reference": "A",
+      "absolute_win_rate_error": 0.0
+    },
+    {
+      "market": "sse50",
+      "reference": "B",
+      "absolute_win_rate_error": 0.0
+    },
+    {
+      "market": "sse50",
+      "reference": "both",
+      "absolute_win_rate_error": 5.551115123125783e-17
+    },
+    {
+      "market": "csi1000",
+      "reference": "A",
+      "absolute_win_rate_error": 0.0
+    },
+    {
+      "market": "csi1000",
+      "reference": "B",
+      "absolute_win_rate_error": 0.0
+    },
+    {
+      "market": "csi1000",
+      "reference": "both",
+      "absolute_win_rate_error": 5.551115123125783e-17
+    }
+  ],
+  "output_sha256": {
+    "summary.csv": "b837a75ce4347bfb8a7fbb76ba51a0449d797f08bd051c208598552e4882a19d",
+    "factor_summary.csv": "63537d1a29251b450ed4594a397b67d5961191391614dfd5649db61e0e5c5b06",
+    "window_paths.csv": "4249be4535f48c50f2ed47e70d3c2b82276d717a0dc420b50b6f8436e54e7867",
+    "performance.csv": "62029d5727d174a2014bff4d8ad07976e03ec879501132d27759631e672f0951",
+    "rank_preservation.csv": "9424610bf3d02798c03943c495cfc83ff5889eee9cb034772dfde768a4e44c37",
+    "weight_diagnostics.csv": "ee186cee3831accde5136c918419a8c4654a5a6b33745d2d3d5db9b805d4618d",
+    "style_correlations.csv": "68cbc05ae748b140058b1d963980deeaec4cd346949e9de99387c2fa7709cd68",
+    "paired_inference.csv": "67d07e430a9f9547a5205969c5e22a4e3f6cdb5c30d7756b8b02d9722373fa70",
+    "improvement_primary.csv": "9c91e01af5fc7f13e8e90bad99cf1472801ee65237bc207940434ec774d5606e",
+    "baseline_inference.csv": "2e61783d4a3131e3f817b97a93c2220cf2ff2a255d5d625a451d606dd80f5bc0",
+    "frequency_fee_addback.csv": "d57d0ab68d4f65f9e533a55b6505d2182672c8b68c5fb037a915dba278b46687",
+    "quarter_shadow_diagnostics.csv": "873385848401c68304fc017896391213ac8f082d4a95be325b8b9f937365f905"
+  },
+  "new_temporal_holdout": false,
+  "candidate_chosen_before_new_replay_outcomes": true,
+  "six_markets_independent": false,
+  "forty_one_factors_independent": false
+}

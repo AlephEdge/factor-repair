@@ -1,0 +1,99 @@
+Major revision: native inference, endpoint sensitivity, risk/cost, and benchmark checks
+Prepared 2026-11-22. All work reads existing native accounts; no strategy replay.
+
+Reproduction
+  python revision_statistics.py
+The script accepts --root and --out. statistics_manifest.json hashes every data source and
+records the exact statistical choices. Source code and all CSVs are self-contained outputs.
+The project .venv is required because the bundled Python does not contain pyarrow.
+
+Sources and validation
+- runs/m6_explained/mechanism/<market>/daily.parquet and factor_daily.parquet;
+  native methods A, B, M6_q only. Returns are indexed by ORDER date.
+- possible_dir/m6_explained/results/mechanism/monthly_returns.csv/performance.csv.
+- Every factor-average daily return was matched to the native daily account, and all
+  monthly compounded returns and all18risk/costrows matched archived summaryvalues.
+- Benchmark is the same universe's observed index open-to-next-open return (not the
+  average constituent return), see configs/unified_benchmark.json and research_data.py.
+- Main window July2022--April2026 is46complete ORDERmonths. April orders may settle inMay.
+
+Unified inference
+primary_inference.csv: 3 contrasts(M6-A primary;B-A,M6-B secondary), 6universes plus equal
+universe mean. Same50,000circular-date-draws applied synchronously across allmarketcolumns
+and contrasts, block lengths3and6. Seeds20261122+block. Intervals are percentile bootstrap.
+Pointwise95%; Bonferroni-scaled95%families of18individualmarketcontrasts and3aggregate
+contrasts. Equal-universe aggregation first averages the6concurrentmonthlydifferences.
+Its win rate is the fraction of46months with apositiveaverage, NOT the pooled276marketmonths.
+This endpoint/family declaration is part of a retrospective revision, not preregistration.
+conservative_family_sensitivity.csv retains larger48and8family sizes under the same draws.
+Do not silently replace the paper's old8contrastinterval with the new3contrastinterval.
+Neither family covers earlier strategy/specificationsearch or all supplementary analyses.
+
+Three-month-block aggregate results(pp/month;family3interval):
+M6-A +0.261989 [0.086112,0.436320],pointwise[0.117758,0.403778],win67.3913%.
+B-A +0.093296 [-0.081122,0.261415],pointwise[-0.048788,0.232071],win52.1739%.
+M6-B +0.168692 [0.036019,0.374732],pointwise[0.054274,0.329297],win67.3913%.
+Six-month aggregate family3intervals respectively[.131322,.398898],[-.051976,.223171],
+[.031318,.382820]. Allthreepointestimatesunchanged.
+Under conservative8family,3month aggregate intervals:
+M6-A [.063526,.457996]; B-A[-.106008,.285300];M6-B[.023343,.407609].
+Only CSI300 M6-A excludeszero in the18marketfamily at3months([.080961,.953251]).
+All6 M6-B marketfamilyintervals crosszero; M6-A SP500andSTARalso clearlycrosszero.
+
+Endpoint sensitivity(endpoint_sensitivity.csv)
+STAR45months(throughMar2026):M6-A−.098187;B-A−.052617;M6-B−.045570.
+STAR46months(throughApr2026):M6-A+.019724;B-A−.115284;M6-B+.135007.
+STARApralone:M6-A+5.325679;B-A−2.935280;M6-B+8.260959.
+Equaluniverse45month:M6-A+.210191;B-A+.103348;M6-B+.106843.
+Equaluniverse46month:M6-A+.261989;B-A+.093296;M6-B+.168692.
+EqualuniverseApralone:M6-A+2.592956;B-A−.358993;M6-B+2.951949.
+Thus the aggregate remainspositivewithoutApril, butSTAR's sign reverses.
+
+Deletion sensitivity (descriptive dependent perturbations, not new holdouts)
+leave_year_out.csv drops eachcalendar year2022...2026fromthe46monthlypanel.
+Equaluniverse M6-A range+.21884...+.30772pp/month;
+M6-B range+.09908...+.22860. B-A range+.06027...+.12434.
+2022and2026arepartialcalendar-year segments in the main window; keptmonthcounts40/34/34/34/42.
+leave_universe_out.csv averagesfiveuniverseswithsame46months, excludingeachin turn.
+M6-A range+.20526...+.31309;M6-B+.15213...+.18253;B-A+.03633...+.13501.
+These summaries do not provide independent evidence or adjust for choosing particular deletions.
+
+Risk/cost (risk_cost_table.csv)
+18rows cover A/B/M6 in6markets; annualvol=sampledailySD*sqrt252;MDD includes initialNAV1.
+Turnover is (purchases+sales)/pretradeNAV, beforeaveraging41sleeves; meanfees inbp/day.
+Mean daily two-sidedturnover spans20.0117--21.6106%NAV; fees2.0022--2.1621bp/day.
+The countlimit on voluntarily removednames does not cap dollar turnover or resizingfees.
+M6 annualvol bymarketSP/Nas/CSI300/STAR/SSE/CSI1000:15.2174,18.5922,18.6229,32.7483,
+17.6389,24.0643%; MDDdepth18.6682,17.6236,21.6173,53.0874,25.1552,37.3207%.
+sum_daily_fee_nav_pct is an arithmetic sum of dailyNAV-normalizedexpenses, NOT cumulative
+wealthlost; do notpresent it as an investmentreturn or totalinitialcapitalfee burden.
+
+Additional opening-cost accounting stress
+slippage_strategy_summary.csv and slippage_paired_effects.csv:
+ r_stress(t)=r_native(t)−extra_bp/10000 * native_gross_two_sided_turnover(t), thencompound.
+Uses extra0/5/10/20bp on every tradedunit, ONTOP of original5bpbuys/15bpsells.
+Keeps native holdings, trades, participation andcashconstraintsfixed. It is an accounting
+stress, not a fullslippage/impact/capacitybacktest, and assumes additionalcosts canbepaid.
+Equalinitial-universe cumulative netreturns(%):
+extra_bp   A         B         M6
+0          12.24346  17.25699  26.68719
+5           1.73627   6.25569  14.76061
+10         -7.78813  -3.71427   3.95600
+20        -24.24737 -20.93758 -14.69931
+At20extra bp, mean additionalcost is4.19--4.21bp/day. Absoluteeconomicsarefragileeven
+though pairedadvantageschange littlebecause all3strategieshavenearthe sameturnover.
+Equalmean M6-A .261989→.256149pp/month;M6-B .168692→.164879.
+This stresses implementation economics, not only significance of pairwise relative gains.
+
+Benchmark exposure/regression diagnostic
+benchmark_exposure.csv gives eachstrategy's monthly beta/intercept against same-universe
+rawindexmonthlyreturn. paired_benchmark_adjustment.csv regresseseachmonthlydifference
+on intercept + sameindexreturn.46observations;BartlettNeweyWest HAC lags3and6;covariance
+n/(n−2) correction;normal1.96intervals;no multiplicitycorrection. These are conditional
+index-adjustedintercepts, NOT fullfactoralpha, noindustry/sizeadjustment, no riskfree series.
+OLSlinearitycheck:pairedintercept/beta equalsdifference of correspondingstrategyregressions.
+M6-Abeta changesbyuniverse:−.01317,+.02691,−.04971,+.01420,−.00317,−.04269.
+M6-A3lagHACintercept(pp/month) andinterval:
+SP500 .0263[-.1075,.1601];Nasdaq .2949[-.0407,.6305];CSI300 .5651[.3361,.7941];
+STAR−.0007[-.3265,.3252];SSE50 .3652[.0639,.6665];CSI1000 .3155[.0560,.5750].
+Do not call these multiplicityadjusted; they describe howindexexposure changes the point estimates.

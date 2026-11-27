@@ -1,0 +1,13 @@
+{
+  "legacy_126_63_max_abs_errors": {
+    "liq5": 5.551115123125783e-17,
+    "liq20": 0.0,
+    "liq60": 0.0,
+    "vol5": 5.551115123125783e-17,
+    "vol20": 3.469446951953614e-18,
+    "vol60": 5.551115123125783e-17
+  },
+  "legacy_sample_pairs": 511,
+  "common_quarter_points": 108,
+  "common_month_points": 324
+}

@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "summary_code_sha256": "94b448d0ad3f0ea40662fd3c583de466f352073f40265372ab32020ff8e57fac",
+  "studies": {
+    "v23_rank_quality": "3bcc71e6e921ae66afce8a1889f1b0737458745de5f0238bbe56e955d894af49",
+    "v24_execution_confirmation": "7933817dcdee96267abdcc65142609ea64597d81dac55e322852e5dc329ebc6c",
+    "v25_risk_budget": "6e18ceb0e09a5814c3a6f9cd9e1c4184af01fe24a3cbed864f2d3e28492efde6"
+  },
+  "cap": 0.1,
+  "period": [
+    "2022-07-01",
+    "2026-03-31"
+  ],
+  "primary_note": "Lines 1/2 use net return vs native; line3 uses gamma=3 quadratic utility vs fixed exposure."
+}

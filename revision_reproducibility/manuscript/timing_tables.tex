@@ -1,0 +1,27 @@
+\newcommand{\TimingControlTable}{%
+\begin{table}[htbp]
+\centering
+\caption{Evidence-clock and cadence interventions: equal-universe monthly paired differences (pp), 46 order-months. Each deployed control copies its appropriate native reference\textquotesingle s July 2022 cash and holdings. All intervals use the same 50,000 synchronous three-month-block draws and are pointwise exploratory 95\% intervals, without multiplicity adjustment. The final row contrasts two complete-shadow controls. Full market results and six-month blocks are supplied in the package.}
+\label{tab:timing-controls}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{p{7.5cm}lrc}
+\toprule
+Intervention & Reference & Mean & Pointwise 95\% \\
+\midrule
+$B$: one completed evidence quarter & $B$ & -0.073 & [-0.218, +0.069] \\
+$B$: four completed evidence quarters & $B$ & +0.064 & [-0.086, +0.243] \\
+$B$: two completed settlement quarters & $B$ & -0.012 & [-0.074, +0.038] \\
+$M_6$: January/July coefficient updates & $M_6$ & -0.011 & [-0.108, +0.088] \\
+$M_6$: complete settlements, 2018 shadows & $M_6$ & -0.017 & [-0.064, +0.027] \\
+$M_6$: complete settlements, 2019 shadows & $M_6$ & -0.014 & [-0.063, +0.032] \\
+$M_6$: native zero fill, 2019 shadows & $M_6$ & +0.002 & [-0.003, +0.007] \\
+$M_6$: 63-session evidence & $M_6$ & -0.168 & [-0.309, -0.036] \\
+$M_6$: 252-session evidence (with fallback) & $M_6$ & -0.072 & [-0.198, +0.039] \\
+$M_6$: observed-only native evidence & $M_6$ & -0.002 & [-0.011, +0.007] \\
+Complete settlements: 2019 minus 2018 shadows & $M_6$, full 2018 & +0.003 & [-0.006, +0.014] \\
+\bottomrule
+\end{tabular}
+\end{table}}
+
+\TimingControlTable

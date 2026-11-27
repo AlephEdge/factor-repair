@@ -1,0 +1,151 @@
+{
+  "script_sha256": "134123f2eb8a3dbd0ef50e35bd210994103dd00aa2b34825a87525116374f81d",
+  "sources": [
+    {
+      "path": "configs/unified_benchmark.json",
+      "sha256": "cb05f82a3de422a38f577cf1459c4533bfd4444b30d6a40dbda9b93f18f133cf"
+    },
+    {
+      "path": "src/factor_repair/research_data.py",
+      "sha256": "a9c0e232eda86597fc833693aeedb57d7092654aa25536875bf38cb0b2e5d099"
+    },
+    {
+      "path": "src/factor_repair/execution.py",
+      "sha256": "0ba613555be042f309dcac0725e19a8444f22d9f7d78f1077142bdc8ace7f03c"
+    },
+    {
+      "path": "possible_dir/m6_explained/results/mechanism/monthly_returns.csv",
+      "sha256": "5105a94fbef420ef39d997dbb190a443b30944aa1aa12a42b9ed7467b2b3fee8"
+    },
+    {
+      "path": "possible_dir/m6_explained/results/mechanism/performance.csv",
+      "sha256": "642a048dd1ae53897bc0130b4c784c6d27a3b450435b03c1a7cf350cafa440db"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/sp500/daily.parquet",
+      "sha256": "7d14f4b1513cfa018ca448a1dba26d98e24d9c33792f78a34623580a71f94aea"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/sp500/factor_daily.parquet",
+      "sha256": "94797c18c166a59563ab5eaec5347319ad3c1b756ec55908e1b4d047745320a7"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/sp500/manifest.json",
+      "sha256": "19460621fade7b350a5bac50b45cbc2a142f67af8973a3dec0ffbac6d5680e66"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/nasdaq100/daily.parquet",
+      "sha256": "602878e644b1c96c161dce7d53e66c1a9963c882381368499ca3685e137c681b"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/nasdaq100/factor_daily.parquet",
+      "sha256": "7d19409003e3ccab9f6548baf22d35caabcd5da32227d8f5088a4e6e1a1de87e"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/nasdaq100/manifest.json",
+      "sha256": "710668c6a45835621cebde9a9f92eaec15da9125e9b2c95574f1a206eb663a4f"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/csi300/daily.parquet",
+      "sha256": "c9eb7e6f5ca87a8108a0fffe071f1f912d7a352495ca99f2a5dec39c645f60bf"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/csi300/factor_daily.parquet",
+      "sha256": "389039823324553d9dc6f41a070b5504c995fa71eaffe174d88ee717e57f1aac"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/csi300/manifest.json",
+      "sha256": "258861f11c81c879faed4929710a8725fdc1b00f8d1ea6525cd8b640b1a815e4"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/star50/daily.parquet",
+      "sha256": "d95706576cb12de3895ced905371446e795e3a745f88bbebc0f81e6f4e40723b"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/star50/factor_daily.parquet",
+      "sha256": "5f4a5476be23ff17a7261e07de2bd81f3aebb18285222e75977e6823ed8b3323"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/star50/manifest.json",
+      "sha256": "ee1a297d7bcfc521bcc8fffc43288e95ae5c6a51482b642ee4d0433fa0b0cac5"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/sse50/daily.parquet",
+      "sha256": "87065f6e2acf040f4b0ceffd8c4250722c3fcfd1fb7270d300e52e5f285ade3d"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/sse50/factor_daily.parquet",
+      "sha256": "523242166ff1179fa9ad42f2054028d00097cb90fd6a6514d87f847f96ee8471"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/sse50/manifest.json",
+      "sha256": "c5c85411deb247d03368c8e4988ce4598a4bd5e11195a8874a0b04517d7f26fc"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/csi1000/daily.parquet",
+      "sha256": "b4f5c7ca87b0d16c0e292d453490a94cfed39a45f3052b5f25a524186681a75d"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/csi1000/factor_daily.parquet",
+      "sha256": "c5f3b8913ce521f4f5c90b08a794d7ce35ff92527582619041695700c0a2d0b6"
+    },
+    {
+      "path": "runs/m6_explained/mechanism/csi1000/manifest.json",
+      "sha256": "2ddc8efd59dd8305497c063a623adab7a40c00dbebe27bc3dc2dd84821d84125"
+    }
+  ],
+  "validation": [
+    {
+      "market": "sp500",
+      "factor_aggregation_max_error": 0.0,
+      "monthly_max_error": 9.8879238130678e-17
+    },
+    {
+      "market": "nasdaq100",
+      "factor_aggregation_max_error": 0.0,
+      "monthly_max_error": 9.71445146547012e-17
+    },
+    {
+      "market": "csi300",
+      "factor_aggregation_max_error": 0.0,
+      "monthly_max_error": 9.71445146547012e-17
+    },
+    {
+      "market": "star50",
+      "factor_aggregation_max_error": 0.0,
+      "monthly_max_error": 9.71445146547012e-17
+    },
+    {
+      "market": "sse50",
+      "factor_aggregation_max_error": 0.0,
+      "monthly_max_error": 9.974659986866641e-17
+    },
+    {
+      "market": "csi1000",
+      "factor_aggregation_max_error": 0.0,
+      "monthly_max_error": 9.71445146547012e-17
+    }
+  ],
+  "protocol": {
+    "primary_contrast": "M6_minus_A",
+    "secondary_contrasts": [
+      "B_minus_A",
+      "M6_minus_B"
+    ],
+    "months": 46,
+    "order_start": "2022-07-01",
+    "order_end": "2026-04-30",
+    "bootstrap": "synchronous circular blocks, percentile intervals",
+    "blocks": [
+      3,
+      6
+    ],
+    "draws": 50000,
+    "seed_rule": "20261122 + block_months",
+    "individual_family": 18,
+    "aggregate_family": 3,
+    "inferential_status": "retrospective revised endpoint specification; not a preregistered or untouched holdout",
+    "cost_stress": "r_stressed = r_native - (extra_bp/10000)*turnover_native; paths and cash constraints not replayed",
+    "benchmark_adjustment": "monthly difference on intercept + raw same-universe index return; Bartlett HAC lags3/6, n/(n-2) correction; normal95 interval; no multiplicity correction"
+  }
+}
