@@ -1,6 +1,10 @@
 # 实验结果
 
-唯一主图为 [main_result.pdf](main_result.pdf)，由 `plots/current_validation/plot_unified.py` 更新。当前图的数据来自 `method_` 文件；实验时间、方法、模型与执行口径见 `method_protocol.json`。
+当前论文五个方法的[统一回测表](paper_comparison/summary.csv)记录全期和 46 个月两种窗口下的累计扣费收益（%）。同目录六份市场文件按下单日记录日收益（小数）。[门控存档对账](paper_comparison/archive_nav_difference.csv)报告当前面板与历史门控存档在各窗口最大的净值绝对差，初始净值为 1。
+
+[分市场指标](paper_comparison/metrics.csv)包括净累计收益、相对 A 的收益差、按 252 日折算的年化净收益、零无风险利率的日收益年化 Sharpe、最大回撤和完整月份胜率。月胜率按同市场同月份的净收益严格高于 A 计数，平局计入分母。全期收益包含最后一个不完整月，月胜率仅取完整月份。
+
+以下为早期开发实验。其主图为 [main_result.pdf](main_result.pdf)，由 `plots/current_validation/plot_unified.py` 更新。当前图的数据来自 `method_` 文件；实验时间、方法、模型与执行口径见 `method_protocol.json`。
 
 每条路线按六市场平均净年化收益保留一个版本，所有市场使用同一版本。主PDF为一张加长图，从上到下依次为收益、置换诊断、最终信号与原始A的秩相关；相关性衡量排序保留程度。
 

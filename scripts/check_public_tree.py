@@ -75,6 +75,7 @@ ALLOWED_ANALYSIS = {
     "scripts/analysis/evaluate_us_external.py",
 }
 ALLOWED_SCRIPTS = {
+    "scripts/run_paper_comparison.py",
     "scripts/run_b_new_study.py",
     "scripts/run_own_factor_capacity.py",
     "scripts/run_rolling_payoff.py",
@@ -195,7 +196,10 @@ ALLOWED_RESULTS = {
     "results/quarter_robustness.csv",
     "results/quarterly.csv",
 }
+ALLOWED_RESULTS.update(f"results/paper_comparison/{name}.csv" for name in (
+    "sp500", "nasdaq100", "csi300", "csi1000", "star50", "sse50", "summary", "metrics", "archive_nav_difference"))
 ALLOWED_TESTS = {
+    "tests/test_paper_comparison.py",
     "tests/test_b_new_study.py",
     "tests/test_own_factor_capacity.py",
     "tests/test_rolling_payoff.py",

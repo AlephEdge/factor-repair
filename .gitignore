@@ -220,3 +220,8 @@ tests/*.py
 !scripts/run_b_new_study.py
 
 !tests/test_b_new_study.py
+
+!scripts/run_paper_comparison.py
+!results/paper_comparison/
+!results/paper_comparison/*.csv
+!tests/test_paper_comparison.py
