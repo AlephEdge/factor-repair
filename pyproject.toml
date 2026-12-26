@@ -4,32 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "factor-repair"
-version = "0.1.0"
-description = "Research on repairing existing factors and evaluating the resulting signals"
+version = "1.0.0"
+description = "Factor repair for stock rankings under portfolio constraints"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.24,<3", "pandas>=2,<4", "sympy>=1.12,<2"]
+license = {file = "LICENSE"}
+dependencies = ["numpy>=1.24,<3", "pandas>=2.1,<4"]
+
+[project.urls]
+Repository = "https://github.com/WangTairan/QuantAleph"
+Paper = "https://github.com/WangTairan/QuantAleph/blob/main/paper/factor-repair.pdf"
 
 [project.optional-dependencies]
-research = [
-  "torch>=2.2,<3",
-  "baostock==0.9.3",
-  "matplotlib>=3.7,<4",
-  "pyarrow>=14,<25",
-  "scikit-learn>=1.3,<2",
-  "scipy>=1.10,<2",
-  "yfinance>=0.2.65,<2",
-  "requests>=2.31,<3",
-  "beautifulsoup4>=4.12,<5",
-  "openpyxl>=3.1,<4",
-  "pdfplumber>=0.11,<1",
-]
-dev = ["pytest>=8,<10"]
+figures = ["matplotlib>=3.7,<4"]
+replay = ["pyarrow>=14,<25"]
+test = ["pytest>=8,<10"]
 
 [tool.setuptools]
-packages = ["factor_repair", "factor_repair.methods", "gp_repair"]
-package-dir = {factor_repair = "src/factor_repair", gp_repair = "gp_repair"}
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-norecursedirs = ["runs", "data", "bib", ".venv"]
+pythonpath = ["src", "."]

@@ -1,5 +1,0 @@
-{
-  "checked_interval_rows": 42,
-  "method": "direct indexed draws versus count-matrix implementation",
-  "max_abs_error": 2.1094237467877974e-15
-}

@@ -1,8 +1,0 @@
-{
-  "market": "csi300",
-  "native_daily_max_error": 0.0,
-  "trade_reconstruction_max_error": 2.220446049250313e-16,
-  "sessions": 929,
-  "scope": "gross executed native dollar-trade footprint, no cross-sleeve netting; ADV uses previous20sessions",
-  "limitations": "No opening-auction volumes, impact, participation-limited fills, or actual delisting recoveries are supplied."
-}

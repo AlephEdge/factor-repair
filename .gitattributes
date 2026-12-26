@@ -1,7 +1,8 @@
-# Preserve the checksum-verified upstream Qlib source byte-for-byte.  Its
-# original Cython file contains a few whitespace-only lines.
-bib/factor_libraries/qlib-v0.9.7/rolling.pyx -whitespace
-
-# Preserve the published checksums on checkouts with automatic end-of-line conversion.
-possible_dir/** -text
-revision_reproducibility/** -text
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+protocol/** -text
+results/**/*.csv -text
+inputs/**/*.csv -text
+# The formula inventory uses CRLF. Keep its archived digest intact.
+protocol/formulas.csv whitespace=cr-at-eol

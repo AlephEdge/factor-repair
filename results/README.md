@@ -1,30 +1,61 @@
-# 实验结果
+# Reproducing the paper estimates
 
-当前论文五个方法的[统一回测表](paper_comparison/summary.csv)记录全期和 46 个月两种窗口下的累计扣费收益（%）。同目录六份市场文件按下单日记录日收益（小数）。[门控存档对账](paper_comparison/archive_nav_difference.csv)报告当前面板与历史门控存档在各窗口最大的净值绝对差，初始净值为 1。
+Run these commands from the repository root. The first verifies the main estimates and prints the two main comparisons. The second also exports the recalculated tables. Both use only the Python standard library and run offline.
 
-[分市场指标](paper_comparison/metrics.csv)包括净累计收益、相对 A 的收益差、按 252 日折算的年化净收益、零无风险利率的日收益年化 Sharpe、最大回撤和完整月份胜率。月胜率按同市场同月份的净收益严格高于 A 计数，平局计入分母。全期收益包含最后一个不完整月，月胜率仅取完整月份。
+```sh
+python scripts/reproduce.py
+python scripts/reproduce.py --output build/tables
+```
 
-以下为早期开发实验。其主图为 [main_result.pdf](main_result.pdf)，由 `plots/current_validation/plot_unified.py` 更新。当前图的数据来自 `method_` 文件；实验时间、方法、模型与执行口径见 `method_protocol.json`。
+The two comparisons in the [paper](../paper/factor-repair.pdf) use **separate archived runs**. The 46-month NAVs and the corresponding date slice of the full-period returns share the same order dates, but their returns differ. The largest difference in cumulative return is −2.2785 percentage points for Tail Folding in the Nasdaq 100, measured as the 46-month archive minus the full-period slice. The saved account aggregates alone cannot establish the source of every difference. The script retains both records and exports all 36 differences.
 
-每条路线按六市场平均净年化收益保留一个版本，所有市场使用同一版本。主PDF为一张加长图，从上到下依次为收益、置换诊断、最终信号与原始A的秩相关；相关性衡量排序保留程度。
+## Full-period returns
 
-| 文件 | 内容 |
-|---|---|
-| `method_daily.csv` | 当前比较的逐日账户 |
-| `method_performance.csv` | 收益、风险、换手、费用与现金 |
-| `method_comparison.csv` | 真实与置换修复收益差及配对差 |
-| `method_prediction.csv` | 逐因子预测表现 |
-| `method_protocol.json` | 输入、时间、方法、模型、环境及来源 |
-| `profit_comparison.csv` | 收益优先实验的新旧累计净收益、年化净收益、Sharpe及最大回撤 |
-| `method_preservation.csv`、`factor_preservation.csv` | 各市场及逐因子的F与A秩相关和有效覆盖 |
-| `preservation_protocol.json` | 保留程度指标的定义、模型、数据来源与校验值 |
-| `factor_repair_*.csv` | 逐因子、分组和季度统计 |
-| `factor_statistics_protocol.json` | 统计口径和来源 |
-| `coarse_tuning_*.csv`、`coarse_tuning_protocol.json` | 已有参数搜索及执行频率比较 |
-| `measurement_noise_*.csv`、`measurement_noise_protocol.json` | 去噪、训练长度与依赖诊断 |
-| `measurement_repair_*.csv`、`measurement_repair_protocol.json` | 去噪版本搜索与六市场评测 |
-| `manifest.json` | 结果文件大小和校验值 |
+The six files in [full_period/](full_period/) contain 9,280 order dates across the indices. Each row gives one index's daily net return for Original and each of five repairs as a fraction. For example, 0.01 means 1%. The accounts start on January 2, 2020, except for the STAR 50 on July 24, 2020. The last order is on May 28, 2026 and settles on May 29.
 
-其他 CSV、JSON 保留历史实验数据。完整模型、训练损失和逐日中间记录保存在本地 `runs/`。默认不生成详细 Markdown 实验报告。
+Each method's daily figure already averages its 41 independent factor accounts after fees. For each index, compound these returns as `100 × (product of (1 + r) − 1)`. Then average the six cumulative percentages with equal weights. [full_period_table.csv](full_period_table.csv) records the 42 printed values, including the means, to two decimals for verification.
 
-收益提升与配对置换指标分别记录。既有市场和年份已用于开发；单路径置换不是显著性或因果证明。统计口径以相应 JSON 为准。
+The daily files combine two archived experiments by market and order date. The first supplied Original, Single, Multiscale, Fold and Peer. A matched capping experiment supplied Cap. The common dates, Original and Fold agreed exactly in both exports before merging.
+
+| Release column | Paper label | Original archive and field |
+| --- | --- | --- |
+| `original` | Original | `full_period_comparison` · `original` |
+| `single_gate` | Single | `full_period_comparison` · `gate` |
+| `multiscale_gate` | Multiscale | `full_period_comparison` · `multiscale` |
+| `tail_cap` | Cap | `tail_cap_comparison` · `cap` |
+| `tail_fold` | Fold | `full_period_comparison` · `fold` |
+| `peer_shrinkage` | Peer | `full_period_comparison` · `peer` |
+
+## July 2022 through April 2026
+
+[comparison_nav.csv](paper46/comparison_nav.csv) preserves the daily opening valuations used to draw the paper's cumulative-gain figure. Each account starts this window at a normalized value of one and retains the holdings it brought into July. Within an index, the return from one opening to the next belongs to the **first** opening's month. The April 30 orders settle at the May 1 US or May 6 Chinese open.
+
+For each order month, divide the final settlement NAV by the first opening NAV and subtract one. Subtract Original's monthly return from the repair's and multiply by 100 for a difference in percentage points. The aggregate win count uses the concurrent six-index average difference in each of 46 months. The script follows the figure code's tolerance of 0.00000001 percentage points for a positive difference. Ties stay in the denominator.
+
+| File in [paper46/](paper46/) | What it records |
+| --- | --- |
+| [monthly_intervals.csv](paper46/monthly_intervals.csv) | Monthly gains, months ahead and intervals for the five repairs against Original, adjusted separately over 30 index comparisons and five means. |
+| [gating_intervals.csv](paper46/gating_intervals.csv) | The separate gating analysis with 18 index comparisons and three means. |
+| [strength_summary.csv](paper46/strength_summary.csv) | Per-index summaries from the adjustment strength experiment. A denotes Original, B denotes Single and M6_q denotes Multiscale. Target and holding overlaps use twice the common count divided by the sum of the two list sizes. |
+| [strength.csv](paper46/strength.csv) | Equal-index returns and rank correlations used in the strength figure. |
+| [rank_preservation.csv](paper46/rank_preservation.csv) | Factor-level rank statistics for Cap, Fold and Peer. Each repair has 231,148 valid factor-index-days. The mean gives equal weight to factors within each index, then to indices. |
+| [multiscale_coefficients.csv](paper46/multiscale_coefficients.csv) | Six quarterly liquidity and volatility coefficients per index and the fixed comparison vector. |
+| [nasdaq_imax5_ranks.csv](paper46/nasdaq_imax5_ranks.csv) | Anonymized cross-sectional ranks for the September 28, 2022 Nasdaq 100 example. |
+
+The NAVs, rank records, figure inputs and five-repair intervals come from the paper's figure archive. The per-index strength records retain the 46-month rows of the strength experiment, with one zero-strength baseline per index. The gating intervals come from the separate paired-inference archive. The standard-library command checks the monthly means and win counts against the five-repair intervals. [figures.py](../scripts/figures.py) recomputes the bootstrap intervals for both families.
+
+## Exported tables
+
+The optional output directory receives seven CSVs. Re-running the command replaces these files.
+
+| Output | Contents |
+| --- | --- |
+| `full_period.csv` | Six cumulative net returns per index and their arithmetic means, in percent. |
+| `monthly_returns.csv` | Monthly net returns in percent by index and the concurrent mean. |
+| `paired.csv` | Gains in percentage points, months ahead and win percentages for all five repairs against Original and Multiscale against Single. |
+| `sensitivity.csv` | Monthly gains after dropping the final month, each year segment or each index in turn. |
+| `rank_summary.csv` | Mean rank correlations against Original by index and method. |
+| `strength_summary.csv` | Equal-index means of returns, correlations and overlaps by adjustment strength. |
+| `archive_difference.csv` | Cumulative returns over the same 46 months for each archive and their difference in percentage points. |
+
+These checks start from saved account returns, valuations and rank summaries. Reconstructing stock-level signals, trades and holdings requires additional market data.

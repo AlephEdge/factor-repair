@@ -1,0 +1,259 @@
+{
+  "raw_start": "2018-01-01",
+  "start": "2020-01-01",
+  "end": "2026-05-31",
+  "top_fraction": 0.2,
+  "daily_drop_fraction_of_holdings": 0.1,
+  "buy_cost_bps": 5.0,
+  "sell_cost_bps": 15.0,
+  "markets": {
+    "sp500": {
+      "country": "us",
+      "benchmark": "^GSPC",
+      "size": 500,
+      "start": "2020-01-01"
+    },
+    "nasdaq100": {
+      "country": "us",
+      "benchmark": "^NDX",
+      "size": 100,
+      "start": "2020-01-01"
+    },
+    "csi300": {
+      "country": "cn",
+      "benchmark": "000300.SS",
+      "size": 300,
+      "start": "2020-01-01"
+    },
+    "star50": {
+      "country": "cn",
+      "benchmark": "000688.SS",
+      "size": 50,
+      "start": "2020-07-23"
+    },
+    "sse50": {
+      "country": "cn",
+      "benchmark": "000016.SS",
+      "size": 50,
+      "start": "2020-01-01"
+    },
+    "csi1000": {
+      "country": "cn",
+      "benchmark": "000852.SS",
+      "size": 1000,
+      "start": "2020-01-01"
+    }
+  },
+  "direction_calibration": [
+    "2018-01-01",
+    "2018-12-31"
+  ],
+  "direction_market": "sp500",
+  "factors": [
+    {
+      "name": "KMID",
+      "direction": -1,
+      "formula": "($close-$open)/$open"
+    },
+    {
+      "name": "KLEN",
+      "direction": -1,
+      "formula": "($high-$low)/$open"
+    },
+    {
+      "name": "KMID2",
+      "direction": 1,
+      "formula": "($close-$open)/($high-$low+1e-12)"
+    },
+    {
+      "name": "KUP",
+      "direction": -1,
+      "formula": "($high-Greater($open, $close))/$open"
+    },
+    {
+      "name": "KUP2",
+      "direction": -1,
+      "formula": "($high-Greater($open, $close))/($high-$low+1e-12)"
+    },
+    {
+      "name": "KLOW",
+      "direction": -1,
+      "formula": "(Less($open, $close)-$low)/$open"
+    },
+    {
+      "name": "KLOW2",
+      "direction": -1,
+      "formula": "(Less($open, $close)-$low)/($high-$low+1e-12)"
+    },
+    {
+      "name": "KSFT",
+      "direction": -1,
+      "formula": "(2*$close-$high-$low)/$open"
+    },
+    {
+      "name": "KSFT2",
+      "direction": 1,
+      "formula": "(2*$close-$high-$low)/($high-$low+1e-12)"
+    },
+    {
+      "name": "OPEN0",
+      "direction": 1,
+      "formula": "$open/$close"
+    },
+    {
+      "name": "HIGH0",
+      "direction": -1,
+      "formula": "$high/$close"
+    },
+    {
+      "name": "LOW0",
+      "direction": 1,
+      "formula": "$low/$close"
+    },
+    {
+      "name": "ROC5",
+      "direction": 1,
+      "formula": "Ref($close, 5)/$close"
+    },
+    {
+      "name": "MA5",
+      "direction": 1,
+      "formula": "Mean($close, 5)/$close"
+    },
+    {
+      "name": "STD5",
+      "direction": -1,
+      "formula": "Std($close, 5)/$close"
+    },
+    {
+      "name": "BETA5",
+      "direction": -1,
+      "formula": "Slope($close, 5)/$close"
+    },
+    {
+      "name": "RSQR5",
+      "direction": 1,
+      "formula": "Rsquare($close, 5)"
+    },
+    {
+      "name": "RESI5",
+      "direction": -1,
+      "formula": "Resi($close, 5)/$close"
+    },
+    {
+      "name": "MAX5",
+      "direction": -1,
+      "formula": "Max($high, 5)/$close"
+    },
+    {
+      "name": "MIN5",
+      "direction": 1,
+      "formula": "Min($low, 5)/$close"
+    },
+    {
+      "name": "QTLU5",
+      "direction": 1,
+      "formula": "Quantile($close, 5, 0.8)/$close"
+    },
+    {
+      "name": "QTLD5",
+      "direction": 1,
+      "formula": "Quantile($close, 5, 0.2)/$close"
+    },
+    {
+      "name": "RANK5",
+      "direction": -1,
+      "formula": "Rank($close, 5)"
+    },
+    {
+      "name": "RSV5",
+      "direction": 1,
+      "formula": "($close-Min($low, 5))/(Max($high, 5)-Min($low, 5)+1e-12)"
+    },
+    {
+      "name": "IMAX5",
+      "direction": -1,
+      "formula": "IdxMax($high, 5)/5"
+    },
+    {
+      "name": "IMIN5",
+      "direction": 1,
+      "formula": "IdxMin($low, 5)/5"
+    },
+    {
+      "name": "IMXD5",
+      "direction": -1,
+      "formula": "(IdxMax($high, 5)-IdxMin($low, 5))/5"
+    },
+    {
+      "name": "CORR5",
+      "direction": 1,
+      "formula": "Corr($close, Log($volume+1), 5)"
+    },
+    {
+      "name": "CORD5",
+      "direction": -1,
+      "formula": "Corr($close/Ref($close,1), Log($volume/Ref($volume, 1)+1), 5)"
+    },
+    {
+      "name": "CNTP5",
+      "direction": 1,
+      "formula": "Mean($close>Ref($close, 1), 5)"
+    },
+    {
+      "name": "CNTN5",
+      "direction": -1,
+      "formula": "Mean($close<Ref($close, 1), 5)"
+    },
+    {
+      "name": "CNTD5",
+      "direction": 1,
+      "formula": "Mean($close>Ref($close, 1), 5)-Mean($close<Ref($close, 1), 5)"
+    },
+    {
+      "name": "SUMP5",
+      "direction": -1,
+      "formula": "Sum(Greater($close-Ref($close, 1), 0), 5)/(Sum(Abs($close-Ref($close, 1)), 5)+1e-12)"
+    },
+    {
+      "name": "SUMN5",
+      "direction": 1,
+      "formula": "Sum(Greater(Ref($close, 1)-$close, 0), 5)/(Sum(Abs($close-Ref($close, 1)), 5)+1e-12)"
+    },
+    {
+      "name": "SUMD5",
+      "direction": -1,
+      "formula": "(Sum(Greater($close-Ref($close, 1), 0), 5)-Sum(Greater(Ref($close, 1)-$close, 0), 5))/(Sum(Abs($close-Ref($close, 1)), 5)+1e-12)"
+    },
+    {
+      "name": "VMA5",
+      "direction": -1,
+      "formula": "Mean($volume, 5)/($volume+1e-12)"
+    },
+    {
+      "name": "VSTD5",
+      "direction": 1,
+      "formula": "Std($volume, 5)/($volume+1e-12)"
+    },
+    {
+      "name": "WVMA5",
+      "direction": -1,
+      "formula": "Std(Abs($close/Ref($close, 1)-1)*$volume, 5)/(Mean(Abs($close/Ref($close, 1)-1)*$volume, 5)+1e-12)"
+    },
+    {
+      "name": "VSUMP5",
+      "direction": -1,
+      "formula": "Sum(Greater($volume-Ref($volume, 1), 0), 5)/(Sum(Abs($volume-Ref($volume, 1)), 5)+1e-12)"
+    },
+    {
+      "name": "VSUMN5",
+      "direction": 1,
+      "formula": "Sum(Greater(Ref($volume, 1)-$volume, 0), 5)/(Sum(Abs($volume-Ref($volume, 1)), 5)+1e-12)"
+    },
+    {
+      "name": "VSUMD5",
+      "direction": -1,
+      "formula": "(Sum(Greater($volume-Ref($volume, 1), 0), 5)-Sum(Greater(Ref($volume, 1)-$volume, 0), 5))/(Sum(Abs($volume-Ref($volume, 1)), 5)+1e-12)"
+    }
+  ]
+}

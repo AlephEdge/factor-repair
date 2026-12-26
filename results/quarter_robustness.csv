@@ -1,7 +1,0 @@
-market,policy,quarters,wins,mean_quarter_gain,ci_low,ci_high,method
-sp500,market_state,25,15,0.0014480857769215679,-0.0037063751029322582,0.006455488303273739,"paired quarter bootstrap, exploratory, no multiple-testing correction"
-nasdaq100,market_state,25,15,0.003795279636251624,-0.003980514640470075,0.011006594192175263,"paired quarter bootstrap, exploratory, no multiple-testing correction"
-csi300,market_state,25,18,0.008845525876404943,0.002818388784047117,0.014877303092663382,"paired quarter bootstrap, exploratory, no multiple-testing correction"
-star50,market_state,22,8,-0.001888112053244236,-0.0100880249144957,0.006726212307863587,"paired quarter bootstrap, exploratory, no multiple-testing correction"
-sse50,market_state,25,15,0.004414579787178336,-0.00353177377453231,0.012526247627325949,"paired quarter bootstrap, exploratory, no multiple-testing correction"
-csi1000,market_state,25,13,0.007036736611267852,0.0007819308280904432,0.013343732311821717,"paired quarter bootstrap, exploratory, no multiple-testing correction"

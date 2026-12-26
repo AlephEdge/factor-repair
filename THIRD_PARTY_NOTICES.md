@@ -1,6 +1,9 @@
-# Third-party attribution
+# Third-party notices
 
-The Alpha158 formulas in `src/factor_repair/alpha158.py` and the historical subset in `src/factor_repair/factor_sets.py` are adapted from [Microsoft Qlib v0.9.7](https://github.com/microsoft/qlib/blob/v0.9.7/qlib/contrib/data/loader.py).
+The [factor calculator](src/factor_repair/alpha158.py), [formula inventory](protocol/formulas.csv)
+and [replay configuration](configs/replay.json) use Alpha158 expressions adapted from
+[Microsoft Qlib v0.9.7](https://github.com/microsoft/qlib/blob/v0.9.7/qlib/contrib/data/loader.py).
+The following license applies to the Qlib material.
 
     MIT License
 
@@ -24,9 +27,12 @@ The Alpha158 formulas in `src/factor_repair/alpha158.py` and the historical subs
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE
 
-Unmodified upstream loader/operator sources, LICENSE, the full 158-formula registry,
-and the complete 42-formula single-window projection are archived in
-`bib/factor_libraries/qlib-v0.9.7`.  The repository keeps checksums and the
-derived publication-date audit; raw GitHub API history containing contributor
-metadata is intentionally excluded.  The local calculator requires complete
-windows and preserves Qlib rank, regression, and correlation conventions.
+## Data and paper
+
+The repository contains derived research results. The original exchange and
+vendor price histories, benchmark series, membership records and security-level
+execution panels are excluded. See the [data sources](docs/factors.md).
+Obtain data under the applicable providers' terms.
+
+The paper and its preview include AlephEdge branding. The repository grants
+no trademark rights. The PDF embeds subsets of fonts used in the manuscript.
