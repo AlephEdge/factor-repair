@@ -1,0 +1,11 @@
+/output/
+/market_data/
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+.env
+.env.*
+*.parquet
+*.zip
+*.html

@@ -1,8 +1,0 @@
-* text=auto eol=lf
-*.png binary
-*.pdf binary
-protocol/** -text
-results/**/*.csv -text
-inputs/**/*.csv -text
-# The formula inventory uses CRLF. Keep its archived digest intact.
-protocol/formulas.csv whitespace=cr-at-eol
